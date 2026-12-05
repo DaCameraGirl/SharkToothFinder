@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 SUPPORTED_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -34,19 +34,21 @@ def box_iou(a: Dict[str, float], b: Dict[str, float]) -> float:
     return inter / union if union > 0 else 0.0
 
 
-def strip_exif_and_load_rgb(path: Path, max_dim: int = 1280) -> Tuple[Image.Image, Tuple[int, int]]:
+def strip_exif_and_load_rgb(path: Path, max_dim: Optional[int] = None) -> Tuple[Image.Image, Tuple[int, int]]:
     with Image.open(path) as img:
-        orig_size = img.size
-        rgb = img.convert("RGB")
+        oriented = ImageOps.exif_transpose(img)
+        orig_size = oriented.size
+        rgb = oriented.convert("RGB")
         # Recreate clean image from raw pixel data so zero EXIF/GPS metadata survives
         clean = Image.frombytes("RGB", rgb.size, rgb.tobytes())
-        w, h = clean.size
-        scale = min(1.0, max_dim / max(w, h, 1))
-        if scale < 1.0:
-            clean = clean.resize(
-                (max(16, int(w * scale)), max(16, int(h * scale))),
-                Image.Resampling.BILINEAR,
-            )
+        if max_dim is not None and max_dim > 0:
+            w, h = clean.size
+            scale = min(1.0, max_dim / max(w, h, 1))
+            if scale < 1.0:
+                clean = clean.resize(
+                    (max(16, int(w * scale)), max(16, int(h * scale))),
+                    Image.Resampling.BILINEAR,
+                )
         return clean, orig_size
 
 
@@ -116,9 +118,13 @@ def detect_candidates_in_tile(tile_rgb: np.ndarray, offset_x: int, offset_y: int
     return candidates
 
 
-def scan_tiled_image(clean_img: Image.Image, tile_size: int = 320, overlap: float = 0.25) -> List[Dict[str, Any]]:
-    arr = np.asarray(clean_img, dtype=np.float32)
-    h, w, _ = arr.shape
+def scan_tiled_image(
+    clean_img: Image.Image,
+    tile_size: int = 320,
+    overlap: float = 0.25,
+    max_candidates: int = 48,
+) -> List[Dict[str, Any]]:
+    w, h = clean_img.size
     stride = max(32, int(tile_size * (1.0 - overlap)))
     raw: List[Dict[str, Any]] = []
 
@@ -130,8 +136,12 @@ def scan_tiled_image(clean_img: Image.Image, tile_size: int = 320, overlap: floa
         x_starts.append(max(0, w - tile_size))
 
     for ty in y_starts:
+        y_end = min(h, ty + tile_size)
         for tx in x_starts:
-            tile = arr[ty : min(h, ty + tile_size), tx : min(w, tx + tile_size)]
+            x_end = min(w, tx + tile_size)
+            # Crop one tile at a time to keep memory bounded on full-resolution photos
+            tile_img = clean_img.crop((tx, ty, x_end, y_end))
+            tile = np.asarray(tile_img, dtype=np.float32)
             raw.extend(detect_candidates_in_tile(tile, tx, ty))
 
     raw.sort(key=lambda c: c["confidence"], reverse=True)
@@ -139,17 +149,21 @@ def scan_tiled_image(clean_img: Image.Image, tile_size: int = 320, overlap: floa
     for cand in raw:
         if not any(box_iou(k, cand) >= 0.35 for k in kept):
             kept.append(cand)
-    return kept[:24]
+            if len(kept) >= max_candidates:
+                break
+    return kept
 
 
-def crop_to_data_uri(img: Image.Image, box: Dict[str, Any]) -> str:
-    pad_x = box["width"] * 0.3
-    pad_y = box["height"] * 0.3
+def crop_to_data_uri(img: Image.Image, box: Dict[str, Any], crop_size: int = 224) -> str:
+    pad_x = max(8.0, box["width"] * 0.35)
+    pad_y = max(8.0, box["height"] * 0.35)
     x1 = max(0, int(box["x"] - pad_x))
     y1 = max(0, int(box["y"] - pad_y))
     x2 = min(img.width, int(box["x"] + box["width"] + pad_x))
     y2 = min(img.height, int(box["y"] + box["height"] + pad_y))
-    crop = img.crop((x1, y1, max(x1 + 8, x2), max(y1 + 8, y2))).resize((160, 160), Image.Resampling.NEAREST)
+    crop = img.crop((x1, y1, max(x1 + 8, x2), max(y1 + 8, y2))).resize(
+        (crop_size, crop_size), Image.Resampling.BICUBIC
+    )
     buf = io.BytesIO()
     crop.save(buf, format="PNG")
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -159,7 +173,15 @@ def crop_to_data_uri(img: Image.Image, box: Dict[str, Any]) -> str:
 def write_gallery_html(gallery_path: Path, items: List[Dict[str, Any]], metrics: Dict[str, Any]) -> None:
     cards: List[str] = []
     for item in items:
-        badge_color = "#2DD4BF" if item["outcome"] == "TP" else "#FB7185" if item["outcome"] == "FP" else "#F59E0B"
+        badge_color = (
+            "#2DD4BF"
+            if item["outcome"] == "TP"
+            else "#FB7185"
+            if item["outcome"] == "FP"
+            else "#38BDF8"
+            if item["outcome"] == "unverified"
+            else "#F59E0B"
+        )
         cards.append(
             f"<div style='background:#0C2431;border:1px solid {badge_color};border-radius:12px;padding:10px;width:190px'>"
             f"<img src='{item['thumb']}' style='width:168px;height:168px;border-radius:8px;object-fit:contain;background:#06161F'/>"
@@ -188,6 +210,14 @@ def write_gallery_html(gallery_path: Path, items: List[Dict[str, Any]], metrics:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate real beach photographs.")
     parser.add_argument("--photos-dir", type=Path, default=Path("ml/datasets/raw/dec04_2026"))
+    parser.add_argument(
+        "--photos",
+        type=Path,
+        nargs="+",
+        default=None,
+        help="Optional explicit list of beach photo paths to evaluate without creating a dataset directory",
+    )
+    parser.add_argument("--max-dim", type=int, default=0, help="Optional max dimension (0 = original full resolution)")
     parser.add_argument("--annotations", type=Path, default=None, help="Optional verified ground-truth JSON")
     parser.add_argument("--out", type=Path, default=Path("ml/artifacts/photo_eval_report.json"))
     parser.add_argument("--gallery-out", type=Path, default=Path("ml/artifacts/evaluation_gallery.html"))
@@ -199,7 +229,11 @@ def main() -> None:
         for entry in raw_ann:
             annotations_by_file[entry["image"]] = entry.get("boxes", [])
 
-    if not args.photos_dir.exists():
+    if args.photos:
+        images = sorted(p for p in args.photos if p.exists() and p.suffix.lower() in SUPPORTED_EXTS)
+    elif args.photos_dir.exists():
+        images = sorted(p for p in args.photos_dir.iterdir() if p.suffix.lower() in SUPPORTED_EXTS)
+    else:
         report = {
             "status": "awaiting_photos",
             "exifStripped": True,
@@ -213,7 +247,7 @@ def main() -> None:
                 "recall": None,
                 "f1": None,
             },
-            "note": "No photos directory found yet. Place December 4, 2026 beach photos in this folder to run evaluation.",
+            "note": "No photos directory found yet. Place December 4, 2026 beach photos in this folder or pass --photos.",
             "results": [],
         }
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -221,16 +255,16 @@ def main() -> None:
         print(f"Wrote evaluation report to {args.out} (images=0)")
         return
 
-    images = sorted(p for p in args.photos_dir.iterdir() if p.suffix.lower() in SUPPORTED_EXTS)
     results: List[Dict[str, Any]] = []
     gallery_items: List[Dict[str, Any]] = []
     total_tp = 0
     total_fp = 0
     total_fn = 0
     has_ground_truth = bool(annotations_by_file)
+    max_dim_opt = args.max_dim if args.max_dim > 0 else None
 
     for p in images:
-        clean_img, orig_size = strip_exif_and_load_rgb(p)
+        clean_img, orig_size = strip_exif_and_load_rgb(p, max_dim=max_dim_opt)
         preds = scan_tiled_image(clean_img)
         gt_boxes = [
             b for b in annotations_by_file.get(p.name, [])
@@ -256,15 +290,21 @@ def main() -> None:
                 else:
                     total_fp += 1
                     outcome = "FP"
-                gallery_items.append(
-                    {
-                        "outcome": outcome,
-                        "label": pred["verificationLabel"],
-                        "file": p.name,
-                        "detail": f"conf {pred['confidence']} ±{pred['uncertainty']}",
-                        "thumb": crop_to_data_uri(clean_img, pred),
-                    }
-                )
+            else:
+                outcome = "unverified"
+
+            gallery_items.append(
+                {
+                    "outcome": outcome,
+                    "label": pred["verificationLabel"],
+                    "file": p.name,
+                    "detail": (
+                        f"conf {pred['confidence']} ±{pred['uncertainty']} · "
+                        f"{pred['width']}x{pred['height']}px @ ({pred['x']},{pred['y']})"
+                    ),
+                    "thumb": crop_to_data_uri(clean_img, pred),
+                }
+            )
 
         if has_ground_truth:
             for idx, gt in enumerate(gt_boxes):
@@ -323,7 +363,7 @@ def main() -> None:
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    if gallery_items:
+    if gallery_items or results:
         write_gallery_html(args.gallery_out, gallery_items, metrics)
     print(f"Wrote evaluation report to {args.out} (images={len(results)})")
 

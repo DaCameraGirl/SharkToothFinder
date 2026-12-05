@@ -15,6 +15,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
+import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
 import { HybridSharkToothDetector } from '@/cv/hybridDetector';
 import { scanFullResolutionTiled } from '@/cv/tiledScanner';
 import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
@@ -31,7 +32,17 @@ import {
   DetectionResult,
   EnhancementSettings,
   GpsCoordinate,
+  TiledScanResult,
 } from '@/types/domain';
+
+interface ImportedPhotoScan {
+  id: string;
+  uri: string;
+  label: string;
+  result: TiledScanResult;
+  uniqueCount: number;
+  duplicateCount: number;
+}
 
 interface ScannerScreenProps {
   onAddCollectionEntry: (entry: CollectionEntry) => Promise<void>;
@@ -62,6 +73,8 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [gpsEnabled, setGpsEnabled] = useState(false);
   const [staticPhotoUri, setStaticPhotoUri] = useState<string | null>(null);
+  const [importedBatch, setImportedBatch] = useState<ImportedPhotoScan[]>([]);
+  const [activeBatchIndex, setActiveBatchIndex] = useState(0);
   const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
   const [selectedCandidate, setSelectedCandidate] =
     useState<DetectionCandidate | null>(null);
@@ -112,29 +125,80 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const handlePickPhoto = async () => {
     const pickerRes = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      quality: 0.9,
+      allowsMultipleSelection: true,
+      quality: 1,
     });
-    if (pickerRes.canceled || !pickerRes.assets[0]) return;
+    if (pickerRes.canceled || pickerRes.assets.length === 0) return;
 
-    const uri = pickerRes.assets[0].uri;
+    const assets = pickerRes.assets;
     setIsScanning(false);
-    setStaticPhotoUri(uri);
+    setStaticPhotoUri(assets[0]!.uri);
     detectorRef.current?.resetTracker();
 
     if (Platform.OS === 'web') {
-      const frame = await sampleImageUriToFrame(uri, 1280);
-      if (frame) {
+      const scannedItems: ImportedPhotoScan[] = [];
+      for (let i = 0; i < assets.length; i++) {
+        const asset = assets[i]!;
+        const frame = await sampleImageUriToFrame(asset.uri);
+        if (!frame) continue;
         const res = scanFullResolutionTiled(frame, settings, {
           tileSize: 320,
           overlap: 0.25,
         });
-        await handleDetectionOutput(res);
-        setStatusMessage(
-          `Tiled scan (${res.tilesScanned} tiles) in ${res.processingTimeMs} ms · ${res.candidates.length} candidate(s), ${res.rejectedCount} lookalike(s) filtered.`
-        );
+        scannedItems.push({
+          id: `batch_${i}_${Date.now()}`,
+          uri: asset.uri,
+          label: asset.fileName ?? `Photo ${i + 1}`,
+          result: res,
+          uniqueCount: res.candidates.length,
+          duplicateCount: 0,
+        });
+      }
+
+      if (scannedItems.length > 0) {
+        if (scannedItems.length > 1) {
+          const dedup = deduplicateAcrossAdjacentPhotos(
+            scannedItems.map((item) => ({
+              photoId: item.id,
+              frameWidth: item.result.frameWidth,
+              frameHeight: item.result.frameHeight,
+              candidates: item.result.candidates,
+            }))
+          );
+
+          for (const item of scannedItems) {
+            const uniqueForPhoto = dedup.uniqueCandidates
+              .filter((u) => u.photoId === item.id)
+              .map((u) => u.candidate);
+            const dupForPhoto = dedup.suppressedDuplicates
+              .filter((d) => d.photoId === item.id)
+              .map((d) => d.candidate);
+            item.uniqueCount = uniqueForPhoto.length;
+            item.duplicateCount = dupForPhoto.length;
+            item.result = {
+              ...item.result,
+              candidates: [...uniqueForPhoto, ...dupForPhoto],
+            };
+          }
+          setStatusMessage(
+            `Imported ${scannedItems.length} adjacent photos · ${dedup.uniqueCandidates.length} unique candidate(s), ${dedup.suppressedDuplicates.length} overlap duplicate(s).`
+          );
+        } else {
+          const first = scannedItems[0]!;
+          setStatusMessage(
+            `Full-res tiled scan (${first.result.frameWidth}x${first.result.frameHeight}, ${first.result.tilesScanned} tiles) · ${first.result.candidates.length} candidate(s), ${first.result.rejectedCount} lookalike(s) filtered.`
+          );
+        }
+
+        setImportedBatch(scannedItems);
+        setActiveBatchIndex(0);
+        setStaticPhotoUri(scannedItems[0]!.uri);
+        await handleDetectionOutput(scannedItems[0]!.result);
         return;
       }
     }
+
+    setImportedBatch([]);
     setStatusMessage(
       'Photo loaded. Tap candidates or adjust coastal enhancement controls.'
     );
@@ -142,12 +206,19 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
   const reanalyzeStaticPhoto = async (nextSettings: EnhancementSettings) => {
     if (!staticPhotoUri || Platform.OS !== 'web') return;
-    const frame = await sampleImageUriToFrame(staticPhotoUri, 1280);
+    const frame = await sampleImageUriToFrame(staticPhotoUri);
     if (frame) {
       const res = scanFullResolutionTiled(frame, nextSettings, {
         tileSize: 320,
         overlap: 0.25,
       });
+      setImportedBatch((prev) =>
+        prev.map((item, idx) =>
+          idx === activeBatchIndex
+            ? { ...item, result: res, uniqueCount: res.candidates.length, duplicateCount: 0 }
+            : item
+        )
+      );
       await handleDetectionOutput(res);
     }
   };
@@ -233,6 +304,8 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
             style={styles.clearPhotoBtn}
             onPress={() => {
               setStaticPhotoUri(null);
+              setImportedBatch([]);
+              setActiveBatchIndex(0);
               setDetectionResult(null);
               detectorRef.current?.resetTracker();
               setStatusMessage('Returned to live camera viewfinder.');
@@ -380,6 +453,43 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         </ScrollView>
       ) : null}
 
+      {/* Imported Adjacent Photo Filmstrip */}
+      {importedBatch.length > 1 ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.batchStrip}
+          contentContainerStyle={styles.batchStripContent}
+        >
+          {importedBatch.map((item, idx) => (
+            <Pressable
+              key={item.id}
+              onPress={() => {
+                setActiveBatchIndex(idx);
+                setStaticPhotoUri(item.uri);
+                setDetectionResult(item.result);
+                setStatusMessage(
+                  `${item.label} (${item.result.frameWidth}x${item.result.frameHeight}) · ${item.uniqueCount} unique, ${item.duplicateCount} overlap dup.`
+                );
+              }}
+              style={[
+                styles.batchChip,
+                idx === activeBatchIndex && styles.batchChipActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.batchChipText,
+                  idx === activeBatchIndex && styles.batchChipTextActive,
+                ]}
+              >
+                {item.label} ({item.uniqueCount})
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      ) : null}
+
       {/* One-Handed Coastal Dock */}
       <View style={styles.dock}>
         <ScrollView
@@ -418,6 +528,8 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
             onPress={() => {
               if (staticPhotoUri) {
                 setStaticPhotoUri(null);
+                setImportedBatch([]);
+                setActiveBatchIndex(0);
               }
               setIsScanning((prev) => !prev);
             }}
@@ -609,6 +721,35 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 10,
     gap: 8,
+  },
+  batchStrip: {
+    maxHeight: 40,
+    marginHorizontal: 12,
+    marginTop: 6,
+  },
+  batchStripContent: {
+    gap: 8,
+    alignItems: 'center',
+  },
+  batchChip: {
+    backgroundColor: COASTAL_THEME.colors.slate,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: COASTAL_THEME.colors.border,
+  },
+  batchChipActive: {
+    backgroundColor: COASTAL_THEME.colors.amberDim,
+    borderColor: COASTAL_THEME.colors.amber,
+  },
+  batchChipText: {
+    color: COASTAL_THEME.colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  batchChipTextActive: {
+    color: COASTAL_THEME.colors.amber,
   },
   presetRow: {
     gap: 8,

@@ -2,12 +2,12 @@ import { Platform } from 'react-native';
 import { BoundingBox, ImageFrame } from '@/types/domain';
 
 /**
- * Samples an RGBA ImageFrame from a web Image/URI at a bounded
- * analysis resolution (maxDim) for full-res tiled scanning (default 1600px).
+ * Samples an RGBA ImageFrame from a web Image/URI.
+ * Preserves original resolution by default unless maxDim is explicitly provided.
  */
 export async function sampleImageUriToFrame(
   uri: string,
-  maxDim = 1600
+  maxDim?: number
 ): Promise<ImageFrame | null> {
   if (Platform.OS !== 'web' || typeof document === 'undefined') {
     return null;
@@ -17,7 +17,10 @@ export async function sampleImageUriToFrame(
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height, 1));
+      const scale =
+        maxDim && maxDim > 0
+          ? Math.min(1, maxDim / Math.max(img.width, img.height, 1))
+          : 1;
       const w = Math.max(16, Math.round(img.width * scale));
       const h = Math.max(16, Math.round(img.height * scale));
       const canvas = document.createElement('canvas');
