@@ -277,7 +277,20 @@ export class HybridSharkToothDetector {
 
       const confidence = this.scoreCandidate(features, negativePenalties);
 
-      if (confidence < minConfidence || negativePenalties.dominantReason !== null && confidence < 0.62) {
+      const isPartialCrown =
+        features.partialExposureScore >= 0.55 &&
+        features.rootIndentationRatio < 0.1 &&
+        features.apexAngleDeg >= 18 &&
+        features.apexAngleDeg <= 85;
+      const effectiveFloor =
+        isPartialCrown && negativePenalties.dominantReason === null
+          ? minConfidence * 0.88
+          : minConfidence;
+
+      if (
+        confidence < effectiveFloor ||
+        (negativePenalties.dominantReason !== null && confidence < 0.62)
+      ) {
         rejectedCount++;
         continue;
       }
@@ -287,10 +300,22 @@ export class HybridSharkToothDetector {
         confidence
       );
 
-      const exposureState =
-        features.partialExposureScore >= 0.58 && features.rootIndentationRatio < 0.1
-          ? 'partial_sand'
-          : 'surface';
+      const exposureState = isPartialCrown ? 'partial_sand' : 'surface';
+      const verificationLabel =
+        confidence >= 0.72 && uncertainty <= 0.4
+          ? 'probable_tooth'
+          : 'uncertain_candidate';
+
+      const appearanceSignature = [
+        Number(features.triangularity.toFixed(3)),
+        Number(features.symmetryScore.toFixed(3)),
+        Number(features.enamelColorScore.toFixed(3)),
+        Number(features.enamelGlossRatio.toFixed(3)),
+        Number(features.serrationDensity.toFixed(3)),
+        Number((features.apexAngleDeg / 180).toFixed(3)),
+        Number(Math.min(1, features.crownAspectRatio / 3).toFixed(3)),
+        Number(features.solidity.toFixed(3)),
+      ];
 
       rawCandidates.push({
         id: `cand_${minX}_${minY}_${rawCandidates.length}`,
@@ -311,6 +336,9 @@ export class HybridSharkToothDetector {
         dwellFrames: 1,
         alertTriggered: false,
         lastSeenMs: frame.timestampMs ?? Date.now(),
+        verificationLabel,
+        appearanceSignature,
+        duplicateOf: null,
       });
     }
 

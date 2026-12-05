@@ -1,13 +1,13 @@
 import { Platform } from 'react-native';
-import { ImageFrame } from '@/types/domain';
+import { BoundingBox, ImageFrame } from '@/types/domain';
 
 /**
- * Samples an RGBA ImageFrame from a web Image/URI or Video element at a bounded
- * analysis resolution (maxWidth x maxHeight) to keep CPU & memory usage low.
+ * Samples an RGBA ImageFrame from a web Image/URI at a bounded
+ * analysis resolution (maxDim) for full-res tiled scanning (default 1600px).
  */
 export async function sampleImageUriToFrame(
   uri: string,
-  maxDim = 240
+  maxDim = 1600
 ): Promise<ImageFrame | null> {
   if (Platform.OS !== 'web' || typeof document === 'undefined') {
     return null;
@@ -73,4 +73,49 @@ export function sampleWebVideoElementToFrame(
     data: imageData.data,
     timestampMs: Date.now(),
   };
+}
+
+/**
+ * Automatically extracts a magnified crop data URI around a suspected shark tooth
+ * bounding box for crisp loupe inspection.
+ */
+export async function extractMagnifiedPatchUri(
+  uri: string,
+  normalizedBbox: BoundingBox,
+  paddingFraction = 0.35
+): Promise<string | null> {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    return null;
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const padX = normalizedBbox.width * paddingFraction;
+      const padY = normalizedBbox.height * paddingFraction;
+      const nx = Math.max(0, normalizedBbox.x - padX);
+      const ny = Math.max(0, normalizedBbox.y - padY);
+      const nw = Math.min(1 - nx, normalizedBbox.width + padX * 2);
+      const nh = Math.min(1 - ny, normalizedBbox.height + padY * 2);
+
+      const sx = Math.floor(nx * img.width);
+      const sy = Math.floor(ny * img.height);
+      const sw = Math.max(16, Math.ceil(nw * img.width));
+      const sh = Math.max(16, Math.ceil(nh * img.height));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 256, 256);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(null);
+    img.src = uri;
+  });
 }

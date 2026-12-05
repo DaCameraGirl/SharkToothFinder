@@ -1,8 +1,16 @@
 {
   "status": "awaiting_photos",
+  "exifStripped": true,
   "photosDir": "ml\\datasets\\raw\\dec04_2026",
   "imagesEvaluated": 0,
-  "accuracy": null,
+  "metrics": {
+    "truePositives": 0,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+  },
   "note": "No photos directory found yet. Place December 4, 2026 beach photos in this folder to run evaluation.",
   "results": []
 }

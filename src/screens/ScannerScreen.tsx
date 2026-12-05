@@ -16,9 +16,11 @@ import * as Location from 'expo-location';
 import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { HybridSharkToothDetector } from '@/cv/hybridDetector';
+import { scanFullResolutionTiled } from '@/cv/tiledScanner';
 import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
 import { triggerCandidateAlert } from '@/services/alertService';
 import {
+  extractMagnifiedPatchUri,
   sampleImageUriToFrame,
   sampleWebVideoElementToFrame,
 } from '@/services/frameSampler';
@@ -63,6 +65,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
   const [selectedCandidate, setSelectedCandidate] =
     useState<DetectionCandidate | null>(null);
+  const [magnifiedCropUri, setMagnifiedCropUri] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(2.5);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [statusMessage, setStatusMessage] = useState(
@@ -119,12 +122,15 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
     detectorRef.current?.resetTracker();
 
     if (Platform.OS === 'web') {
-      const frame = await sampleImageUriToFrame(uri, 280);
-      if (frame && detectorRef.current) {
-        const res = detectorRef.current.detect(frame, settings);
+      const frame = await sampleImageUriToFrame(uri, 1280);
+      if (frame) {
+        const res = scanFullResolutionTiled(frame, settings, {
+          tileSize: 320,
+          overlap: 0.25,
+        });
         await handleDetectionOutput(res);
         setStatusMessage(
-          `Analyzed photo in ${res.processingTimeMs} ms · ${res.candidates.length} candidate(s), ${res.rejectedCount} lookalike(s) filtered.`
+          `Tiled scan (${res.tilesScanned} tiles) in ${res.processingTimeMs} ms · ${res.candidates.length} candidate(s), ${res.rejectedCount} lookalike(s) filtered.`
         );
         return;
       }
@@ -136,9 +142,12 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
   const reanalyzeStaticPhoto = async (nextSettings: EnhancementSettings) => {
     if (!staticPhotoUri || Platform.OS !== 'web') return;
-    const frame = await sampleImageUriToFrame(staticPhotoUri, 280);
-    if (frame && detectorRef.current) {
-      const res = detectorRef.current.detect(frame, nextSettings);
+    const frame = await sampleImageUriToFrame(staticPhotoUri, 1280);
+    if (frame) {
+      const res = scanFullResolutionTiled(frame, nextSettings, {
+        tileSize: 320,
+        overlap: 0.25,
+      });
       await handleDetectionOutput(res);
     }
   };
@@ -263,7 +272,15 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         <ScannerOverlay
           candidates={candidates}
           selectedCandidateId={selectedCandidate?.id ?? null}
-          onSelectCandidate={(cand) => setSelectedCandidate(cand)}
+          onSelectCandidate={(cand) => {
+            setSelectedCandidate(cand);
+            setMagnifiedCropUri(null);
+            if (staticPhotoUri) {
+              void extractMagnifiedPatchUri(staticPhotoUri, cand.normalizedBbox).then(
+                setMagnifiedCropUri
+              );
+            }
+          }}
           containerWidth={viewport.width}
           containerHeight={viewport.height}
         />
@@ -424,9 +441,13 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       <LoupeModal
         candidate={selectedCandidate}
         sourceImageUri={staticPhotoUri}
+        magnifiedCropUri={magnifiedCropUri}
         zoomLevel={zoomLevel}
         onChangeZoom={setZoomLevel}
-        onClose={() => setSelectedCandidate(null)}
+        onClose={() => {
+          setSelectedCandidate(null);
+          setMagnifiedCropUri(null);
+        }}
         onSaveToCollection={handleSaveToCollection}
       />
     </View>

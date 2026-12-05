@@ -2,6 +2,11 @@ export type NegativeClass = 'shell' | 'rock' | 'sea_glass' | 'debris';
 
 export type ExposureState = 'surface' | 'partial_sand';
 
+export type VerificationLabel =
+  | 'uncertain_candidate'
+  | 'probable_tooth'
+  | 'confirmed_tooth';
+
 export interface BoundingBox {
   x: number;
   y: number;
@@ -87,6 +92,47 @@ export interface DetectionCandidate {
   dwellFrames: number;
   alertTriggered: boolean;
   lastSeenMs: number;
+  verificationLabel: VerificationLabel;
+  /** Compact normalized appearance histogram for cross-image duplicate checks */
+  appearanceSignature?: number[];
+  duplicateOf?: {
+    photoId: string;
+    trackId: string;
+    similarity: number;
+  } | null;
+}
+
+export interface TiledScanResult extends DetectionResult {
+  tilesScanned: number;
+  tileSize: number;
+  tileOverlap: number;
+  mergedPreNmsCount: number;
+}
+
+export interface PresetComparisonRow {
+  preset: EnhancementSettings['preset'];
+  candidateCount: number;
+  rejectedCount: number;
+  meanConfidence: number;
+  meanUncertainty: number;
+  processingTimeMs: number;
+}
+
+export interface GroundTruthBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  label: 'tooth' | 'partial_tooth' | 'shell' | 'rock' | 'sea_glass' | 'debris';
+}
+
+export interface EvaluationMetrics {
+  truePositives: number;
+  falsePositives: number;
+  falseNegatives: number;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
 }
 
 export interface ModelWeightManifest {

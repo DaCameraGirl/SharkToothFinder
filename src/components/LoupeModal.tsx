@@ -14,6 +14,7 @@ import { DetectionCandidate } from '@/types/domain';
 interface LoupeModalProps {
   candidate: DetectionCandidate | null;
   sourceImageUri: string | null;
+  magnifiedCropUri?: string | null;
   zoomLevel: number;
   onChangeZoom: (next: number) => void;
   onClose: () => void;
@@ -23,6 +24,7 @@ interface LoupeModalProps {
 export const LoupeModal: React.FC<LoupeModalProps> = ({
   candidate,
   sourceImageUri,
+  magnifiedCropUri,
   zoomLevel,
   onChangeZoom,
   onClose,
@@ -31,6 +33,11 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
   if (!candidate) return null;
   const f = candidate.morphometrics;
   const neg = candidate.negativePenalties;
+  const displayUri = magnifiedCropUri ?? sourceImageUri;
+  const statusLabel =
+    candidate.verificationLabel === 'probable_tooth'
+      ? 'Probable Tooth (Unverified)'
+      : 'Uncertain Candidate';
 
   return (
     <Modal visible={Boolean(candidate)} animationType="slide" transparent>
@@ -42,8 +49,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 Magnified Inspection · {candidate.trackId}
               </Text>
               <Text style={styles.subtitle}>
-                Confidence {Math.round(candidate.confidence * 100)}% · Uncertainty ±
-                {Math.round(candidate.uncertainty * 100)}% ·{' '}
+                {statusLabel} · Confidence {Math.round(candidate.confidence * 100)}% ·
+                Uncertainty ±{Math.round(candidate.uncertainty * 100)}% ·{' '}
                 {candidate.exposureState === 'partial_sand'
                   ? 'Partially Exposed in Sand'
                   : 'Surface Exposed'}
@@ -57,12 +64,12 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
             {/* Magnified Loupe Viewport */}
             <View style={styles.loupeBox}>
-              {sourceImageUri ? (
+              {displayUri ? (
                 <Image
-                  source={{ uri: sourceImageUri }}
+                  source={{ uri: displayUri }}
                   style={[
                     styles.loupeImage,
-                    { transform: [{ scale: zoomLevel }] },
+                    { transform: [{ scale: magnifiedCropUri ? Math.max(1, zoomLevel * 0.65) : zoomLevel }] },
                   ]}
                   resizeMode="contain"
                 />

@@ -30,8 +30,8 @@ export function extractMorphometricsAndPenalties(
   const { width, height, data } = frame;
   const x0 = Math.max(0, Math.floor(bbox.x));
   const y0 = Math.max(0, Math.floor(bbox.y));
-  const x1 = Math.min(width - 1, Math.ceil(bbox.x + bbox.width));
-  const y1 = Math.min(height - 1, Math.ceil(bbox.y + bbox.height));
+  const x1 = Math.min(width - 1, Math.max(x0, Math.floor(bbox.x + bbox.width) - 1));
+  const y1 = Math.min(height - 1, Math.max(y0, Math.floor(bbox.y + bbox.height) - 1));
 
   const bw = Math.max(1, x1 - x0 + 1);
   const bh = Math.max(1, y1 - y0 + 1);
@@ -185,6 +185,10 @@ export function extractMorphometricsAndPenalties(
   const halfAngleRad = Math.atan2(wAtApexSample * 0.5, apexSampleIdx);
   const apexAngleDeg = Math.round((halfAngleRad * 2 * 180) / Math.PI);
 
+  // Penalize blunt/rounded pebbles whose upper 40% is wide (> 92 deg)
+  const adjustedTriangularity =
+    apexAngleDeg > 92 ? triangularity * 0.6 : triangularity;
+
   // Bilateral symmetry along crown centerline
   const centerIdx = Math.floor(bh * 0.5);
   const axisX = orderedCenters[centerIdx] ?? x0 + bw * 0.5;
@@ -243,11 +247,13 @@ export function extractMorphometricsAndPenalties(
   const solidity = Math.min(1, areaPx / Math.max(1, bw * bh));
   const crownAspectRatio = bh / Math.max(1, bw);
 
-  // Partial exposure: sharp triangular apex + lower edge contrast at root/sand interface
+  // Partial exposure: sharp triangular apex with no visible bilobed root notch
   const meanBoundaryEdge = perimeterPx > 0 ? edgeSum / perimeterPx : 0;
   const partialExposureScore =
-    triangularity > 0.55 && rootIndentationRatio < 0.12 && meanBoundaryEdge > 22
-      ? Math.min(1, 0.5 + triangularity * 0.35)
+    adjustedTriangularity > 0.55 &&
+    rootIndentationRatio < 0.08 &&
+    meanBoundaryEdge > 12
+      ? Math.min(1, 0.5 + adjustedTriangularity * 0.35)
       : 0.15;
 
   // Negative example penalties
@@ -256,17 +262,22 @@ export function extractMorphometricsAndPenalties(
 
   const shellPenalty = Math.min(
     1,
-    whiteFraction * 0.7 + (1 - triangularity) * 0.25 + (solidity > 0.78 ? 0.2 : 0)
+    whiteFraction * 0.72 + (1 - triangularity) * 0.25 + (solidity > 0.78 ? 0.2 : 0)
   );
+  // Dark rocks / rounded pebbles often look dark like phosphate enamel,
+  // but lack a sharp triangular apex, serrations, or bilobed root notch.
+  const isBluntRounded =
+    apexAngleDeg > 92 || (adjustedTriangularity < 0.5 && rootIndentationRatio < 0.08);
   const rockPenalty = Math.min(
     1,
-    (1 - triangularity) * 0.55 +
-      (1 - enamelGlossRatio) * 0.25 +
-      (triangularity < 0.5 && textureContrast < 0.12 ? 0.2 : 0)
+    (1 - adjustedTriangularity) * 0.55 +
+      (1 - enamelGlossRatio) * 0.22 +
+      (isBluntRounded ? 0.34 : 0) +
+      (adjustedTriangularity < 0.5 && textureContrast < 0.12 ? 0.18 : 0)
   );
   const seaGlassPenalty = Math.min(
     1,
-    glassFraction * 0.75 + (glareFraction > 0.28 ? 0.35 : 0) + (1 - taperConsistency) * 0.2
+    glassFraction * 0.78 + (glareFraction > 0.26 ? 0.35 : 0) + (1 - taperConsistency) * 0.2
   );
   const debrisPenalty = Math.min(
     1,
@@ -289,7 +300,7 @@ export function extractMorphometricsAndPenalties(
       areaPx,
       perimeterPx,
       crownAspectRatio,
-      triangularity,
+      triangularity: adjustedTriangularity,
       apexAngleDeg,
       symmetryScore,
       rootIndentationRatio,

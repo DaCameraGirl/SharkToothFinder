@@ -20,15 +20,20 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
-# Python / ML
+# Python / ML (keep raw beach photos, GPS/EXIF, and private galleries out of public repo)
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 ml/datasets/raw/
 ml/datasets/cache/
+ml/datasets/annotations_private*.json
 ml/artifacts/*.onnx
 ml/artifacts/*.pt
+ml/artifacts/evaluation_gallery.html
+ml/artifacts/private_*
+*.heic
+*.HEIC
 
 # OS & Logs
 .DS_Store
