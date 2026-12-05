@@ -1,0 +1,17 @@
+{
+  "datasetPolicy": "Strictly properly licensed public datasets (CC0 / CC-BY) and owner-captured beach photographs. Never fabricate model accuracy or detection results.",
+  "sources": [
+    {
+      "id": "owner_beach_2026_12_04",
+      "description": "Owner-captured real beach photographs from December 4, 2026 (awaiting local drop into ml/datasets/raw/dec04_2026/)",
+      "license": "Owner-supplied evaluation media",
+      "status": "awaiting_files"
+    },
+    {
+      "id": "cc_by_fossil_shark_teeth",
+      "description": "Properly licensed fossil shark tooth & beach negative reference corpus (shells, quartz pebbles, sea glass, driftwood)",
+      "license": "CC0 / CC-BY-4.0",
+      "status": "schema_ready"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "projectName": "Shark Tooth Finder",
+  "slug": "shark-tooth-finder",
+  "studio": "DaCameraGirl Software Studios",
+  "description": "Cross-platform mobile computer vision application for beach shark tooth fossil hunting, featuring real-time morphometric + hybrid detection, glare reduction, magnified loupe inspection, uncertainty-aware species hypotheses, offline collection management, and zero-API GPS discovery mapping.",
+  "developmentStatus": "Active Engineering — Core CV, Mobile UI, Offline Store & CI Implemented; Awaiting Dec 4, 2026 Beach Photo Evaluation",
+  "repositoryUrl": "https://github.com/DaCameraGirl/SharkToothFinder",
+  "publicPreviewUrl": "https://dacameragirl.github.io/SharkToothFinder/",
+  "completionPercentage": 80,
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Repository, Expo TypeScript Architecture & CI/CD",
+      "verifiedCompleted": true
+    },
+    {
+      "id": "M2",
+      "title": "Hybrid CV Pipeline, Visual Enhancement & Persistent Tracker",
+      "verifiedCompleted": true
+    },
+    {
+      "id": "M3",
+      "title": "Coastal Mobile UI: Live Scanner, Loupe, Collection & Offline Map",
+      "verifiedCompleted": true
+    },
+    {
+      "id": "M4",
+      "title": "Offline ML Training & Photo Evaluation Scripts",
+      "verifiedCompleted": true
+    },
+    {
+      "id": "M5",
+      "title": "Evaluation on Owner Dec 4, 2026 Beach Photos & Native Device QA",
+      "verifiedCompleted": false
+    }
+  ],
+  "approvedScreenshots": [],
+  "disclosures": [
+    "Surface-only optical scanning: ordinary smartphone cameras cannot penetrate sand.",
+    "Model accuracy metrics are not fabricated; running morphometric baseline until labeled beach photo evaluation completes."
+  ]
+}

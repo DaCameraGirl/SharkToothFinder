@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# Python / ML
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+ml/datasets/raw/
+ml/datasets/cache/
+ml/artifacts/*.onnx
+ml/artifacts/*.pt
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+coverage/

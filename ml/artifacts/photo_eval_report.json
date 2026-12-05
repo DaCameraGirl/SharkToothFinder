@@ -1,0 +1,8 @@
+{
+  "status": "awaiting_photos",
+  "photosDir": "ml\\datasets\\raw\\dec04_2026",
+  "imagesEvaluated": 0,
+  "accuracy": null,
+  "note": "No photos directory found yet. Place December 4, 2026 beach photos in this folder to run evaluation.",
+  "results": []
+}

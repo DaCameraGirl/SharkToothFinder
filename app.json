@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Shark Tooth Finder",
+    "slug": "shark-tooth-finder",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "sharktoothfinder",
+    "splash": {
+      "backgroundColor": "#071821"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.dacameragirl.sharktoothfinder",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Shark Tooth Finder uses your camera for live beach surface scanning and magnified fossil inspection.",
+        "NSLocationWhenInUseUsageDescription": "Optional GPS coordinates let you log where each shark tooth fossil was discovered on your personal map.",
+        "NSPhotoLibraryUsageDescription": "Select beach photographs for offline morphometric analysis and collection logging."
+      }
+    },
+    "android": {
+      "package": "com.dacameragirl.sharktoothfinder",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#071821"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "Shark Tooth Finder",
+      "shortName": "ToothFinder",
+      "description": "Mobile computer vision app for beach shark tooth fossil hunting, morphometric analysis, and offline discovery mapping.",
+      "themeColor": "#071821",
+      "backgroundColor": "#071821"
+    },
+    "experiments": {
+      "baseUrl": "/SharkToothFinder"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Shark Tooth Finder to use your camera for live beach scanning."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Shark Tooth Finder to optionally tag fossil discoveries with GPS coordinates."
+        }
+      ]
+    ]
+  }
+}
