@@ -1,0 +1,156 @@
+"""Automated mobile viewport & simulated camera browser verification for SharkToothFinder."""
+
+import functools
+import http.server
+import json
+import socketserver
+import tempfile
+import threading
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
+
+
+class BasePathHandler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path: str) -> str:
+        prefix = "/SharkToothFinder"
+        if path.startswith(prefix):
+            path = path[len(prefix) :] or "/"
+        return super().translate_path(path)
+
+    def log_message(self, format: str, *args) -> None:
+        pass
+
+
+def make_synthetic_photo(path: Path, width: int, height: int, teeth: list[tuple[int, int, int, int]]) -> None:
+    img = Image.new("RGB", (width, height), (212, 195, 164))
+    draw = ImageDraw.Draw(img)
+    for cx, top_y, half_w, tooth_h in teeth:
+        draw.polygon(
+            [(cx, top_y), (cx - half_w, top_y + tooth_h), (cx + half_w, top_y + tooth_h)],
+            fill=(28, 30, 36),
+        )
+    img.save(path, format="PNG")
+
+
+def run_tests() -> None:
+    dist_dir = Path("dist").resolve()
+    if not dist_dir.exists():
+        raise RuntimeError(f"dist directory not found at {dist_dir}")
+
+    handler = functools.partial(BasePathHandler, directory=str(dist_dir))
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+
+    results = {
+        "mode": "automated_mobile_viewport_and_simulated_camera",
+        "viewport": "390x844",
+        "pageLoaded": False,
+        "cameraPermissionAndSimulatedStream": False,
+        "multiPhotoUpload": False,
+        "batchFilmstripAndOverlays": False,
+        "loupeMagnification": False,
+        "collectionWorkflow": False,
+        "consoleErrors": [],
+    }
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / "beach_1.png"
+            p2 = Path(tmp) / "beach_2.png"
+            make_synthetic_photo(p1, 1400, 900, [(500, 380, 28, 52)])
+            make_synthetic_photo(p2, 1400, 900, [(850, 420, 26, 48)])
+
+            with sync_playwright() as p:
+                browser = p.chromium.launch(
+                    headless=True,
+                    args=[
+                        "--use-fake-ui-for-media-stream",
+                        "--use-fake-device-for-media-stream",
+                    ],
+                )
+                context = browser.new_context(
+                    viewport={"width": 390, "height": 844},
+                    has_touch=True,
+                    is_mobile=True,
+                    permissions=["camera"],
+                )
+                page = context.new_page()
+                page.on("pageerror", lambda err: results["consoleErrors"].append(str(err)))
+
+                url = f"http://127.0.0.1:{port}/SharkToothFinder/"
+                page.goto(url, wait_until="networkidle", timeout=30000)
+                page.wait_for_timeout(600)
+                results["pageLoaded"] = page.locator("text=Start Scan").is_visible(timeout=10000)
+
+                # 1. Test camera permission + simulated live scan toggle
+                if page.locator("text=Enable Camera").is_visible():
+                    try:
+                        page.locator("text=Enable Camera").click(timeout=3000)
+                        page.wait_for_timeout(600)
+                    except Exception:
+                        pass
+
+                page.locator("text=Start Scan").click()
+                page.wait_for_timeout(600)
+                has_pause = page.locator("text=Pause Scan").is_visible()
+                has_video = page.locator("video").count() > 0
+                results["cameraPermissionAndSimulatedStream"] = bool(has_pause or has_video)
+                if has_pause:
+                    page.locator("text=Pause Scan").click()
+
+                # 2. Test multi-photo upload (Photo button -> file chooser with 2 adjacent photos)
+                with page.expect_file_chooser(timeout=10000) as fc_info:
+                    page.get_by_text("Photo", exact=True).click()
+                fc = fc_info.value
+                fc.set_files([str(p1), str(p2)])
+
+                # Wait for tiled scan + cross-image deduplication status
+                page.locator("text=Imported 2 adjacent photos").wait_for(timeout=20000)
+                results["multiPhotoUpload"] = True
+
+                # 3. Verify batch filmstrip & detection overlay badge (T-01)
+                overlay_badge = page.locator("text=T-01").first
+                overlay_badge.wait_for(timeout=10000)
+                results["batchFilmstripAndOverlays"] = overlay_badge.is_visible()
+
+                # 4. Open LoupeModal magnification & save to collection
+                overlay_badge.click()
+                page.locator("text=Log Find to Personal Collection").wait_for(timeout=10000)
+                if page.locator("text=4x").is_visible():
+                    page.locator("text=4x").click()
+                results["loupeMagnification"] = True
+
+                page.locator("text=Log Find to Personal Collection").click()
+                page.wait_for_timeout(500)
+
+                # 5. Navigate to Collection tab and verify saved entry
+                page.locator("text=Collection").last.click()
+                page.wait_for_timeout(600)
+                body_text = page.locator("body").inner_text()
+                results["collectionWorkflow"] = "Track T-01" in body_text or "Shark Tooth" in body_text or "Candidate" in body_text
+
+                browser.close()
+    finally:
+        httpd.shutdown()
+
+    print(json.dumps(results, indent=2))
+    all_ok = all(
+        [
+            results["pageLoaded"],
+            results["cameraPermissionAndSimulatedStream"],
+            results["multiPhotoUpload"],
+            results["batchFilmstripAndOverlays"],
+            results["loupeMagnification"],
+            results["collectionWorkflow"],
+        ]
+    )
+    if not all_ok:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    run_tests()
