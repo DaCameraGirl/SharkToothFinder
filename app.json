@@ -80,7 +80,8 @@
       "expo-asset",
       "expo-font",
       "expo-sharing",
-      "onnxruntime-react-native"
+      "onnxruntime-react-native",
+      "./plugins/onnxruntime-ios"
     ]
   }
 }
