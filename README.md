@@ -1,6 +1,6 @@
 # Shark Tooth Finder
 
-Production mobile computer vision application for beach shark tooth fossil hunting, morphometric analysis, uncertainty-aware species hypotheses, and offline discovery mapping.
+Mobile computer vision application for beach shark tooth fossil hunting, morphometric analysis, uncertainty-aware species hypotheses, and offline discovery mapping.
 
 ## Capabilities
 
@@ -14,11 +14,14 @@ Production mobile computer vision application for beach shark tooth fossil hunti
 ## Verification & Development
 
 ```bash
-npm install
+npm ci
 npm run typecheck
 npm test
+npm run check:native
 npm run build:web
 ```
+
+See [AGENTS.md](AGENTS.md) for all checks and [docs/CHECKPOINT.md](docs/CHECKPOINT.md) for current status and known limits.
 
 ## Offline ML & Beach Photo Evaluation
 

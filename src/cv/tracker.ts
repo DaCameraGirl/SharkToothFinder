@@ -8,6 +8,7 @@ interface TrackState {
   missedFrames: number;
   alertTriggered: boolean;
   lastSeenMs: number;
+  lastResult: DetectionCandidate;
 }
 
 function computeIoU(a: BoundingBox, b: BoundingBox): number {
@@ -48,15 +49,19 @@ export class CandidateTracker {
   private tracks: Map<string, TrackState> = new Map();
   private nextId = 1;
   private readonly maxMissedFrames: number;
+  private readonly coastFrames: number;
   private readonly alertDwellThreshold: number;
   private readonly alertConfidenceThreshold: number;
 
   constructor(options?: {
     maxMissedFrames?: number;
+    /** Frames an established candidate stays visible after it stops matching. */
+    coastFrames?: number;
     alertDwellThreshold?: number;
     alertConfidenceThreshold?: number;
   }) {
     this.maxMissedFrames = options?.maxMissedFrames ?? 4;
+    this.coastFrames = options?.coastFrames ?? 2;
     this.alertDwellThreshold = options?.alertDwellThreshold ?? 3;
     this.alertConfidenceThreshold = options?.alertConfidenceThreshold ?? 0.58;
   }
@@ -96,18 +101,7 @@ export class CandidateTracker {
           (dwellFrames >= this.alertDwellThreshold &&
             smoothedConf >= this.alertConfidenceThreshold);
 
-        const updated: TrackState = {
-          trackId: bestTrackId,
-          bbox: smoothedBbox,
-          confidence: smoothedConf,
-          dwellFrames,
-          missedFrames: 0,
-          alertTriggered,
-          lastSeenMs: timestampMs,
-        };
-        this.tracks.set(bestTrackId, updated);
-
-        results.push({
+        const result: DetectionCandidate = {
           ...det,
           trackId: bestTrackId,
           bbox: smoothedBbox,
@@ -121,7 +115,20 @@ export class CandidateTracker {
           dwellFrames,
           alertTriggered,
           lastSeenMs: timestampMs,
-        });
+        };
+        const updated: TrackState = {
+          lastResult: result,
+          trackId: bestTrackId,
+          bbox: smoothedBbox,
+          confidence: smoothedConf,
+          dwellFrames,
+          missedFrames: 0,
+          alertTriggered,
+          lastSeenMs: timestampMs,
+        };
+        this.tracks.set(bestTrackId, updated);
+
+        results.push(result);
       } else {
         const trackId = `T-${String(this.nextId++).padStart(2, '0')}`;
         matchedTrackIds.add(trackId);
@@ -129,7 +136,15 @@ export class CandidateTracker {
           this.alertDwellThreshold <= 1 &&
           det.confidence >= this.alertConfidenceThreshold;
 
+        const result: DetectionCandidate = {
+          ...det,
+          trackId,
+          dwellFrames: 1,
+          alertTriggered,
+          lastSeenMs: timestampMs,
+        };
         const created: TrackState = {
+          lastResult: result,
           trackId,
           bbox: det.bbox,
           confidence: det.confidence,
@@ -140,13 +155,7 @@ export class CandidateTracker {
         };
         this.tracks.set(trackId, created);
 
-        results.push({
-          ...det,
-          trackId,
-          dwellFrames: 1,
-          alertTriggered,
-          lastSeenMs: timestampMs,
-        });
+        results.push(result);
       }
     }
 
@@ -156,6 +165,8 @@ export class CandidateTracker {
         track.missedFrames++;
         if (track.missedFrames > this.maxMissedFrames) {
           this.tracks.delete(trackId);
+        } else if (track.dwellFrames >= 2 && track.missedFrames <= this.coastFrames) {
+          results.push(track.lastResult);
         }
       }
     }

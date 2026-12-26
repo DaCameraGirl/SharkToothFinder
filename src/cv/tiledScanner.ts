@@ -49,6 +49,113 @@ function extractTileFrame(
   };
 }
 
+interface Tile {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function tileStarts(length: number, tileSize: number, stride: number): number[] {
+  const starts: number[] = [];
+  for (let pos = 0; pos < length; pos += stride) {
+    starts.push(Math.min(pos, Math.max(0, length - tileSize)));
+    if (pos + tileSize >= length) break;
+  }
+  return starts;
+}
+
+class TiledScan {
+  readonly tiles: Tile[] = [];
+  private readonly t0 = Date.now();
+  private readonly detector = new HybridSharkToothDetector();
+  private readonly tileSize: number;
+  private readonly overlap: number;
+  private readonly nmsThreshold: number;
+  private readonly minConfidence: number;
+  private readonly maxCandidates: number;
+  private readonly found: DetectionCandidate[] = [];
+  private rejected = 0;
+  private scanned = 0;
+
+  constructor(
+    private readonly frame: ImageFrame,
+    private readonly settings: EnhancementSettings,
+    options?: TiledScanOptions
+  ) {
+    this.tileSize = Math.max(64, options?.tileSize ?? 320);
+    this.overlap = Math.max(0.05, Math.min(0.5, options?.overlap ?? 0.25));
+    this.nmsThreshold = options?.nmsIoUThreshold ?? 0.35;
+    this.minConfidence = options?.minConfidence ?? 0.42;
+    this.maxCandidates = options?.maxCandidates ?? 24;
+    const stride = Math.max(32, Math.floor(this.tileSize * (1 - this.overlap)));
+    for (const y of tileStarts(frame.height, this.tileSize, stride)) {
+      for (const x of tileStarts(frame.width, this.tileSize, stride)) {
+        this.tiles.push({
+          x,
+          y,
+          width: Math.min(this.tileSize, frame.width - x),
+          height: Math.min(this.tileSize, frame.height - y),
+        });
+      }
+    }
+  }
+
+  scanTile(tile: Tile): void {
+    const { frame } = this;
+    this.scanned++;
+    this.detector.resetTracker();
+    const res = this.detector.detect(
+      extractTileFrame(frame, tile.x, tile.y, tile.width, tile.height),
+      this.settings,
+      { minConfidence: this.minConfidence, maxCandidates: 12 }
+    );
+    this.rejected += res.rejectedCount;
+    for (const c of res.candidates) {
+      const bbox: BoundingBox = {
+        x: c.bbox.x + tile.x,
+        y: c.bbox.y + tile.y,
+        width: c.bbox.width,
+        height: c.bbox.height,
+      };
+      this.found.push({
+        ...c,
+        id: `tile_${this.scanned}_${c.id}`,
+        bbox,
+        normalizedBbox: {
+          x: bbox.x / Math.max(1, frame.width),
+          y: bbox.y / Math.max(1, frame.height),
+          width: bbox.width / Math.max(1, frame.width),
+          height: bbox.height / Math.max(1, frame.height),
+        },
+      });
+    }
+  }
+
+  /** Merges detections repeated across overlapping tiles. */
+  finish(): TiledScanResult {
+    this.found.sort((a, b) => b.confidence - a.confidence);
+    const kept: DetectionCandidate[] = [];
+    for (const cand of this.found) {
+      if (kept.some((k) => boxIoU(k.bbox, cand.bbox) >= this.nmsThreshold)) continue;
+      kept.push({ ...cand, trackId: `T-${String(kept.length + 1).padStart(2, '0')}` });
+      if (kept.length >= this.maxCandidates) break;
+    }
+    return {
+      candidates: kept,
+      rejectedCount: this.rejected,
+      processingTimeMs: Math.max(1, Date.now() - this.t0),
+      frameWidth: this.frame.width,
+      frameHeight: this.frame.height,
+      modelStatus: this.detector.getModelStatus(),
+      tilesScanned: this.scanned,
+      tileSize: this.tileSize,
+      tileOverlap: this.overlap,
+      mergedPreNmsCount: this.found.length,
+    };
+  }
+}
+
 /**
  * Scans a full-resolution photograph using overlapping tiles so small (6-15 mm)
  * shark teeth retain pixel resolution, then merges boundary detections via NMS.
@@ -58,93 +165,32 @@ export function scanFullResolutionTiled(
   settings: EnhancementSettings,
   options?: TiledScanOptions
 ): TiledScanResult {
-  const t0 = Date.now();
-  const tileSize = Math.max(64, options?.tileSize ?? 320);
-  const overlap = Math.max(0.05, Math.min(0.5, options?.overlap ?? 0.25));
-  const nmsThreshold = options?.nmsIoUThreshold ?? 0.35;
-  const minConfidence = options?.minConfidence ?? 0.42;
-  const maxCandidates = options?.maxCandidates ?? 24;
+  const scan = new TiledScan(frame, settings, options);
+  for (const tile of scan.tiles) scan.scanTile(tile);
+  return scan.finish();
+}
 
-  const stride = Math.max(32, Math.floor(tileSize * (1 - overlap)));
-  const tileDetector = new HybridSharkToothDetector();
+export interface TiledScanProgress {
+  onProgress?: (fraction: number) => void;
+  /** Checked between tiles; returning true abandons the scan. */
+  isCancelled?: () => boolean;
+}
 
-  const allMapped: DetectionCandidate[] = [];
-  let totalRejected = 0;
-  let tilesScanned = 0;
-
-  const xStarts: number[] = [];
-  for (let x = 0; x < frame.width; x += stride) {
-    xStarts.push(Math.min(x, Math.max(0, frame.width - tileSize)));
-    if (x + tileSize >= frame.width) break;
+/**
+ * Same result as `scanFullResolutionTiled`, but yields between tiles so the
+ * screen keeps responding. Resolves to null when cancelled.
+ */
+export async function scanFullResolutionTiledAsync(
+  frame: ImageFrame,
+  settings: EnhancementSettings,
+  options?: TiledScanOptions & TiledScanProgress
+): Promise<TiledScanResult | null> {
+  const scan = new TiledScan(frame, settings, options);
+  for (let i = 0; i < scan.tiles.length; i++) {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    if (options?.isCancelled?.()) return null;
+    scan.scanTile(scan.tiles[i]!);
+    options?.onProgress?.((i + 1) / scan.tiles.length);
   }
-  const yStarts: number[] = [];
-  for (let y = 0; y < frame.height; y += stride) {
-    yStarts.push(Math.min(y, Math.max(0, frame.height - tileSize)));
-    if (y + tileSize >= frame.height) break;
-  }
-
-  for (const ty of yStarts) {
-    const tileH = Math.min(tileSize, frame.height - ty);
-    for (const tx of xStarts) {
-      const tileW = Math.min(tileSize, frame.width - tx);
-      tilesScanned++;
-      tileDetector.resetTracker();
-
-      const tileFrame = extractTileFrame(frame, tx, ty, tileW, tileH);
-      const res = tileDetector.detect(tileFrame, settings, {
-        minConfidence,
-        maxCandidates: 12,
-      });
-      totalRejected += res.rejectedCount;
-
-      for (const c of res.candidates) {
-        const fullBox: BoundingBox = {
-          x: c.bbox.x + tx,
-          y: c.bbox.y + ty,
-          width: c.bbox.width,
-          height: c.bbox.height,
-        };
-        allMapped.push({
-          ...c,
-          id: `tile_${tilesScanned}_${c.id}`,
-          bbox: fullBox,
-          normalizedBbox: {
-            x: fullBox.x / Math.max(1, frame.width),
-            y: fullBox.y / Math.max(1, frame.height),
-            width: fullBox.width / Math.max(1, frame.width),
-            height: fullBox.height / Math.max(1, frame.height),
-          },
-        });
-      }
-    }
-  }
-
-  // Cross-tile Non-Maximum Suppression (NMS)
-  allMapped.sort((a, b) => b.confidence - a.confidence);
-  const kept: DetectionCandidate[] = [];
-  for (const cand of allMapped) {
-    const overlapsExisting = kept.some(
-      (k) => boxIoU(k.bbox, cand.bbox) >= nmsThreshold
-    );
-    if (!overlapsExisting) {
-      kept.push({
-        ...cand,
-        trackId: `T-${String(kept.length + 1).padStart(2, '0')}`,
-      });
-      if (kept.length >= maxCandidates) break;
-    }
-  }
-
-  return {
-    candidates: kept,
-    rejectedCount: totalRejected,
-    processingTimeMs: Math.max(1, Date.now() - t0),
-    frameWidth: frame.width,
-    frameHeight: frame.height,
-    modelStatus: tileDetector.getModelStatus(),
-    tilesScanned,
-    tileSize,
-    tileOverlap: overlap,
-    mergedPreNmsCount: allMapped.length,
-  };
+  return scan.finish();
 }

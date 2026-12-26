@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AppState,
   Image,
   LayoutChangeEvent,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -17,16 +19,15 @@ import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
 import { HybridSharkToothDetector } from '@/cv/hybridDetector';
-import { scanFullResolutionTiled } from '@/cv/tiledScanner';
+import { scanFullResolutionTiledAsync } from '@/cv/tiledScanner';
 import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
-import { triggerCandidateAlert } from '@/services/alertService';
-import {
-  extractMagnifiedPatchUri,
-  sampleImageUriToFrame,
-  sampleWebVideoElementToFrame,
-} from '@/services/frameSampler';
+import { alertForCandidates, resetAlerts } from '@/services/alertService';
+import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
+import { persistPhoto } from '@/services/photoStore';
+import { cropImage, readImageFrame } from '@/services/pixelReader';
 import { COASTAL_THEME } from '@/theme/coastal';
 import {
+  BoundingBox,
   CollectionEntry,
   DetectionCandidate,
   DetectionResult,
@@ -34,6 +35,21 @@ import {
   GpsCoordinate,
   TiledScanResult,
 } from '@/types/domain';
+
+/** Longest side analyzed live. Small enough to keep up on a phone. */
+const LIVE_MAX_DIM = Platform.OS === 'web' ? 200 : 256;
+/** Rest between live frames, which bounds heat and battery use. */
+const LIVE_REST_MS = Platform.OS === 'web' ? 200 : 350;
+/** Phones analyze photos at this longest side; browsers use full resolution. */
+const PHOTO_MAX_DIM = Platform.OS === 'web' ? undefined : 1600;
+/** Consecutive camera failures tolerated before scanning pauses. */
+const MAX_LIVE_FAILURES = 5;
+
+const SENSITIVITY = [
+  { label: 'Fewer', minConfidence: 0.55 },
+  { label: 'Normal', minConfidence: 0.42 },
+  { label: 'More', minConfidence: 0.34 },
+] as const;
 
 interface ImportedPhotoScan {
   id: string;
@@ -55,23 +71,65 @@ const PRESET_LABELS: Array<{ key: EnhancementSettings['preset']; label: string }
   { key: 'overcast', label: 'Overcast' },
 ];
 
+function padRegion(box: BoundingBox, padding = 0.35): BoundingBox {
+  const x = Math.max(0, box.x - box.width * padding);
+  const y = Math.max(0, box.y - box.height * padding);
+  return {
+    x,
+    y,
+    width: Math.min(1 - x, box.width * (1 + padding * 2)),
+    height: Math.min(1 - y, box.height * (1 + padding * 2)),
+  };
+}
+
+function errorText(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+async function readLocation(): Promise<GpsCoordinate | null> {
+  try {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== 'granted') return null;
+    const pos = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
+    return {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+      accuracyMeters: pos.coords.accuracy ?? null,
+      capturedAtIso: new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   onAddCollectionEntry,
 }) => {
   const [permission, requestPermission] = useCameraPermissions();
-  const detectorRef = useRef<HybridSharkToothDetector | null>(null);
-  if (!detectorRef.current) {
-    detectorRef.current = new HybridSharkToothDetector();
-  }
+  const [detector] = useState(() => new HybridSharkToothDetector());
+  const cameraRef = useRef<CameraView | null>(null);
+  /** Still behind the boxes currently shown over the live preview. */
+  const liveStillRef = useRef<string | null>(null);
+  /** The camera takes one picture at a time, so captures wait on this. */
+  const cameraBusyRef = useRef<Promise<unknown>>(Promise.resolve());
+  /** Increased to abandon a photo scan that is no longer wanted. */
+  const scanTokenRef = useRef(0);
 
   const [isScanning, setIsScanning] = useState(false);
+  const [appActive, setAppActive] = useState(true);
   const [settings, setSettings] = useState<EnhancementSettings>(
     ENHANCEMENT_PRESETS.shell_bed
   );
+  const [minConfidence, setMinConfidence] = useState<number>(0.42);
   const [showControls, setShowControls] = useState(false);
   const [hapticsEnabled, setHapticsEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [gpsEnabled, setGpsEnabled] = useState(false);
+  const [cameraZoom, setCameraZoom] = useState(0);
+  const [previewMirrored, setPreviewMirrored] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
   const [staticPhotoUri, setStaticPhotoUri] = useState<string | null>(null);
   const [importedBatch, setImportedBatch] = useState<ImportedPhotoScan[]>([]);
   const [activeBatchIndex, setActiveBatchIndex] = useState(0);
@@ -90,209 +148,334 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
     setViewport({ width, height });
   };
 
-  const handleDetectionOutput = useCallback(
-    async (res: DetectionResult) => {
-      setDetectionResult(res);
-      const alertCand = res.candidates.find((c) => c.alertTriggered);
-      if (alertCand) {
-        await triggerCandidateAlert({
-          hapticsEnabled,
-          soundEnabled,
-          confidence: alertCand.confidence,
-        });
-      }
-    },
-    [hapticsEnabled, soundEnabled]
-  );
-
-  // Live scanning loop for Web video feed (and periodic frame sampling)
   useEffect(() => {
-    if (!isScanning || staticPhotoUri) return;
+    const sub = AppState.addEventListener('change', (state) =>
+      setAppActive(state === 'active')
+    );
+    return () => {
+      sub.remove();
+      scanTokenRef.current++;
+      if (liveStillRef.current) releaseStill(liveStillRef.current);
+      liveStillRef.current = null;
+    };
+  }, []);
 
-    const interval = setInterval(() => {
-      if (Platform.OS === 'web') {
-        const frame = sampleWebVideoElementToFrame(200);
-        if (frame && detectorRef.current) {
-          const res = detectorRef.current.detect(frame, settings);
-          void handleDetectionOutput(res);
+  // Live loop: each frame is requested only after the previous one is finished.
+  useEffect(() => {
+    if (!isScanning || staticPhotoUri || !appActive || !permission?.granted) return;
+    let stopped = false;
+    let failures = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const step = async () => {
+      try {
+        const capture = captureLiveFrame(cameraRef.current, LIVE_MAX_DIM);
+        cameraBusyRef.current = capture.catch(() => undefined);
+        const live = await capture;
+        if (stopped) {
+          if (live) releaseStill(live.stillUri);
+          return;
+        }
+        if (live) {
+          const res = detector.detect(live.frame, settings, { minConfidence });
+          if (liveStillRef.current) releaseStill(liveStillRef.current);
+          liveStillRef.current = live.stillUri;
+          setPreviewMirrored(live.mirrored);
+          setDetectionResult(res);
+          void alertForCandidates(res.candidates, { hapticsEnabled, soundEnabled });
+        }
+        failures = 0;
+      } catch {
+        failures++;
+        if (!stopped && failures >= MAX_LIVE_FAILURES) {
+          setIsScanning(false);
+          setStatusMessage('The camera stopped responding. Tap Start Scan to try again.');
+          return;
         }
       }
-    }, 240);
+      if (!stopped) timer = setTimeout(() => void step(), LIVE_REST_MS);
+    };
+    void step();
 
-    return () => clearInterval(interval);
-  }, [isScanning, staticPhotoUri, settings, handleDetectionOutput]);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [
+    isScanning,
+    staticPhotoUri,
+    appActive,
+    permission?.granted,
+    settings,
+    minConfidence,
+    hapticsEnabled,
+    soundEnabled,
+    detector,
+  ]);
 
-  const handlePickPhoto = async () => {
-    const pickerRes = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsMultipleSelection: true,
-      quality: 1,
-    });
-    if (pickerRes.canceled || pickerRes.assets.length === 0) return;
+  const clearResults = () => {
+    scanTokenRef.current++;
+    setImportedBatch([]);
+    setActiveBatchIndex(0);
+    setDetectionResult(null);
+    detector.resetTracker();
+    resetAlerts();
+  };
 
-    const assets = pickerRes.assets;
+  const showLiveCamera = () => {
+    clearResults();
+    setStaticPhotoUri(null);
+  };
+
+  const analyzePhotos = async (photos: Array<{ uri: string; label: string }>) => {
     setIsScanning(false);
-    setStaticPhotoUri(assets[0]!.uri);
-    detectorRef.current?.resetTracker();
+    clearResults();
+    const token = scanTokenRef.current;
+    const isCancelled = () => scanTokenRef.current !== token;
+    setStaticPhotoUri(photos[0]!.uri);
 
-    if (Platform.OS === 'web') {
-      const scannedItems: ImportedPhotoScan[] = [];
-      for (let i = 0; i < assets.length; i++) {
-        const asset = assets[i]!;
-        const frame = await sampleImageUriToFrame(asset.uri);
-        if (!frame) continue;
-        const res = scanFullResolutionTiled(frame, settings, {
+    const scanned: ImportedPhotoScan[] = [];
+    const failed: string[] = [];
+    for (let i = 0; i < photos.length; i++) {
+      const photo = photos[i]!;
+      const prefix = photos.length > 1 ? `Photo ${i + 1} of ${photos.length}: ` : '';
+      setStatusMessage(`${prefix}opening...`);
+      try {
+        const frame = await readImageFrame(photo.uri, PHOTO_MAX_DIM);
+        const result = await scanFullResolutionTiledAsync(frame, settings, {
           tileSize: 320,
           overlap: 0.25,
+          minConfidence,
+          isCancelled,
+          onProgress: (p) =>
+            setStatusMessage(`${prefix}analyzing ${Math.round(p * 100)}%`),
         });
-        scannedItems.push({
+        if (!result) return;
+        scanned.push({
           id: `batch_${i}_${Date.now()}`,
-          uri: asset.uri,
-          label: asset.fileName ?? `Photo ${i + 1}`,
-          result: res,
-          uniqueCount: res.candidates.length,
+          uri: photo.uri,
+          label: photo.label,
+          result,
+          uniqueCount: result.candidates.length,
           duplicateCount: 0,
         });
-      }
-
-      if (scannedItems.length > 0) {
-        if (scannedItems.length > 1) {
-          const dedup = deduplicateAcrossAdjacentPhotos(
-            scannedItems.map((item) => ({
-              photoId: item.id,
-              frameWidth: item.result.frameWidth,
-              frameHeight: item.result.frameHeight,
-              candidates: item.result.candidates,
-            }))
-          );
-
-          for (const item of scannedItems) {
-            const uniqueForPhoto = dedup.uniqueCandidates
-              .filter((u) => u.photoId === item.id)
-              .map((u) => u.candidate);
-            const dupForPhoto = dedup.suppressedDuplicates
-              .filter((d) => d.photoId === item.id)
-              .map((d) => d.candidate);
-            item.uniqueCount = uniqueForPhoto.length;
-            item.duplicateCount = dupForPhoto.length;
-            item.result = {
-              ...item.result,
-              candidates: [...uniqueForPhoto, ...dupForPhoto],
-            };
-          }
-          setStatusMessage(
-            `Imported ${scannedItems.length} adjacent photos · ${dedup.uniqueCandidates.length} unique candidate(s), ${dedup.suppressedDuplicates.length} overlap duplicate(s).`
-          );
-        } else {
-          const first = scannedItems[0]!;
-          setStatusMessage(
-            `Full-res tiled scan (${first.result.frameWidth}x${first.result.frameHeight}, ${first.result.tilesScanned} tiles) · ${first.result.candidates.length} candidate(s), ${first.result.rejectedCount} lookalike(s) filtered.`
-          );
-        }
-
-        setImportedBatch(scannedItems);
-        setActiveBatchIndex(0);
-        setStaticPhotoUri(scannedItems[0]!.uri);
-        await handleDetectionOutput(scannedItems[0]!.result);
-        return;
+      } catch {
+        if (isCancelled()) return;
+        failed.push(photo.label);
       }
     }
 
-    setImportedBatch([]);
-    setStatusMessage(
-      'Photo loaded. Tap candidates or adjust coastal enhancement controls.'
-    );
+    const failedNote = failed.length > 0 ? ` Could not open: ${failed.join(', ')}.` : '';
+    if (scanned.length === 0) {
+      setStatusMessage(`No photo could be analyzed.${failedNote}`);
+      return;
+    }
+
+    const first = scanned[0]!;
+    if (scanned.length > 1) {
+      const dedup = deduplicateAcrossAdjacentPhotos(
+        scanned.map((item) => ({
+          photoId: item.id,
+          frameWidth: item.result.frameWidth,
+          frameHeight: item.result.frameHeight,
+          candidates: item.result.candidates,
+        }))
+      );
+      for (const item of scanned) {
+        const unique = dedup.uniqueCandidates.filter((u) => u.photoId === item.id);
+        const dups = dedup.suppressedDuplicates.filter((d) => d.photoId === item.id);
+        item.uniqueCount = unique.length;
+        item.duplicateCount = dups.length;
+        item.result = {
+          ...item.result,
+          candidates: [...unique, ...dups].map((c) => c.candidate),
+        };
+      }
+      setStatusMessage(
+        `Imported ${scanned.length} adjacent photos · ${dedup.uniqueCandidates.length} unique candidate(s), ${dedup.suppressedDuplicates.length} overlap duplicate(s).${failedNote}`
+      );
+    } else {
+      setStatusMessage(
+        `${first.result.candidates.length} candidate(s), ${first.result.rejectedCount} lookalike(s) filtered · ${first.result.frameWidth}x${first.result.frameHeight}.${failedNote}`
+      );
+    }
+    setImportedBatch(scanned);
+    setStaticPhotoUri(first.uri);
+    setDetectionResult(first.result);
   };
 
-  const reanalyzeStaticPhoto = async (nextSettings: EnhancementSettings) => {
-    if (!staticPhotoUri || Platform.OS !== 'web') return;
-    const frame = await sampleImageUriToFrame(staticPhotoUri);
-    if (frame) {
-      const res = scanFullResolutionTiled(frame, nextSettings, {
+  const handlePickPhoto = async () => {
+    try {
+      const picked = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: true,
+        quality: 1,
+      });
+      if (picked.canceled || picked.assets.length === 0) return;
+      await analyzePhotos(
+        picked.assets.map((asset, i) => ({
+          uri: asset.uri,
+          label: asset.fileName ?? `Photo ${i + 1}`,
+        }))
+      );
+    } catch (error) {
+      setStatusMessage(errorText(error, 'Your photos could not be opened.'));
+    }
+  };
+
+  const handleCapture = async () => {
+    setIsScanning(false);
+    setStatusMessage('Hold still...');
+    try {
+      await cameraBusyRef.current;
+      const uri =
+        Platform.OS === 'web'
+          ? (await captureLiveFrame(null, LIVE_MAX_DIM))?.stillUri
+          : (await cameraRef.current?.takePictureAsync({ quality: 0.95, exif: false }))?.uri;
+      if (!uri) {
+        setStatusMessage('The camera is not ready yet. Try again in a moment.');
+        return;
+      }
+      await analyzePhotos([{ uri, label: 'Captured photo' }]);
+    } catch (error) {
+      setStatusMessage(errorText(error, 'The photo could not be taken.'));
+    }
+  };
+
+  const reanalyzeStaticPhoto = async (
+    nextSettings: EnhancementSettings,
+    nextMinConfidence = minConfidence
+  ) => {
+    if (!staticPhotoUri) return;
+    const token = ++scanTokenRef.current;
+    const batchIndex = activeBatchIndex;
+    try {
+      const frame = await readImageFrame(staticPhotoUri, PHOTO_MAX_DIM);
+      const result = await scanFullResolutionTiledAsync(frame, nextSettings, {
         tileSize: 320,
         overlap: 0.25,
+        minConfidence: nextMinConfidence,
+        isCancelled: () => scanTokenRef.current !== token,
+        onProgress: (p) => setStatusMessage(`Analyzing ${Math.round(p * 100)}%`),
       });
+      if (!result) return;
       setImportedBatch((prev) =>
         prev.map((item, idx) =>
-          idx === activeBatchIndex
-            ? { ...item, result: res, uniqueCount: res.candidates.length, duplicateCount: 0 }
+          idx === batchIndex
+            ? { ...item, result, uniqueCount: result.candidates.length, duplicateCount: 0 }
             : item
         )
       );
-      await handleDetectionOutput(res);
+      setDetectionResult(result);
+      setStatusMessage(
+        `${result.candidates.length} candidate(s), ${result.rejectedCount} lookalike(s) filtered.`
+      );
+    } catch (error) {
+      setStatusMessage(errorText(error, 'This photo could not be analyzed.'));
     }
   };
 
-  const handleSelectPreset = (preset: EnhancementSettings['preset']) => {
-    const next = ENHANCEMENT_PRESETS[preset];
+  const applySettings = (next: EnhancementSettings) => {
     setSettings(next);
     void reanalyzeStaticPhoto(next);
   };
 
-  const handleSaveToCollection = async (cand: DetectionCandidate) => {
-    let location: GpsCoordinate | null = null;
-    if (gpsEnabled) {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status === 'granted') {
-          const pos = await Location.getCurrentPositionAsync({
-            accuracy: Location.Accuracy.Balanced,
-          });
-          location = {
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracyMeters: pos.coords.accuracy ?? null,
-            capturedAtIso: new Date().toISOString(),
-          };
-        }
-      } catch {
-        location = null;
+  const adjust = (key: 'glareReduction' | 'exposureBias', delta: number, min: number) =>
+    applySettings({
+      ...settings,
+      [key]: Math.max(min, Math.min(1, Number((settings[key] + delta).toFixed(2)))),
+    });
+
+  const handleSelectCandidate = (cand: DetectionCandidate) => {
+    setSelectedCandidate(cand);
+    setMagnifiedCropUri(null);
+    let source = staticPhotoUri;
+    if (!source && liveStillRef.current) {
+      // Freeze on the exact image the box was measured from
+      source = liveStillRef.current;
+      liveStillRef.current = null;
+      setIsScanning(false);
+      setStaticPhotoUri(source);
+      setStatusMessage('Scan paused on this find.');
+    }
+    if (source) {
+      cropImage(source, padRegion(cand.normalizedBbox), 512)
+        .then(setMagnifiedCropUri)
+        .catch(() => setMagnifiedCropUri(null));
+    }
+  };
+
+  const handleToggleScan = async () => {
+    if (isScanning) {
+      setIsScanning(false);
+      setStatusMessage('Scan paused.');
+      return;
+    }
+    if (!permission?.granted) {
+      const response = await requestPermission();
+      if (!response.granted) {
+        setStatusMessage('Camera access is off. You can still analyze photos.');
+        return;
       }
     }
+    showLiveCamera();
+    setIsScanning(true);
+    setStatusMessage('Scanning the surface. Move slowly, 15 to 30 cm above the sand.');
+  };
 
-    const topSpecies = cand.speciesCandidates[0];
-    const now = new Date().toISOString();
-    const entry: CollectionEntry = {
-      id: `find_${Date.now()}`,
-      createdAtIso: now,
-      updatedAtIso: now,
-      title: topSpecies ? topSpecies.commonName : `Candidate ${cand.trackId}`,
-      speciesId: topSpecies?.speciesId ?? null,
-      speciesName: topSpecies?.commonName ?? 'Unclassified Shark Tooth',
-      confidence: cand.confidence,
-      uncertainty: cand.uncertainty,
-      exposureState: cand.exposureState,
-      morphometrics: cand.morphometrics,
-      notes: `Track ${cand.trackId} · Triangularity ${Math.round(
-        cand.morphometrics.triangularity * 100
-      )}% · Apex ${cand.morphometrics.apexAngleDeg}°`,
-      photoUri: staticPhotoUri,
-      location,
-      beachZone: 'shell_hash',
-      estimatedLengthMm: null,
-      verifiedByUser: false,
-    };
-
-    await onAddCollectionEntry(entry);
-    setSelectedCandidate(null);
-    setStatusMessage(`Saved "${entry.title}" to your personal collection.`);
+  const handleSaveToCollection = async (cand: DetectionCandidate) => {
+    const id = `find_${Date.now()}`;
+    try {
+      const location = gpsEnabled ? await readLocation() : null;
+      const photoUri = staticPhotoUri ? await persistPhoto(staticPhotoUri, id) : null;
+      const topSpecies = cand.speciesCandidates[0];
+      const now = new Date().toISOString();
+      const entry: CollectionEntry = {
+        id,
+        createdAtIso: now,
+        updatedAtIso: now,
+        title: topSpecies ? topSpecies.commonName : `Candidate ${cand.trackId}`,
+        speciesId: topSpecies?.speciesId ?? null,
+        speciesName: topSpecies?.commonName ?? 'Unclassified Shark Tooth',
+        confidence: cand.confidence,
+        uncertainty: cand.uncertainty,
+        exposureState: cand.exposureState,
+        morphometrics: cand.morphometrics,
+        notes: `Track ${cand.trackId} · Triangularity ${Math.round(
+          cand.morphometrics.triangularity * 100
+        )}% · Apex ${cand.morphometrics.apexAngleDeg}°`,
+        photoUri,
+        location,
+        beachZone: 'shell_hash',
+        estimatedLengthMm: null,
+        verifiedByUser: false,
+      };
+      await onAddCollectionEntry(entry);
+      setSelectedCandidate(null);
+      setStatusMessage(
+        `Saved "${entry.title}" to your personal collection.${
+          gpsEnabled && !location ? ' Location was not available.' : ''
+        }`
+      );
+    } catch {
+      setSelectedCandidate(null);
+      setStatusMessage('This find could not be saved. Check free storage and try again.');
+    }
   };
 
   const candidates = detectionResult?.candidates ?? [];
-  const modelStatus =
-    detectionResult?.modelStatus ?? detectorRef.current.getModelStatus();
+  const modelStatus = detectionResult?.modelStatus ?? detector.getModelStatus();
+  const cameraVisible = Boolean(permission?.granted) && !staticPhotoUri;
+  const mustOpenSettings = Boolean(
+    permission && !permission.granted && !permission.canAskAgain && Platform.OS !== 'web'
+  );
 
   return (
     <View style={styles.container}>
       {/* Top Status Strip */}
       <View style={styles.topBar}>
         <View style={styles.statusPill}>
-          <View
-            style={[
-              styles.statusDot,
-              isScanning && styles.statusDotActive,
-            ]}
-          />
+          <View style={[styles.statusDot, isScanning && styles.statusDotActive]} />
           <Text style={styles.statusPillText}>
             {modelStatus.mode === 'trained_hybrid'
               ? 'Hybrid CV + Trained Model'
@@ -302,12 +485,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         {staticPhotoUri ? (
           <Pressable
             style={styles.clearPhotoBtn}
+            accessibilityRole="button"
             onPress={() => {
-              setStaticPhotoUri(null);
-              setImportedBatch([]);
-              setActiveBatchIndex(0);
-              setDetectionResult(null);
-              detectorRef.current?.resetTracker();
+              showLiveCamera();
               setStatusMessage('Returned to live camera viewfinder.');
             }}
           >
@@ -326,18 +506,36 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           />
         ) : permission?.granted ? (
           <CameraView
+            ref={cameraRef}
             style={StyleSheet.absoluteFill}
             facing="back"
+            active={appActive}
+            animateShutter={false}
+            zoom={cameraZoom}
+            enableTorch={torchOn}
+            onMountError={() => {
+              setIsScanning(false);
+              setStatusMessage('The camera could not start. Close other camera apps and try again.');
+            }}
           />
         ) : (
           <View style={styles.permissionBox}>
             <Text style={styles.permissionTitle}>Camera Access Ready</Text>
             <Text style={styles.permissionBody}>
-              Grant camera permission for live beach scanning, or load a beach
-              photograph for offline morphometric analysis.
+              {mustOpenSettings
+                ? 'Camera access is turned off for this app. You can turn it on in Settings, or load a beach photograph instead.'
+                : 'Grant camera permission for live beach scanning, or load a beach photograph for offline morphometric analysis.'}
             </Text>
-            <Pressable style={styles.grantBtn} onPress={requestPermission}>
-              <Text style={styles.grantBtnText}>Enable Camera</Text>
+            <Pressable
+              style={styles.grantBtn}
+              accessibilityRole="button"
+              onPress={() =>
+                void (mustOpenSettings ? Linking.openSettings() : requestPermission())
+              }
+            >
+              <Text style={styles.grantBtnText}>
+                {mustOpenSettings ? 'Open Settings' : 'Enable Camera'}
+              </Text>
             </Pressable>
           </View>
         )}
@@ -345,22 +543,48 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         <ScannerOverlay
           candidates={candidates}
           selectedCandidateId={selectedCandidate?.id ?? null}
-          onSelectCandidate={(cand) => {
-            setSelectedCandidate(cand);
-            setMagnifiedCropUri(null);
-            if (staticPhotoUri) {
-              void extractMagnifiedPatchUri(staticPhotoUri, cand.normalizedBbox).then(
-                setMagnifiedCropUri
-              );
-            }
-          }}
+          onSelectCandidate={handleSelectCandidate}
           containerWidth={viewport.width}
           containerHeight={viewport.height}
+          imageSize={{
+            width: detectionResult?.frameWidth ?? 0,
+            height: detectionResult?.frameHeight ?? 0,
+          }}
+          fit={staticPhotoUri ? 'contain' : 'cover'}
+          mirrored={!staticPhotoUri && previewMirrored}
         />
 
+        {cameraVisible ? (
+          <View style={styles.cameraControls}>
+            <CameraButton
+              label="+"
+              hint="Zoom in"
+              onPress={() => setCameraZoom((z) => Math.min(1, Number((z + 0.05).toFixed(2))))}
+            />
+            <CameraButton
+              label="-"
+              hint="Zoom out"
+              onPress={() => setCameraZoom((z) => Math.max(0, Number((z - 0.05).toFixed(2))))}
+            />
+            {Platform.OS !== 'web' ? (
+              <CameraButton
+                label={torchOn ? 'Light on' : 'Light'}
+                hint={torchOn ? 'Turn light off' : 'Turn light on'}
+                active={torchOn}
+                onPress={() => setTorchOn((on) => !on)}
+              />
+            ) : null}
+            <CameraButton label="Snap" hint="Take a photo and analyze it" onPress={() => void handleCapture()} />
+          </View>
+        ) : null}
+
         {/* Surface-only honest reminder */}
-        <View style={styles.surfaceNotice}>
-          <Text style={styles.surfaceNoticeText} numberOfLines={1}>
+        <View style={styles.surfaceNotice} pointerEvents="none">
+          <Text
+            style={styles.surfaceNoticeText}
+            numberOfLines={2}
+            accessibilityLiveRegion="polite"
+          >
             {statusMessage}
           </Text>
         </View>
@@ -369,87 +593,46 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       {/* Expandable Coastal Enhancement & Alert Drawer */}
       {showControls ? (
         <ScrollView style={styles.controlsDrawer} contentContainerStyle={styles.drawerContent}>
+          <Stepper
+            label={`Glare Reduction (${Math.round(settings.glareReduction * 100)}%)`}
+            name="glare reduction"
+            onDecrease={() => adjust('glareReduction', -0.15, 0)}
+            onIncrease={() => adjust('glareReduction', 0.15, 0)}
+          />
+          <Stepper
+            label={`Exposure Bias (${settings.exposureBias >= 0 ? '+' : ''}${settings.exposureBias.toFixed(2)} EV)`}
+            name="exposure"
+            onDecrease={() => adjust('exposureBias', -0.2, -1)}
+            onIncrease={() => adjust('exposureBias', 0.2, -1)}
+          />
           <View style={styles.sliderRow}>
-            <Text style={styles.controlLabel}>
-              Glare Reduction ({Math.round(settings.glareReduction * 100)}%)
-            </Text>
+            <Text style={styles.controlLabel}>Candidates shown</Text>
             <View style={styles.stepperGroup}>
-              <Pressable
-                style={styles.stepperBtn}
-                onPress={() => {
-                  const next = {
-                    ...settings,
-                    glareReduction: Math.max(0, Number((settings.glareReduction - 0.15).toFixed(2))),
-                  };
-                  setSettings(next);
-                  void reanalyzeStaticPhoto(next);
-                }}
-              >
-                <Text style={styles.stepperText}>-</Text>
-              </Pressable>
-              <Pressable
-                style={styles.stepperBtn}
-                onPress={() => {
-                  const next = {
-                    ...settings,
-                    glareReduction: Math.min(1, Number((settings.glareReduction + 0.15).toFixed(2))),
-                  };
-                  setSettings(next);
-                  void reanalyzeStaticPhoto(next);
-                }}
-              >
-                <Text style={styles.stepperText}>+</Text>
-              </Pressable>
+              {SENSITIVITY.map((option) => {
+                const active = option.minConfidence === minConfidence;
+                return (
+                  <Pressable
+                    key={option.label}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    style={[styles.sensitivityBtn, active && styles.presetChipActive]}
+                    onPress={() => {
+                      setMinConfidence(option.minConfidence);
+                      void reanalyzeStaticPhoto(settings, option.minConfidence);
+                    }}
+                  >
+                    <Text style={[styles.presetText, active && styles.presetTextActive]}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
 
-          <View style={styles.sliderRow}>
-            <Text style={styles.controlLabel}>
-              Exposure Bias ({settings.exposureBias >= 0 ? '+' : ''}
-              {settings.exposureBias.toFixed(2)} EV)
-            </Text>
-            <View style={styles.stepperGroup}>
-              <Pressable
-                style={styles.stepperBtn}
-                onPress={() => {
-                  const next = {
-                    ...settings,
-                    exposureBias: Math.max(-1, Number((settings.exposureBias - 0.2).toFixed(2))),
-                  };
-                  setSettings(next);
-                  void reanalyzeStaticPhoto(next);
-                }}
-              >
-                <Text style={styles.stepperText}>-</Text>
-              </Pressable>
-              <Pressable
-                style={styles.stepperBtn}
-                onPress={() => {
-                  const next = {
-                    ...settings,
-                    exposureBias: Math.min(1, Number((settings.exposureBias + 0.2).toFixed(2))),
-                  };
-                  setSettings(next);
-                  void reanalyzeStaticPhoto(next);
-                }}
-              >
-                <Text style={styles.stepperText}>+</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          <View style={styles.toggleRow}>
-            <Text style={styles.controlLabel}>Vibration Alerts</Text>
-            <Switch value={hapticsEnabled} onValueChange={setHapticsEnabled} />
-          </View>
-          <View style={styles.toggleRow}>
-            <Text style={styles.controlLabel}>Audible Chime Alerts</Text>
-            <Switch value={soundEnabled} onValueChange={setSoundEnabled} />
-          </View>
-          <View style={styles.toggleRow}>
-            <Text style={styles.controlLabel}>Optional GPS Tagging</Text>
-            <Switch value={gpsEnabled} onValueChange={setGpsEnabled} />
-          </View>
+          <Toggle label="Vibration Alerts" value={hapticsEnabled} onChange={setHapticsEnabled} />
+          <Toggle label="Audible Chime Alerts" value={soundEnabled} onChange={setSoundEnabled} />
+          <Toggle label="Optional GPS Tagging" value={gpsEnabled} onChange={setGpsEnabled} />
         </ScrollView>
       ) : null}
 
@@ -464,7 +647,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           {importedBatch.map((item, idx) => (
             <Pressable
               key={item.id}
+              accessibilityRole="button"
               onPress={() => {
+                scanTokenRef.current++;
                 setActiveBatchIndex(idx);
                 setStaticPhotoUri(item.uri);
                 setDetectionResult(item.result);
@@ -472,10 +657,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
                   `${item.label} (${item.result.frameWidth}x${item.result.frameHeight}) · ${item.uniqueCount} unique, ${item.duplicateCount} overlap dup.`
                 );
               }}
-              style={[
-                styles.batchChip,
-                idx === activeBatchIndex && styles.batchChipActive,
-              ]}
+              style={[styles.batchChip, idx === activeBatchIndex && styles.batchChipActive]}
             >
               <Text
                 style={[
@@ -500,11 +682,10 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           {PRESET_LABELS.map((p) => (
             <Pressable
               key={p.key}
-              onPress={() => handleSelectPreset(p.key)}
-              style={[
-                styles.presetChip,
-                settings.preset === p.key && styles.presetChipActive,
-              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: settings.preset === p.key }}
+              onPress={() => applySettings(ENHANCEMENT_PRESETS[p.key])}
+              style={[styles.presetChip, settings.preset === p.key && styles.presetChipActive]}
             >
               <Text
                 style={[
@@ -519,20 +700,18 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         </ScrollView>
 
         <View style={styles.actionRow}>
-          <Pressable style={styles.secondaryBtn} onPress={handlePickPhoto}>
+          <Pressable
+            style={styles.secondaryBtn}
+            accessibilityRole="button"
+            onPress={() => void handlePickPhoto()}
+          >
             <Text style={styles.secondaryBtnText}>Photo</Text>
           </Pressable>
 
           <Pressable
             style={[styles.primaryScanBtn, isScanning && styles.primaryScanBtnActive]}
-            onPress={() => {
-              if (staticPhotoUri) {
-                setStaticPhotoUri(null);
-                setImportedBatch([]);
-                setActiveBatchIndex(0);
-              }
-              setIsScanning((prev) => !prev);
-            }}
+            accessibilityRole="button"
+            onPress={() => void handleToggleScan()}
           >
             <Text style={styles.primaryScanText}>
               {isScanning ? 'Pause Scan' : 'Start Scan'}
@@ -541,11 +720,10 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
           <Pressable
             style={styles.secondaryBtn}
+            accessibilityRole="button"
             onPress={() => setShowControls((prev) => !prev)}
           >
-            <Text style={styles.secondaryBtnText}>
-              {showControls ? 'Hide' : 'Tune'}
-            </Text>
+            <Text style={styles.secondaryBtnText}>{showControls ? 'Hide' : 'Tune'}</Text>
           </Pressable>
         </View>
       </View>
@@ -565,6 +743,62 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
     </View>
   );
 };
+
+const CameraButton: React.FC<{
+  label: string;
+  hint: string;
+  active?: boolean;
+  onPress: () => void;
+}> = ({ label, hint, active, onPress }) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={hint}
+    onPress={onPress}
+    style={[styles.cameraBtn, active && styles.cameraBtnActive]}
+  >
+    <Text style={styles.cameraBtnText}>{label}</Text>
+  </Pressable>
+);
+
+const Stepper: React.FC<{
+  label: string;
+  name: string;
+  onDecrease: () => void;
+  onIncrease: () => void;
+}> = ({ label, name, onDecrease, onIncrease }) => (
+  <View style={styles.sliderRow}>
+    <Text style={styles.controlLabel}>{label}</Text>
+    <View style={styles.stepperGroup}>
+      <Pressable
+        style={styles.stepperBtn}
+        accessibilityRole="button"
+        accessibilityLabel={`Decrease ${name}`}
+        onPress={onDecrease}
+      >
+        <Text style={styles.stepperText}>-</Text>
+      </Pressable>
+      <Pressable
+        style={styles.stepperBtn}
+        accessibilityRole="button"
+        accessibilityLabel={`Increase ${name}`}
+        onPress={onIncrease}
+      >
+        <Text style={styles.stepperText}>+</Text>
+      </Pressable>
+    </View>
+  </View>
+);
+
+const Toggle: React.FC<{
+  label: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+}> = ({ label, value, onChange }) => (
+  <View style={styles.toggleRow}>
+    <Text style={styles.controlLabel}>{label}</Text>
+    <Switch accessibilityLabel={label} value={value} onValueChange={onChange} />
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
@@ -604,6 +838,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   clearPhotoBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: COASTAL_THEME.colors.amberDim,
     borderColor: COASTAL_THEME.colors.amber,
     borderWidth: 1,
@@ -667,12 +903,47 @@ const styles = StyleSheet.create({
   },
   surfaceNoticeText: {
     color: COASTAL_THEME.colors.sand,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
   },
+  cameraControls: {
+    position: 'absolute',
+    right: 10,
+    top: 10,
+    gap: 8,
+  },
+  cameraBtn: {
+    minWidth: 52,
+    height: 48,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    backgroundColor: COASTAL_THEME.colors.overlayDark,
+    borderWidth: 1,
+    borderColor: COASTAL_THEME.colors.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cameraBtnActive: {
+    borderColor: COASTAL_THEME.colors.amber,
+    backgroundColor: COASTAL_THEME.colors.amberDim,
+  },
+  cameraBtnText: {
+    color: COASTAL_THEME.colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  sensitivityBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: COASTAL_THEME.colors.border,
+    backgroundColor: COASTAL_THEME.colors.tidepool,
+  },
   controlsDrawer: {
-    maxHeight: 185,
+    maxHeight: 230,
     marginHorizontal: 10,
     marginTop: 8,
     backgroundColor: COASTAL_THEME.colors.slate,
@@ -705,8 +976,8 @@ const styles = StyleSheet.create({
   },
   stepperBtn: {
     backgroundColor: COASTAL_THEME.colors.tidepool,
-    width: 36,
-    height: 32,
+    width: 48,
+    height: 44,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -723,7 +994,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   batchStrip: {
-    maxHeight: 40,
+    maxHeight: 48,
+    flexGrow: 0,
     marginHorizontal: 12,
     marginTop: 6,
   },
@@ -732,6 +1004,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   batchChip: {
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: COASTAL_THEME.colors.slate,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -755,6 +1029,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   presetChip: {
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: COASTAL_THEME.colors.slate,
     paddingHorizontal: 14,
     paddingVertical: 7,

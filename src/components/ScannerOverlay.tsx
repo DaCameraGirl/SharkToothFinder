@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Rect } from 'react-native-svg';
 import { COASTAL_THEME } from '@/theme/coastal';
+import { FitMode, isBoxVisible, mapNormalizedBoxToView, Size } from '@/cv/viewportMapping';
 import { DetectionCandidate } from '@/types/domain';
 
 interface ScannerOverlayProps {
@@ -10,6 +11,10 @@ interface ScannerOverlayProps {
   onSelectCandidate: (candidate: DetectionCandidate) => void;
   containerWidth: number;
   containerHeight: number;
+  /** Size of the analyzed image, and how it is fitted into the viewfinder. */
+  imageSize: Size;
+  fit: FitMode;
+  mirrored: boolean;
 }
 
 export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
@@ -18,8 +23,18 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
   onSelectCandidate,
   containerWidth,
   containerHeight,
+  imageSize,
+  fit,
+  mirrored,
 }) => {
   if (containerWidth <= 0 || containerHeight <= 0) return null;
+  const view = { width: containerWidth, height: containerHeight };
+  const placed = candidates
+    .map((cand) => ({
+      cand,
+      box: mapNormalizedBoxToView(cand.normalizedBbox, imageSize, view, fit, mirrored),
+    }))
+    .filter(({ box }) => isBoxVisible(box, view));
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
@@ -47,11 +62,10 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
           strokeWidth={1.5}
         />
 
-        {candidates.map((cand) => {
-          const x = cand.normalizedBbox.x * containerWidth;
-          const y = cand.normalizedBbox.y * containerHeight;
-          const w = Math.max(24, cand.normalizedBbox.width * containerWidth);
-          const h = Math.max(24, cand.normalizedBbox.height * containerHeight);
+        {placed.map(({ cand, box }) => {
+          const { x, y } = box;
+          const w = Math.max(24, box.width);
+          const h = Math.max(24, box.height);
           const isSelected = cand.id === selectedCandidateId;
           const stroke = isSelected
             ? COASTAL_THEME.colors.amber
@@ -75,11 +89,12 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
         })}
       </Svg>
 
-      {candidates.map((cand) => {
-        const x = Math.max(4, cand.normalizedBbox.x * containerWidth);
-        const y = Math.max(4, cand.normalizedBbox.y * containerHeight);
-        const w = Math.max(36, cand.normalizedBbox.width * containerWidth);
-        const h = Math.max(36, cand.normalizedBbox.height * containerHeight);
+      {placed.map(({ cand, box }) => {
+        const w = Math.max(48, box.width);
+        const h = Math.max(48, box.height);
+        // Centre the enlarged tap area on the find and keep it on screen
+        const x = Math.max(4, Math.min(containerWidth - w - 4, box.x + (box.width - w) / 2));
+        const y = Math.max(4, Math.min(containerHeight - h - 4, box.y + (box.height - h) / 2));
         const topSpecies = cand.speciesCandidates[0];
         const confPct = Math.round(cand.confidence * 100);
 
@@ -87,6 +102,8 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
           <Pressable
             key={`${cand.trackId}_tap`}
             onPress={() => onSelectCandidate(cand)}
+            accessibilityRole="button"
+            accessibilityLabel={`Inspect candidate ${cand.trackId}, ${confPct} percent match score`}
             style={[
               styles.hitTarget,
               {
