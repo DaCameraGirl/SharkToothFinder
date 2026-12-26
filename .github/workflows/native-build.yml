@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, "ci/**"]
   pull_request:
-    paths: [package-lock.json, app.json, "patches/**", "plugins/**", "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
+    paths: [package-lock.json, app.json, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
 permissions:
   contents: read
@@ -99,3 +99,23 @@ jobs:
           ws=$(ls -d *.xcworkspace)
           xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | tail -n 60
+      - name: Open the app on a simulator
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
+        run: |
+          curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/*.app
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$id" test .maestro/smoke.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-smoke
+          path: |
+            smoke
+            ~/.maestro/tests
+          retention-days: 7

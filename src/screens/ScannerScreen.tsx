@@ -49,6 +49,12 @@ const PHOTO_MAX_DIM = Platform.OS === 'web' ? undefined : 1600;
 /** Consecutive camera failures tolerated before scanning pauses. */
 const MAX_LIVE_FAILURES = 5;
 
+const DETECTOR_STATUS = {
+  loading: 'Getting ready',
+  ready: 'Ready, works offline',
+  failed: 'Detector could not start',
+} as const;
+
 const SENSITIVITY: Array<{ key: Sensitivity; label: string }> = [
   { key: 'fewer', label: 'Fewer' },
   { key: 'normal', label: 'Normal' },
@@ -147,6 +153,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   /** Increased to abandon a photo scan that is no longer wanted. */
   const scanTokenRef = useRef(0);
 
+  const [detectorState, setDetectorState] = useState<keyof typeof DETECTOR_STATUS>('loading');
   const [isScanning, setIsScanning] = useState(false);
   const [appActive, setAppActive] = useState(true);
   const [settings, setSettings] = useState<EnhancementSettings | null>(null);
@@ -168,6 +175,17 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [statusMessage, setStatusMessage] = useState(
     'Tap Start Scan, or open a photo you already took.'
   );
+
+  // Loading takes a moment, so it starts before the first scan.
+  useEffect(() => {
+    let mounted = true;
+    loadToothModel()
+      .then(() => mounted && setDetectorState('ready'))
+      .catch(() => mounted && setDetectorState('failed'));
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const onViewportLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -499,9 +517,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       {/* Top Status Strip */}
       <View style={styles.topBar}>
         <View style={styles.statusPill}>
-          <View style={[styles.statusDot, isScanning && styles.statusDotActive]} />
+          <View style={[styles.statusDot, detectorState === 'ready' && styles.statusDotActive]} />
           <Text style={styles.statusPillText}>
-            Works offline
+            {DETECTOR_STATUS[detectorState]}
           </Text>
         </View>
         {staticPhotoUri ? (

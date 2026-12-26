@@ -1,0 +1,21 @@
+# Opens the app on a simulator and proves that the detector loads natively.
+appId: com.dacameragirl.sharktoothfinder
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Got it"
+    timeout: 90000
+- takeScreenshot: smoke/intro
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "Ready, works offline"
+    timeout: 60000
+- takeScreenshot: smoke/scanner
+- tapOn: "My finds"
+- assertVisible: "No finds yet"
+- takeScreenshot: smoke/finds
+- tapOn: "Map"
+- assertVisible: "Where I found them"
+- tapOn: "Guide"
+- takeScreenshot: smoke/guide
