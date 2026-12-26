@@ -1,0 +1,787 @@
+{
+ "description": "Openly licensed Wikimedia Commons photos with approximate hand-drawn tooth boxes (0..1). Teeth are mostly large megalodon specimens in museums or hands, not finds lying on a beach. Use this to compare detector versions, not to state field accuracy.",
+ "photos": [
+  {
+   "id": "tooth_02",
+   "title": "File:Carcharocles 10370.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Gunnar Ries Amphibol",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_10370.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Carcharocles_10370.JPG/1280px-Carcharocles_10370.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.11,
+     "y": 0.21,
+     "width": 0.27,
+     "height": 0.43
+    },
+    {
+     "x": 0.39,
+     "y": 0.08,
+     "width": 0.46,
+     "height": 0.58
+    }
+   ]
+  },
+  {
+   "id": "tooth_03",
+   "title": "File:Carcharocles megalodon (Agassiz, 1837) 2.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "G\u00e9ry PARENT",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(Agassiz,_1837)_2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Carcharocles_megalodon_%28Agassiz%2C_1837%29_2.jpg/1280px-Carcharocles_megalodon_%28Agassiz%2C_1837%29_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.07,
+     "y": 0.11,
+     "width": 0.78,
+     "height": 0.84
+    }
+   ]
+  },
+  {
+   "id": "tooth_04",
+   "title": "File:Carcharocles megalodon (Agassiz, 1837).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "G\u00e9ry PARENT",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(Agassiz,_1837).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Carcharocles_megalodon_%28Agassiz%2C_1837%29.jpg/1280px-Carcharocles_megalodon_%28Agassiz%2C_1837%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.11,
+     "y": 0.05,
+     "width": 0.75,
+     "height": 0.95
+    }
+   ]
+  },
+  {
+   "id": "tooth_05",
+   "title": "File:Carcharocles megalodon (Agassiz, 1843) 3.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "G\u00e9ry PARENT",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(Agassiz,_1843)_3.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Carcharocles_megalodon_%28Agassiz%2C_1843%29_3.jpg/1280px-Carcharocles_megalodon_%28Agassiz%2C_1843%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.11,
+     "y": 0.01,
+     "width": 0.79,
+     "height": 0.95
+    }
+   ]
+  },
+  {
+   "id": "tooth_06",
+   "title": "File:Carcharocles megalodon (Agassz, 1837) 1.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "G\u00e9ry PARENT",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(Agassz,_1837)_1.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Carcharocles_megalodon_%28Agassz%2C_1837%29_1.jpg/1280px-Carcharocles_megalodon_%28Agassz%2C_1837%29_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.08,
+     "y": 0.03,
+     "width": 0.78,
+     "height": 0.95
+    }
+   ]
+  },
+  {
+   "id": "tooth_07",
+   "title": "File:Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 1.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_1.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_1.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.98,
+     "height": 0.98
+    }
+   ]
+  },
+  {
+   "id": "tooth_08",
+   "title": "File:Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 2.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_2.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.98,
+     "height": 0.98
+    }
+   ]
+  },
+  {
+   "id": "tooth_10",
+   "title": "File:Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 4.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_4.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_4.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.98,
+     "height": 0.98
+    }
+   ]
+  },
+  {
+   "id": "tooth_12",
+   "title": "File:Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 6.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_6.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_6.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_6.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.98,
+     "height": 0.98
+    }
+   ]
+  },
+  {
+   "id": "tooth_16",
+   "title": "File:Carcharocles megalodon tooth.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Tomleetaiwan",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_tooth.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Carcharocles_megalodon_tooth.JPG/1280px-Carcharocles_megalodon_tooth.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.15,
+     "y": 0.04,
+     "width": 0.77,
+     "height": 0.89
+    }
+   ]
+  },
+  {
+   "id": "tooth_17",
+   "title": "File:Carcharodon megalodon (fossil shark teeth) (Miocene; Aurora, North Carolina, USA) (34806949391).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon_(fossil_shark_teeth)_(Miocene;_Aurora,_North_Carolina,_USA)_(34806949391).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Carcharodon_megalodon_%28fossil_shark_teeth%29_%28Miocene%3B_Aurora%2C_North_Carolina%2C_USA%29_%2834806949391%29.jpg/1280px-Carcharodon_megalodon_%28fossil_shark_teeth%29_%28Miocene%3B_Aurora%2C_North_Carolina%2C_USA%29_%2834806949391%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.02,
+     "y": 0.24,
+     "width": 0.75,
+     "height": 0.74
+    }
+   ]
+  },
+  {
+   "id": "tooth_18",
+   "title": "File:Carcharodon megalodon (fossil shark tooth) (Miocene; Lee Creek Phosphate Mine, Aurora, North Carolina, USA) (17386043845).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon_(fossil_shark_tooth)_(Miocene;_Lee_Creek_Phosphate_Mine,_Aurora,_North_Carolina,_USA)_(17386043845).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Carcharodon_megalodon_%28fossil_shark_tooth%29_%28Miocene%3B_Lee_Creek_Phosphate_Mine%2C_Aurora%2C_North_Carolina%2C_USA%29_%2817386043845%29.jpg/1280px-Carcharodon_megalodon_%28fossil_shark_tooth%29_%28Miocene%3B_Lee_Creek_Phosphate_Mine%2C_Aurora%2C_North_Carolina%2C_USA%29_%2817386043845%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.97,
+     "height": 0.96
+    }
+   ]
+  },
+  {
+   "id": "tooth_19",
+   "title": "File:Carcharodon megalodon (fossil shark tooth) (Miocene; Stratford Hall, Potomac River, Virginia, USA) (40390954100).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon_(fossil_shark_tooth)_(Miocene;_Stratford_Hall,_Potomac_River,_Virginia,_USA)_(40390954100).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Carcharodon_megalodon_%28fossil_shark_tooth%29_%28Miocene%3B_Stratford_Hall%2C_Potomac_River%2C_Virginia%2C_USA%29_%2840390954100%29.jpg/1280px-Carcharodon_megalodon_%28fossil_shark_tooth%29_%28Miocene%3B_Stratford_Hall%2C_Potomac_River%2C_Virginia%2C_USA%29_%2840390954100%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.03,
+     "y": 0.01,
+     "width": 0.96,
+     "height": 0.96
+    }
+   ]
+  },
+  {
+   "id": "tooth_20",
+   "title": "File:Carcharodon megalodon teeth, Tellus Science Museum.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "JJonahJackalope",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon_teeth,_Tellus_Science_Museum.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Carcharodon_megalodon_teeth%2C_Tellus_Science_Museum.jpg/1280px-Carcharodon_megalodon_teeth%2C_Tellus_Science_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.13,
+     "y": 0.29,
+     "width": 0.15,
+     "height": 0.41
+    },
+    {
+     "x": 0.37,
+     "y": 0.05,
+     "width": 0.28,
+     "height": 0.63
+    },
+    {
+     "x": 0.69,
+     "y": 0.3,
+     "width": 0.18,
+     "height": 0.4
+    }
+   ]
+  },
+  {
+   "id": "tooth_21",
+   "title": "File:Carcharodon megalodon, tooth - Naturhistorisches Museum, Braunschweig, Germany - DSC05260.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Daderot",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon,_tooth_-_Naturhistorisches_Museum,_Braunschweig,_Germany_-_DSC05260.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Carcharodon_megalodon%2C_tooth_-_Naturhistorisches_Museum%2C_Braunschweig%2C_Germany_-_DSC05260.JPG/1280px-Carcharodon_megalodon%2C_tooth_-_Naturhistorisches_Museum%2C_Braunschweig%2C_Germany_-_DSC05260.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.2,
+     "y": 0.08,
+     "width": 0.56,
+     "height": 0.52
+    }
+   ]
+  },
+  {
+   "id": "tooth_22",
+   "title": "File:Carcharodon megalodon.1 - Diente.JPG",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Fernando Losada Rodr\u00edguez",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodon_megalodon.1_-_Diente.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Carcharodon_megalodon.1_-_Diente.JPG/1280px-Carcharodon_megalodon.1_-_Diente.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.11,
+     "width": 0.98,
+     "height": 0.88
+    }
+   ]
+  },
+  {
+   "id": "tooth_23",
+   "title": "File:Carcharodontosaurus and Megalodon teeth new.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Brocken Inaglory\n\nderivative work: Chicago god (talk)",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodontosaurus_and_Megalodon_teeth_new.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Carcharodontosaurus_and_Megalodon_teeth_new.jpg/1280px-Carcharodontosaurus_and_Megalodon_teeth_new.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.14,
+     "y": 0.04,
+     "width": 0.75,
+     "height": 0.72
+    }
+   ]
+  },
+  {
+   "id": "tooth_24",
+   "title": "File:Carcharodontosaurus and Megalodon teeth.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Brocken Inaglory",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharodontosaurus_and_Megalodon_teeth.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Carcharodontosaurus_and_Megalodon_teeth.jpg/1280px-Carcharodontosaurus_and_Megalodon_teeth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.23,
+     "y": 0.03,
+     "width": 0.67,
+     "height": 0.72
+    }
+   ]
+  },
+  {
+   "id": "tooth_26",
+   "title": "File:Danitz.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "Fakirbakir",
+   "page": "https://commons.wikimedia.org/wiki/File:Danitz.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Danitz.jpg/1280px-Danitz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.31,
+     "y": 0.12,
+     "width": 0.39,
+     "height": 0.7
+    }
+   ]
+  },
+  {
+   "id": "tooth_27",
+   "title": "File:Danitz2.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "Fakirbakir",
+   "page": "https://commons.wikimedia.org/wiki/File:Danitz2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Danitz2.jpg/1280px-Danitz2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.32,
+     "y": 0.2,
+     "width": 0.36,
+     "height": 0.61
+    },
+    {
+     "x": 0.16,
+     "y": 0.46,
+     "width": 0.06,
+     "height": 0.17
+    },
+    {
+     "x": 0.74,
+     "y": 0.55,
+     "width": 0.07,
+     "height": 0.11
+    }
+   ]
+  },
+  {
+   "id": "tooth_28",
+   "title": "File:Dent de megalodon.JPG",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "artist": "Thesupermat",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_megalodon.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Dent_de_megalodon.JPG/1280px-Dent_de_megalodon.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.31,
+     "y": 0.28,
+     "width": 0.31,
+     "height": 0.51
+    }
+   ]
+  },
+  {
+   "id": "tooth_29",
+   "title": "File:Dent de m\u00e9galodon 5127.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "Vassil",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_5127.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Dent_de_m%C3%A9galodon_5127.jpg/1280px-Dent_de_m%C3%A9galodon_5127.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.08,
+     "y": 0.07,
+     "width": 0.84,
+     "height": 0.84
+    }
+   ]
+  },
+  {
+   "id": "tooth_30",
+   "title": "File:Dent de m\u00e9galodon retrouv\u00e9e \u00e0 l'int\u00e9rieur d'un nodule polym\u00e9tallique (Ifremer 00968-108018 - 57017).jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "Lucie Lautredou (IFREMER, P\u00f4le m\u00e9dia &amp; web, Centre Bretagne - ZI de la Pointe du Diable - CS 10070 - 29280 Plouzan\u00e9)",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57017).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57017%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57017%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.25,
+     "y": 0.34,
+     "width": 0.37,
+     "height": 0.39
+    }
+   ]
+  },
+  {
+   "id": "tooth_31",
+   "title": "File:Dent de m\u00e9galodon retrouv\u00e9e \u00e0 l'int\u00e9rieur d'un nodule polym\u00e9tallique (Ifremer 00968-108018 - 57018).jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "Lucie Lautredou (IFREMER, P\u00f4le m\u00e9dia &amp; web, Centre Bretagne - ZI de la Pointe du Diable - CS 10070 - 29280 Plouzan\u00e9)",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57018).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57018%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57018%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.27,
+     "y": 0.35,
+     "width": 0.59,
+     "height": 0.49
+    }
+   ]
+  },
+  {
+   "id": "tooth_32",
+   "title": "File:Dent de m\u00e9galodon retrouv\u00e9e \u00e0 l'int\u00e9rieur d'un nodule polym\u00e9tallique (Ifremer 00968-108018 - 57019).jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "Lucie Lautredou (IFREMER, P\u00f4le m\u00e9dia &amp; web, Centre Bretagne - ZI de la Pointe du Diable - CS 10070 - 29280 Plouzan\u00e9)",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57019).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57019%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57019%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.26,
+     "y": 0.39,
+     "width": 0.62,
+     "height": 0.45
+    }
+   ]
+  },
+  {
+   "id": "tooth_34",
+   "title": "File:Diente de Megalod\u00f3n encontrado en San Jos\u00e9 de Cocodite.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Joseprool",
+   "page": "https://commons.wikimedia.org/wiki/File:Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg/1280px-Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.39,
+     "y": 0.21,
+     "width": 0.42,
+     "height": 0.67
+    }
+   ]
+  },
+  {
+   "id": "negative_36",
+   "title": "File:030527-1-TheGulfofFinland-IMG 0483-2.jpg",
+   "license": "CC BY 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+   "artist": "Safa.daneshvar",
+   "page": "https://commons.wikimedia.org/wiki/File:030527-1-TheGulfofFinland-IMG_0483-2.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/030527-1-TheGulfofFinland-IMG_0483-2.jpg/1280px-030527-1-TheGulfofFinland-IMG_0483-2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_37",
+   "title": "File:After Life In Beach (137104625).jpeg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Kunal Nandi",
+   "page": "https://commons.wikimedia.org/wiki/File:After_Life_In_Beach_(137104625).jpeg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/After_Life_In_Beach_%28137104625%29.jpeg/1280px-After_Life_In_Beach_%28137104625%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_38",
+   "title": "File:After Life In Beach (137104627).jpeg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Kunal Nandi",
+   "page": "https://commons.wikimedia.org/wiki/File:After_Life_In_Beach_(137104627).jpeg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/After_Life_In_Beach_%28137104627%29.jpeg/1280px-After_Life_In_Beach_%28137104627%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_39",
+   "title": "File:After Life In Beach (137104631).jpeg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Kunal Nandi",
+   "page": "https://commons.wikimedia.org/wiki/File:After_Life_In_Beach_(137104631).jpeg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/After_Life_In_Beach_%28137104631%29.jpeg/1280px-After_Life_In_Beach_%28137104631%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_40",
+   "title": "File:Arenal beach in Febraury 2024 13.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Kritzolina",
+   "page": "https://commons.wikimedia.org/wiki/File:Arenal_beach_in_Febraury_2024_13.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Arenal_beach_in_Febraury_2024_13.jpg/1280px-Arenal_beach_in_Febraury_2024_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_41",
+   "title": "File:Arenal beach in Febraury 2024 14.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Kritzolina",
+   "page": "https://commons.wikimedia.org/wiki/File:Arenal_beach_in_Febraury_2024_14.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Arenal_beach_in_Febraury_2024_14.jpg/1280px-Arenal_beach_in_Febraury_2024_14.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_42",
+   "title": "File:Arenal beach in Febraury 2024 15.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Kritzolina",
+   "page": "https://commons.wikimedia.org/wiki/File:Arenal_beach_in_Febraury_2024_15.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Arenal_beach_in_Febraury_2024_15.jpg/1280px-Arenal_beach_in_Febraury_2024_15.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_43",
+   "title": "File:Arenal beach in Febraury 2024 16.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Kritzolina",
+   "page": "https://commons.wikimedia.org/wiki/File:Arenal_beach_in_Febraury_2024_16.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Arenal_beach_in_Febraury_2024_16.jpg/1280px-Arenal_beach_in_Febraury_2024_16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_44",
+   "title": "File:CLAPOTIS.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Abdennour Bendaikha",
+   "page": "https://commons.wikimedia.org/wiki/File:CLAPOTIS.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/9/99/CLAPOTIS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "negative_45",
+   "title": "File:Conch Shell Seashells Coral Fragments Reef Beaches of Noord Aruba.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "EgorovaSvetlana",
+   "page": "https://commons.wikimedia.org/wiki/File:Conch_Shell_Seashells_Coral_Fragments_Reef_Beaches_of_Noord_Aruba.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Conch_Shell_Seashells_Coral_Fragments_Reef_Beaches_of_Noord_Aruba.jpg/1280px-Conch_Shell_Seashells_Coral_Fragments_Reef_Beaches_of_Noord_Aruba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_46",
+   "title": "File:GOPR0889.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Robaleiro",
+   "page": "https://commons.wikimedia.org/wiki/File:GOPR0889.JPG",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/d/db/GOPR0889.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "negative_47",
+   "title": "File:January Shell Faro Monte Gordo - Master Earth Photography - panoramio.jpg",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "artist": "pictures Jettcom",
+   "page": "https://commons.wikimedia.org/wiki/File:January_Shell_Faro_Monte_Gordo_-_Master_Earth_Photography_-_panoramio.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/January_Shell_Faro_Monte_Gordo_-_Master_Earth_Photography_-_panoramio.jpg/1280px-January_Shell_Faro_Monte_Gordo_-_Master_Earth_Photography_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_48",
+   "title": "File:Norderney, Strand, Muscheln -- 2025 -- 8993.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Dietmar Rabich",
+   "page": "https://commons.wikimedia.org/wiki/File:Norderney,_Strand,_Muscheln_--_2025_--_8993.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Norderney%2C_Strand%2C_Muscheln_--_2025_--_8993.jpg/1280px-Norderney%2C_Strand%2C_Muscheln_--_2025_--_8993.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_49",
+   "title": "File:Norderney, Strand, Muscheln -- 2025 -- 8998.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Dietmar Rabich",
+   "page": "https://commons.wikimedia.org/wiki/File:Norderney,_Strand,_Muscheln_--_2025_--_8998.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Norderney%2C_Strand%2C_Muscheln_--_2025_--_8998.jpg/1280px-Norderney%2C_Strand%2C_Muscheln_--_2025_--_8998.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_50",
+   "title": "File:Norderney, Strand, Muscheln -- 2025 -- 9000.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Dietmar Rabich",
+   "page": "https://commons.wikimedia.org/wiki/File:Norderney,_Strand,_Muscheln_--_2025_--_9000.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Norderney%2C_Strand%2C_Muscheln_--_2025_--_9000.jpg/1280px-Norderney%2C_Strand%2C_Muscheln_--_2025_--_9000.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_51",
+   "title": "File:Oiled Shells West Side of West Island (4222346532).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Massachusetts Dept. of Environmental Protection",
+   "page": "https://commons.wikimedia.org/wiki/File:Oiled_Shells_West_Side_of_West_Island_(4222346532).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Oiled_Shells_West_Side_of_West_Island_%284222346532%29.jpg/1280px-Oiled_Shells_West_Side_of_West_Island_%284222346532%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_52",
+   "title": "File:Sea shells by the sea Shore.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Sharayu Sancheti",
+   "page": "https://commons.wikimedia.org/wiki/File:Sea_shells_by_the_sea_Shore.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Sea_shells_by_the_sea_Shore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "negative_53",
+   "title": "File:Shells of Matsuura Lagoon (30715181183).jpg",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "artist": "Thomas Woodtli from Z\u00fcrich, Switzerland",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_of_Matsuura_Lagoon_(30715181183).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Shells_of_Matsuura_Lagoon_%2830715181183%29.jpg/1280px-Shells_of_Matsuura_Lagoon_%2830715181183%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_54",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 01.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_01.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_01.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_55",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 02.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_02.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_02.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_56",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 03.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_03.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_03.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_57",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 04.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_04.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_04.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_58",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 05.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_05.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_05.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_59",
+   "title": "File:Shells on Noosa North Shore beach, Queensland, 2026, 06.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Chris Olszewski",
+   "page": "https://commons.wikimedia.org/wiki/File:Shells_on_Noosa_North_Shore_beach,_Queensland,_2026,_06.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_06.jpg/1280px-Shells_on_Noosa_North_Shore_beach%2C_Queensland%2C_2026%2C_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_60",
+   "title": "File:Szcze\u017cuja chi\u0144ska warszawa wis\u0142a.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Panek",
+   "page": "https://commons.wikimedia.org/wiki/File:Szcze%C5%BCuja_chi%C5%84ska_warszawa_wis%C5%82a.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Szcze%C5%BCuja_chi%C5%84ska_warszawa_wis%C5%82a.jpg/1280px-Szcze%C5%BCuja_chi%C5%84ska_warszawa_wis%C5%82a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_61",
+   "title": "File:Szcze\u017cuja chi\u0144ska wis\u0142a warszawa.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Panek",
+   "page": "https://commons.wikimedia.org/wiki/File:Szcze%C5%BCuja_chi%C5%84ska_wis%C5%82a_warszawa.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Szcze%C5%BCuja_chi%C5%84ska_wis%C5%82a_warszawa.jpg/1280px-Szcze%C5%BCuja_chi%C5%84ska_wis%C5%82a_warszawa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_62",
+   "title": "File:Amant cropped.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "Larsgl",
+   "page": "https://commons.wikimedia.org/wiki/File:Amant_cropped.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Amant_cropped.jpg/1280px-Amant_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_63",
+   "title": "File:Amant.JPG",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "Larsgl",
+   "page": "https://commons.wikimedia.org/wiki/File:Amant.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Amant.JPG/1280px-Amant.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "negative_65",
+   "title": "File:Beach glass.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Lumpytrout",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_glass.JPG",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/3/36/Beach_glass.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "negative_66",
+   "title": "File:Beach-glass.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "JSpiess",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach-glass.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/4/45/Beach-glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "negative_71",
+   "title": "File:Fenway Day 006.jpg",
+   "license": "Public domain",
+   "licenseUrl": null,
+   "artist": "No machine-readable author provided. Epstein.Mark assumed (based on copyright claims).",
+   "page": "https://commons.wikimedia.org/wiki/File:Fenway_Day_006.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Fenway_Day_006.jpg/1280px-Fenway_Day_006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  }
+ ]
+}
