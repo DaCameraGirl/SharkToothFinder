@@ -165,8 +165,6 @@ export interface FossilSpeciesProfile {
   id: string;
   commonName: string;
   scientificName: string;
-  epoch: string;
-  typicalSizeMm: [number, number];
   hasSerrations: 'none' | 'fine' | 'coarse' | 'variable';
   crownShape: 'broad_triangular' | 'narrow_blade' | 'curved_hook' | 'cusped';
   rootShape: 'bilobed_u' | 'flared_heavy' | 'narrow_peg' | 'asymmetric';
@@ -216,9 +214,3 @@ export interface CollectionEntry {
   favorite?: boolean;
 }
 
-export interface ScanGuidanceTip {
-  id: string;
-  title: string;
-  detail: string;
-  priority: 'safety' | 'technique' | 'lighting';
-}

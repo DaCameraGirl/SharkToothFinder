@@ -1,139 +1,83 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { COLLECTING_NOTES, GUIDE_SOURCES, GuideNote, SCANNING_TIPS, TOOTH_CLUES } from '@/data/guide';
 import { MODEL_CARD } from '@/data/modelCard';
-import { BEACH_SCAN_GUIDANCE, FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
+import { FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
 import { COASTAL_THEME } from '@/theme/coastal';
 
-export const GuideScreen: React.FC = () => {
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Beach Scanning & Fossil Guide</Text>
-
-      {/* Honest Model & Optical Limitation Disclosure */}
-      <View style={styles.noticeCard}>
-        <Text style={styles.noticeTitle}>What the Scanner Can and Cannot Do</Text>
-        <Text style={styles.noticeBody}>
-          Detector {MODEL_CARD.version}. It was trained on openly licensed photos of real fossil
-          teeth, shells and beach debris. It misses teeth and sometimes marks shells, so check
-          every find yourself.
-        </Text>
-        <Text style={styles.noticeBody}>
-          Important: Ordinary smartphone cameras cannot penetrate sand. Only
-          surface-exposed or partially emerging fossils can be detected.
-        </Text>
+const Section: React.FC<{ title: string; notes: GuideNote[] }> = ({ title, notes }) => (
+  <View style={styles.section}>
+    <Text style={styles.heading} accessibilityRole="header">{title}</Text>
+    {notes.map((note) => (
+      <View key={note.title}>
+        <Text style={styles.noteTitle}>{note.title}</Text>
+        <Text style={styles.body}>{note.body}</Text>
       </View>
+    ))}
+  </View>
+);
 
-      <Text style={styles.sectionHeader}>Guided Beach Scanning</Text>
-      {BEACH_SCAN_GUIDANCE.map((tip) => (
-        <View key={tip.id} style={styles.card}>
-          <Text style={styles.cardTitle}>{tip.title}</Text>
-          <Text style={styles.cardBody}>{tip.detail}</Text>
+export const GuideScreen: React.FC = () => (
+  <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <Text style={styles.title} accessibilityRole="header">Guide</Text>
+    <View style={styles.notice}>
+      <Text style={styles.noteTitle}>What the scanner can do</Text>
+      <Text style={styles.body}>
+        It marks things on the surface that look like shark teeth. It cannot see through sand. It misses
+        teeth and sometimes marks shells or stones, so check each one yourself.
+      </Text>
+    </View>
+    <Section title="Scanning" notes={SCANNING_TIPS} />
+    <Section title="Is it a tooth?" notes={TOOTH_CLUES} />
+
+    <View style={styles.section}>
+      <Text style={styles.heading} accessibilityRole="header">Teeth to compare</Text>
+      <Text style={styles.body}>
+        Teeth from one shark differ by position in the jaw, and worn teeth lose their details. A museum or
+        fossil club can help with a firm identification.
+      </Text>
+      {FOSSIL_SPECIES_CATALOG.map((species) => (
+        <View key={species.id} style={styles.species}>
+          <Text style={styles.noteTitle}>{species.commonName}</Text>
+          <Text style={styles.scientific}>{species.scientificName}</Text>
+          <Text style={styles.body}>{species.description}</Text>
+          <Text style={styles.small}>Easily confused with: {species.lookalikes.join(', ')}</Text>
         </View>
       ))}
+    </View>
 
-      <Text style={styles.sectionHeader}>Fossil Species Reference</Text>
-      {FOSSIL_SPECIES_CATALOG.map((sp) => (
-        <View key={sp.id} style={styles.card}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.cardTitle}>{sp.commonName}</Text>
-            <Text style={styles.sizeBadge}>
-              {sp.typicalSizeMm[0]}–{sp.typicalSizeMm[1]} mm
-            </Text>
-          </View>
-          <Text style={styles.scientific}>
-            {sp.scientificName} · {sp.epoch}
-          </Text>
-          <Text style={styles.cardBody}>{sp.description}</Text>
-          <Text style={styles.lookalikes}>
-            Serrations: {sp.hasSerrations} · Lookalikes: {sp.lookalikes.join(', ')}
-          </Text>
-        </View>
+    <Section title="Before you collect" notes={COLLECTING_NOTES} />
+
+    <View style={styles.section}>
+      <Text style={styles.heading} accessibilityRole="header">Sources</Text>
+      {GUIDE_SOURCES.map((source) => (
+        <Pressable
+          key={source.url}
+          accessibilityRole="link"
+          style={styles.link}
+          onPress={() => void Linking.openURL(source.url).catch(() => undefined)}
+        >
+          <Text style={styles.linkText}>{source.title}</Text>
+        </Pressable>
       ))}
-    </ScrollView>
-  );
-};
+      <Text style={styles.small}>Links open in your browser and need a signal. Detector version {MODEL_CARD.version}.</Text>
+    </View>
+  </ScrollView>
+);
 
+const { colors } = COASTAL_THEME;
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COASTAL_THEME.colors.abyss,
-  },
-  content: {
-    padding: 14,
-    gap: 10,
-    paddingBottom: 28,
-  },
-  title: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-  },
-  sectionHeader: {
-    color: COASTAL_THEME.colors.seafoam,
-    fontSize: 13,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginTop: 8,
-  },
-  noticeCard: {
-    backgroundColor: COASTAL_THEME.colors.amberDim,
-    borderColor: COASTAL_THEME.colors.amber,
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 14,
-    gap: 4,
-  },
-  noticeTitle: {
-    color: COASTAL_THEME.colors.amber,
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  noticeBody: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  card: {
-    backgroundColor: COASTAL_THEME.colors.slate,
-    borderColor: COASTAL_THEME.colors.border,
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 14,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  cardTitle: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
-    flex: 1,
-  },
-  sizeBadge: {
-    color: COASTAL_THEME.colors.seafoam,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  scientific: {
-    color: COASTAL_THEME.colors.textSecondary,
-    fontStyle: 'italic',
-    fontSize: 12,
-    marginTop: 2,
-    marginBottom: 4,
-  },
-  cardBody: {
-    color: COASTAL_THEME.colors.sand,
-    fontSize: 12,
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  lookalikes: {
-    color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 11,
-    marginTop: 6,
-  },
+  container: { flex: 1, backgroundColor: colors.abyss },
+  content: { padding: 16, gap: 24, paddingBottom: 32 },
+  title: { color: colors.textPrimary, fontSize: 24, fontWeight: '800' },
+  section: { gap: 12 },
+  heading: { color: colors.seafoam, fontSize: 19, fontWeight: '700' },
+  notice: { backgroundColor: colors.amberDim, borderColor: colors.amber, borderWidth: 1, borderRadius: 14, padding: 14, gap: 4 },
+  noteTitle: { color: colors.textPrimary, fontSize: 16, fontWeight: '700' },
+  body: { color: colors.sand, fontSize: 15, lineHeight: 22 },
+  species: { borderTopColor: colors.border, borderTopWidth: 1, paddingTop: 12, gap: 2 },
+  scientific: { color: colors.textSecondary, fontSize: 14, fontStyle: 'italic' },
+  small: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
+  link: { minHeight: 44, justifyContent: 'center' },
+  linkText: { color: colors.seafoam, fontSize: 15, textDecorationLine: 'underline' },
 });
