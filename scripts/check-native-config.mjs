@@ -47,6 +47,17 @@ for (const key of [
 }
 check(!plist.UIBackgroundModes?.length, `iOS declares background modes: ${plist.UIBackgroundModes}`);
 
+// A native module that is not registered closes the app at launch.
+for (const platform of ['android', 'ios']) {
+  const linked = JSON.parse(
+    execSync(`npx expo-modules-autolinking react-native-config --platform ${platform} --json`, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  );
+  check(linked.dependencies['onnxruntime-react-native'], `The detector is not registered on ${platform}`);
+}
+
 if (problems.length) {
   console.error(`Native config problems:\n- ${problems.join('\n- ')}`);
   process.exit(1);

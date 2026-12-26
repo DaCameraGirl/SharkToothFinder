@@ -34,6 +34,41 @@ index 41b4359..a750237 100644
    }
  
    // By default it will just include onnxruntime full aar package
+diff --git a/node_modules/onnxruntime-react-native/android/src/main/java/ai/onnxruntime/reactnative/OnnxruntimeModule.java b/node_modules/onnxruntime-react-native/android/src/main/java/ai/onnxruntime/reactnative/OnnxruntimeModule.java
+index c362e6a..a86798c 100644
+--- a/node_modules/onnxruntime-react-native/android/src/main/java/ai/onnxruntime/reactnative/OnnxruntimeModule.java
++++ b/node_modules/onnxruntime-react-native/android/src/main/java/ai/onnxruntime/reactnative/OnnxruntimeModule.java
+@@ -33,10 +33,14 @@ public class OnnxruntimeModule extends ReactContextBaseJavaModule {
+ 
+   native void nativeCleanup();
+ 
++  private boolean installed = false; // Without the library, nativeCleanup would crash.
++
+   @Override
+   public void invalidate() {
+     super.invalidate();
+-    nativeCleanup();
++    if (installed) {
++      nativeCleanup();
++    }
+   }
+ 
+   /**
+@@ -48,10 +52,12 @@ public class OnnxruntimeModule extends ReactContextBaseJavaModule {
+       System.loadLibrary("onnxruntimejsi");
+       JavaScriptContextHolder jsContext = getReactApplicationContext().getJavaScriptContextHolder();
+       CallInvokerHolderImpl jsCallInvokerHolder =
+-        (CallInvokerHolderImpl) getReactApplicationContext().getCatalystInstance().getJSCallInvokerHolder();
++        (CallInvokerHolderImpl) getReactApplicationContext().getJSCallInvokerHolder();
+       nativeInstall(jsContext.get(), jsCallInvokerHolder);
++      installed = true;
+       return true;
+-    } catch (Exception e) {
++    } catch (Throwable e) { // A library that cannot load is an Error, not an Exception.
++      android.util.Log.e("Onnxruntime", "Could not start", e);
+       return false;
+     }
+   }
 diff --git a/node_modules/onnxruntime-react-native/ios/OnnxruntimeModule.mm b/node_modules/onnxruntime-react-native/ios/OnnxruntimeModule.mm
 index 8155f92..25d7d3c 100644
 --- a/node_modules/onnxruntime-react-native/ios/OnnxruntimeModule.mm
@@ -79,3 +114,13 @@ index 58bbbda..f9c08ca 100644
  
    if respond_to?(:install_modules_dependencies, true)
      install_modules_dependencies(spec)
+diff --git a/node_modules/onnxruntime-react-native/unimodule.json b/node_modules/onnxruntime-react-native/unimodule.json
+deleted file mode 100644
+index c2bd3c0..0000000
+--- a/node_modules/onnxruntime-react-native/unimodule.json
++++ /dev/null
+@@ -1,4 +0,0 @@
+-{
+-  "name": "onnxruntime-react-native",
+-  "platforms": ["ios", "android"]
+-}

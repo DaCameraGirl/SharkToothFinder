@@ -25,7 +25,7 @@ nav a { color: var(--foam); padding-block: .35rem; }
 .hero { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--sea); }
 .hero-text { padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem); display: grid; gap: 1.5rem; align-content: center; justify-self: end; max-width: 40rem; }
 .status { color: var(--sand); border-left: 4px solid var(--gold); padding-left: 1rem; }
-.sand { position: relative; min-height: 26rem; display: grid; place-items: center; background: var(--sand); overflow: hidden; }
+.sand { position: relative; min-width: 0; min-height: 26rem; display: grid; place-items: center; background: var(--sand); overflow: hidden; }
 .sand::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(#b89b69 1px, transparent 1.4px), radial-gradient(#fff6e2 1px, transparent 1.6px), radial-gradient(#8f7547 .8px, transparent 1.2px); background-size: 11px 13px, 17px 15px, 29px 23px; background-position: 0 0, 5px 7px, 9px 3px; }
 .found { margin: 0; position: relative; padding: 1.1rem; border: 3px solid #0b7d76; border-radius: 6px; transform: rotate(-9deg); }
 .found img { width: clamp(120px, 15vw, 180px); filter: drop-shadow(6px 9px 5px rgb(70 50 15 / .45)); }
