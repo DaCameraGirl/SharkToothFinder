@@ -15,7 +15,8 @@
     "lint": "tsc --noEmit",
     "check:native": "node scripts/check-native-config.mjs",
     "build:bundles": "expo export --platform android --platform ios --output-dir dist-native",
-    "benchmark": "esbuild ml/benchmark/run.ts --bundle --platform=node --format=esm --packages=external --alias:@=./src --outfile=ml/datasets/cache/benchmark.mjs --log-level=error && node ml/datasets/cache/benchmark.mjs"
+    "benchmark": "esbuild ml/benchmark/run.ts --bundle --platform=node --format=esm --packages=external --alias:@=./src --outfile=ml/datasets/cache/benchmark.mjs --log-level=error && node ml/datasets/cache/benchmark.mjs",
+    "postinstall": "patch-package --error-on-fail"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
@@ -49,8 +50,9 @@
     "@types/react": "~19.3.0",
     "esbuild": "^0.28.2",
     "jpeg-js": "^0.4.4",
+    "onnxruntime-web": "1.24.3",
+    "patch-package": "^8.0.1",
     "typescript": "~6.0.3",
-    "vitest": "^3.0.8",
-    "onnxruntime-web": "1.24.3"
+    "vitest": "^3.0.8"
   }
 }

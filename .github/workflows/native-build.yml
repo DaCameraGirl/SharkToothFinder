@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, "ci/**"]
   pull_request:
-    paths: [package-lock.json, app.json, "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
+    paths: [package-lock.json, app.json, "patches/**", "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
 permissions:
   contents: read

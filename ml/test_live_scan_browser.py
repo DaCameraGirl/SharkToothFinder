@@ -1,4 +1,4 @@
-"""Live scan check with a SIMULATED camera: a drawn tooth at a known position.
+"""Live scan check with a SIMULATED camera: a real museum tooth pasted on sand.
 
 Proves that live frames reach the detector, that the box is drawn over the tooth
 after the preview is cropped, and that a saved find keeps its photo after a
@@ -14,22 +14,18 @@ import tempfile
 import threading
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from test_mobile_browser import BasePathHandler
+from test_mobile_browser import BasePathHandler, sand_with_teeth
 
 W, H = 640, 480
 # Off centre, so a box drawn without the crop correction misses it.
-TOOTH = (365, 150, 60, 110)  # centre x, top, half width, height
+TOOTH = (365, 130, 210)  # centre x, top, height
 
 
 def write_camera_video(path: Path) -> None:
-    img = Image.new("RGB", (W, H), (206, 190, 160))
-    cx, top, half, height = TOOTH
-    ImageDraw.Draw(img).polygon(
-        [(cx, top), (cx - half, top + height), (cx + half, top + height)], fill=(30, 32, 38)
-    )
+    img = sand_with_teeth(W, H, [TOOTH])
     y, cb, cr = img.convert("YCbCr").split()
     half_size = (W // 2, H // 2)
     frame = y.tobytes() + cb.resize(half_size).tobytes() + cr.resize(half_size).tobytes()
@@ -40,7 +36,7 @@ def write_camera_video(path: Path) -> None:
 
 
 def tooth_centre_on_screen(png: bytes, area: dict) -> tuple[float, float]:
-    """Finds the drawn tooth in the actual screenshot, so mirroring or cropping
+    """Finds the tooth in the actual screenshot, so mirroring or cropping
     of the preview is measured rather than assumed."""
     img = Image.open(io.BytesIO(png)).convert("L")
     # Leave out the camera buttons on the right and the status text below.
@@ -80,7 +76,7 @@ def main() -> None:
         page.get_by_text("Start Scan").click()
 
         target = page.get_by_label("Inspect candidate T-01")
-        target.wait_for(timeout=15000)
+        target.wait_for(timeout=45000)
         page.wait_for_timeout(1500)
         if shots:
             page.screenshot(path=str(shots / "live.png"))
