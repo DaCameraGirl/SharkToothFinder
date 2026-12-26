@@ -24,6 +24,7 @@ the private CheetahCloud-CICD register (record HP-10).
 | `npm run build:web` | Web build, needed by the browser checks |
 | `python ml/test_mobile_browser.py` | Photo import, inspection, saving |
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |
+| `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
 | `npm run build:bundles` | iOS and Android JavaScript bundles |
 | `python -m pytest ml/test_evaluate_photos.py` | Evaluation script, run from the repository root |
 
