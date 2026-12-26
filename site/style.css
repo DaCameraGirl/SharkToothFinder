@@ -22,24 +22,23 @@ header .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; a
 nav { display: flex; gap: 1.25rem; }
 nav a { color: var(--foam); padding-block: .35rem; }
 
-.hero { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--sea); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: var(--sea); }
 .hero-text { padding: clamp(2.5rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem); display: grid; gap: 1.5rem; align-content: center; justify-self: end; max-width: 40rem; }
 .status { color: var(--sand); border-left: 4px solid var(--gold); padding-left: 1rem; }
-.sand { position: relative; min-width: 0; min-height: 26rem; display: grid; place-items: center; background: var(--sand); overflow: hidden; }
-.sand::before { content: ""; position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(#b89b69 1px, transparent 1.4px), radial-gradient(#fff6e2 1px, transparent 1.6px), radial-gradient(#8f7547 .8px, transparent 1.2px); background-size: 11px 13px, 17px 15px, 29px 23px; background-position: 0 0, 5px 7px, 9px 3px; }
+.sand { position: relative; min-width: 0; min-height: 26rem; display: grid; place-items: center; background: var(--sand) url(/img/sand.jpg); overflow: hidden; }
 .found { margin: 0; position: relative; padding: 1.1rem; border: 3px solid #0b7d76; border-radius: 6px; transform: rotate(-9deg); }
 .found img { width: clamp(120px, 15vw, 180px); filter: drop-shadow(6px 9px 5px rgb(70 50 15 / .45)); }
 .found figcaption { position: absolute; left: -3px; bottom: 100%; background: #0b5d59; color: #fff; font: 700 .9375rem var(--text); padding: .2rem .6rem; border-radius: 4px 4px 0 0; }
 
 section { padding-block: clamp(3rem, 7vw, 5.5rem); }
-section > .wrap { display: grid; gap: 2rem; }
+section > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
 .limits { background: var(--sand); color: var(--deep); }
 .limits a { color: #0a5551; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3.5rem; }
 .pair ul { margin: .75rem 0 0; padding-left: 1.2rem; }
 .pair li { margin-bottom: .5rem; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
-.steps figure { margin: 0; display: grid; gap: 1rem; align-content: start; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; }
+.steps figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
 .steps img { border-radius: 18px; border: 1px solid #2a5a6e; }
 .steps figcaption { display: grid; gap: .4rem; }
 .note { color: var(--sand); }

@@ -7,7 +7,8 @@ const json = execSync('npx expo config --type introspect --json', {
   maxBuffer: 64 * 1024 * 1024,
   stdio: ['ignore', 'pipe', 'ignore'],
 });
-const { ios, android } = JSON.parse(json)._internal.modResults;
+const config = JSON.parse(json);
+const { ios, android } = config._internal.modResults;
 const plist = ios.infoPlist;
 const permissions = android.manifest.manifest['uses-permission'].map((p) => p.$);
 const granted = permissions
@@ -57,6 +58,8 @@ for (const platform of ['android', 'ios']) {
   );
   check(linked.dependencies['onnxruntime-react-native'], `The detector is not registered on ${platform}`);
 }
+
+check(!config.experiments?.baseUrl, 'Phone builds have a web address prefix, which breaks the iOS build');
 
 if (problems.length) {
   console.error(`Native config problems:\n- ${problems.join('\n- ')}`);

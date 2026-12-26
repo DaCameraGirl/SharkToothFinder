@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "node scripts/copy-web-runtime.mjs && expo start --web",
-    "build:web": "node scripts/copy-web-runtime.mjs && expo export --platform web",
+    "build:web": "node scripts/build-web.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

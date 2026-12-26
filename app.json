@@ -43,9 +43,6 @@
       "backgroundColor": "#071821",
       "favicon": "./assets/brand/favicon.png"
     },
-    "experiments": {
-      "baseUrl": "/SharkToothFinder"
-    },
     "plugins": [
       [
         "expo-camera",
