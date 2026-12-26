@@ -22,7 +22,9 @@
         "android.permission.VIBRATE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#071821"
+        "foregroundImage": "./assets/brand/android-foreground.png",
+        "monochromeImage": "./assets/brand/android-monochrome.png",
+        "backgroundColor": "#0c3a4f"
       },
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -36,9 +38,10 @@
       "output": "single",
       "name": "Shark Tooth Finder",
       "shortName": "ToothFinder",
-      "description": "Mobile computer vision app for beach shark tooth fossil hunting, morphometric analysis, and offline discovery mapping.",
+      "description": "Marks likely fossil shark teeth on the surface of the sand.",
       "themeColor": "#071821",
-      "backgroundColor": "#071821"
+      "backgroundColor": "#071821",
+      "favicon": "./assets/brand/favicon.png"
     },
     "experiments": {
       "baseUrl": "/SharkToothFinder"
@@ -47,7 +50,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Shark Tooth Finder uses your camera for live beach surface scanning and magnified fossil inspection.",
+          "cameraPermission": "The camera looks at the sand and marks things that look like shark teeth. Pictures are examined on your device.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -55,7 +58,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Optional GPS coordinates let you log where each shark tooth fossil was discovered on your personal map.",
+          "locationWhenInUsePermission": "If you turn it on, the place is saved with your finds so you can see them on your map. It stays on your device.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "isAndroidBackgroundLocationEnabled": false,
@@ -65,7 +68,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Select beach photographs for offline morphometric analysis and collection logging.",
+          "photosPermission": "Choose photos to examine. They stay on your device.",
           "microphonePermission": false
         }
       ],
@@ -81,7 +84,16 @@
       "expo-font",
       "expo-sharing",
       "onnxruntime-react-native",
-      "./plugins/onnxruntime-ios"
-    ]
+      "./plugins/onnxruntime-ios",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 200,
+          "backgroundColor": "#06202e"
+        }
+      ]
+    ],
+    "icon": "./assets/brand/icon.png"
   }
 }

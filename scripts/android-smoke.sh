@@ -7,7 +7,15 @@ mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
 adb shell pm grant "$PKG" android.permission.CAMERA
 adb logcat -c
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null
+adb shell am start -W -n "$PKG/.MainActivity"
+
+report() { # keeps the whole log and prints any crash
+  adb logcat -d > "$OUT/log.txt"
+  echo "$1"
+  echo "--- crash buffer"; adb logcat -b crash -d | tail -80
+  echo "--- app messages"; grep -iE "ReactNative|onnx|libc |hermes|SoLoader|UnsatisfiedLink" "$OUT/log.txt" | tail -40
+  exit 1
+}
 
 screen() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 tap() { # taps the first element with this exact text
@@ -21,15 +29,15 @@ for i in $(seq 1 30); do case "$(screen)" in *"Got it"*) break;; esac; sleep 3; 
 shot intro
 tap "Got it"; sleep 2
 shot start
-tap "Start Scan" || { echo "The scanner did not open"; adb logcat -d | tail -200 > "$OUT/log.txt"; exit 1; }
+tap "Start Scan" || report "The scanner did not open"
 sleep 30
 shot scanning
 screen > "$OUT/ui.xml"
 adb logcat -d > "$OUT/log.txt"
 grep -oE 'text="[^"]+"' "$OUT/ui.xml" | sort -u
-adb shell pidof "$PKG" >/dev/null || { echo "The app closed"; grep -A30 "FATAL EXCEPTION" "$OUT/log.txt" | head -60; exit 1; }
+adb shell pidof "$PKG" >/dev/null || report "The app closed"
 # After repeated failures the app stops scanning and shows why, so Pause Scan disappears.
-grep -q "Pause Scan" "$OUT/ui.xml" || { echo "Scanning did not keep running"; exit 1; }
+grep -q "Pause Scan" "$OUT/ui.xml" || report "Scanning did not keep running"
 for tab in "My finds" Map Guide; do tap "$tab"; sleep 2; shot "$tab"; done
-adb shell pidof "$PKG" >/dev/null || { echo "The app closed while changing tabs"; exit 1; }
+adb shell pidof "$PKG" >/dev/null || report "The app closed while changing tabs"
 echo "Smoke test passed"
