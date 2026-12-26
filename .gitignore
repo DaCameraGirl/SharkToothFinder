@@ -42,3 +42,6 @@ Thumbs.db
 *.log
 npm-debug.log*
 coverage/
+
+# Web copies of the detector and its runtime (made by scripts/copy-web-runtime.mjs)
+public/ort/

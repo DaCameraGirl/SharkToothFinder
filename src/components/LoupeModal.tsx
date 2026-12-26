@@ -49,8 +49,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 Magnified Inspection · {candidate.trackId}
               </Text>
               <Text style={styles.subtitle}>
-                {statusLabel} · Confidence {Math.round(candidate.confidence * 100)}% ·
-                Uncertainty ±{Math.round(candidate.uncertainty * 100)}% ·{' '}
+                {statusLabel} · Match score {Math.round(candidate.confidence * 100)} of 100 ·{' '}
                 {candidate.exposureState === 'partial_sand'
                   ? 'Partially Exposed in Sand'
                   : 'Surface Exposed'}
@@ -98,20 +97,26 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             </View>
 
             {/* Top Species Hypotheses with Uncertainty */}
-            <Text style={styles.sectionTitle}>Fossil ID Hypotheses (Uncertain)</Text>
+            <Text style={styles.sectionTitle}>Species to Compare</Text>
+            <Text style={styles.note}>
+              {candidate.speciesCandidates.length > 0
+                ? 'Suggested from outline and edges only. These are not an identification.'
+                : 'Not enough detail to suggest a species. Take a closer photo of the whole tooth, root included.'}
+            </Text>
             {candidate.speciesCandidates.map((sp) => (
               <View key={sp.speciesId} style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.cardTitle}>{sp.commonName}</Text>
-                  <Text style={styles.probBadge}>
-                    {Math.round(sp.probability * 100)}%
-                  </Text>
-                </View>
+                <Text style={styles.cardTitle}>{sp.commonName}</Text>
                 <Text style={styles.scientific}>{sp.scientificName}</Text>
                 <Text style={styles.rationale}>{sp.rationale.join(' · ')}</Text>
               </View>
             ))}
 
+            {candidate.hasMeasurements === false ? (
+              <Text style={styles.note}>
+                This find does not stand out enough from the sand to measure its shape.
+              </Text>
+            ) : (
+              <>
             {/* Measurable Morphometric Characteristics */}
             <Text style={styles.sectionTitle}>Measurable Visual Characteristics</Text>
             <View style={styles.grid}>
@@ -133,6 +138,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
               <Metric label="Sea Glass" value={`${Math.round(neg.sea_glass * 100)}%`} />
               <Metric label="Debris" value={`${Math.round(neg.debris * 100)}%`} />
             </View>
+              </>
+            )}
           </ScrollView>
 
           <Pressable
@@ -267,20 +274,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COASTAL_THEME.colors.border,
   },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  note: {
+    color: COASTAL_THEME.colors.sand,
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 8,
   },
   cardTitle: {
     color: COASTAL_THEME.colors.textPrimary,
     fontSize: 15,
     fontWeight: '700',
-  },
-  probBadge: {
-    color: COASTAL_THEME.colors.amber,
-    fontWeight: '800',
-    fontSize: 14,
   },
   scientific: {
     color: COASTAL_THEME.colors.textSecondary,

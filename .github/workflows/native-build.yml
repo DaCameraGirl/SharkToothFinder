@@ -1,0 +1,73 @@
+name: Native test builds
+
+# Compiles the real iOS and Android apps. The Android file is signed with a public
+# debug key: it is for testing on a phone, not for release.
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+    paths: [package-lock.json, app.json, "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain
+        working-directory: android
+      - name: Check native libraries support 16 KB pages
+        run: |
+          cd android/app/build/outputs/apk/release
+          sha256sum app-release.apk
+          mkdir x && cd x && unzip -q ../app-release.apk 'lib/*'
+          bad=0
+          for f in lib/arm64-v8a/*.so; do
+            a=$(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort | uniq | tr '\n' ' ')
+            case "$a" in *0x1000\ *) echo "4 KB only: $f ($a)"; bad=1;; esac
+          done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-test-app
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: ls -d /Applications/Xcode*.app; xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          ws=$(ls -d *.xcworkspace)
+          xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | tail -n 60

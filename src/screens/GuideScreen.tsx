@@ -1,23 +1,22 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { HybridSharkToothDetector } from '@/cv/hybridDetector';
+import { MODEL_CARD } from '@/data/modelCard';
 import { BEACH_SCAN_GUIDANCE, FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
 import { COASTAL_THEME } from '@/theme/coastal';
 
 export const GuideScreen: React.FC = () => {
-  const modelStatus = new HybridSharkToothDetector().getModelStatus();
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Beach Scanning & Fossil Guide</Text>
 
       {/* Honest Model & Optical Limitation Disclosure */}
       <View style={styles.noticeCard}>
-        <Text style={styles.noticeTitle}>Optical & Model Transparency</Text>
+        <Text style={styles.noticeTitle}>What the Scanner Can and Cannot Do</Text>
         <Text style={styles.noticeBody}>
-          Mode: {modelStatus.mode} ({modelStatus.modelVersion})
+          Detector {MODEL_CARD.version}. It was trained on openly licensed photos of real fossil
+          teeth, shells and beach debris. It misses teeth and sometimes marks shells, so check
+          every find yourself.
         </Text>
-        <Text style={styles.noticeBody}>{modelStatus.honestNotice}</Text>
         <Text style={styles.noticeBody}>
           Important: Ordinary smartphone cameras cannot penetrate sand. Only
           surface-exposed or partially emerging fossils can be detected.

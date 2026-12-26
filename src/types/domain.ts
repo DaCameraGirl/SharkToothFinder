@@ -86,6 +86,8 @@ export interface DetectionCandidate {
   /** Epistemic + morphometric uncertainty 0..1 */
   uncertainty: number;
   exposureState: ExposureState;
+  /** False when the find could not be separated from the sand and measured. */
+  hasMeasurements?: boolean;
   morphometrics: MorphometricFeatures;
   negativePenalties: NegativePenalties;
   speciesCandidates: SpeciesCandidate[];
@@ -104,8 +106,8 @@ export interface DetectionCandidate {
 
 export interface TiledScanResult extends DetectionResult {
   tilesScanned: number;
-  tileSize: number;
-  tileOverlap: number;
+  tileSize?: number;
+  tileOverlap?: number;
   mergedPreNmsCount: number;
 }
 
@@ -146,10 +148,16 @@ export interface ModelWeightManifest {
 
 export interface DetectionResult {
   candidates: DetectionCandidate[];
-  rejectedCount: number;
+  rejectedCount?: number;
   processingTimeMs: number;
   frameWidth: number;
   frameHeight: number;
+  modelStatus?: ModelWeightManifest;
+}
+
+/** Result of the original rule-based detector, kept as a comparison baseline. */
+export interface HeuristicResult extends DetectionResult {
+  rejectedCount: number;
   modelStatus: ModelWeightManifest;
 }
 

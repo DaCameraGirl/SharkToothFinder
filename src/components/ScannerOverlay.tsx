@@ -95,7 +95,6 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
         // Centre the enlarged tap area on the find and keep it on screen
         const x = Math.max(4, Math.min(containerWidth - w - 4, box.x + (box.width - w) / 2));
         const y = Math.max(4, Math.min(containerHeight - h - 4, box.y + (box.height - h) / 2));
-        const topSpecies = cand.speciesCandidates[0];
         const confPct = Math.round(cand.confidence * 100);
 
         return (
@@ -124,11 +123,9 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
                 {cand.trackId} · {confPct}%
                 {cand.exposureState === 'partial_sand' ? ' · PARTIAL' : ''}
               </Text>
-              {topSpecies ? (
-                <Text style={styles.speciesText} numberOfLines={1}>
-                  {topSpecies.commonName}
-                </Text>
-              ) : null}
+              <Text style={styles.speciesText} numberOfLines={1}>
+                {cand.verificationLabel === 'probable_tooth' ? 'Likely tooth' : 'Not sure'}
+              </Text>
             </View>
           </Pressable>
         );

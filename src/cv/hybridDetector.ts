@@ -5,7 +5,7 @@ import { enhanceFrame } from '@/cv/visualEnhancement';
 import {
   BoundingBox,
   DetectionCandidate,
-  DetectionResult,
+  HeuristicResult,
   EnhancementSettings,
   ImageFrame,
   ModelWeightManifest,
@@ -128,7 +128,8 @@ export function rankSpeciesHypotheses(
 }
 
 /**
- * Hybrid Shark Tooth Detector:
+ * The original rule-based detector. The app finds teeth with `neuralDetector.ts`;
+ * this one remains as the baseline that `npm run benchmark` compares against:
  * 1. Coastal visual enhancement (glare suppression, adaptive contrast, edge & color separation)
  * 2. Connected-component region proposal on dark/mineralized & high-edge enameloid pixels
  * 3. Morphometric & negative-example analysis (shells, rocks, sea glass, debris)
@@ -164,7 +165,7 @@ export class HybridSharkToothDetector {
     frame: ImageFrame,
     settings: EnhancementSettings,
     options?: { minConfidence?: number; maxCandidates?: number }
-  ): DetectionResult {
+  ): HeuristicResult {
     const t0 = Date.now();
     const minConfidence = options?.minConfidence ?? 0.42;
     const maxCandidates = options?.maxCandidates ?? 8;

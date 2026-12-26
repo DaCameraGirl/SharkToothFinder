@@ -79,7 +79,8 @@
       ],
       "expo-asset",
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      "onnxruntime-react-native"
     ]
   }
 }

@@ -7,8 +7,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
-    "build:web": "expo export --platform web",
+    "web": "node scripts/copy-web-runtime.mjs && expo start --web",
+    "build:web": "node scripts/copy-web-runtime.mjs && expo export --platform web",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -37,6 +37,7 @@
     "expo-location": "~58.0.24",
     "expo-sharing": "~58.0.25",
     "expo-status-bar": "~58.0.6",
+    "onnxruntime-react-native": "1.24.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -49,6 +50,7 @@
     "esbuild": "^0.28.2",
     "jpeg-js": "^0.4.4",
     "typescript": "~6.0.3",
-    "vitest": "^3.0.8"
+    "vitest": "^3.0.8",
+    "onnxruntime-web": "1.24.3"
   }
 }
