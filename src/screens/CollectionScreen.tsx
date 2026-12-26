@@ -1,263 +1,241 @@
-import React, { useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { FlatList, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { FindEditor } from '@/components/FindEditor';
+import { Button, Chip, Field } from '@/components/ui';
+import { BackupError } from '@/services/backupFormat';
+import { createBackup, restoreBackup } from '@/services/backupService';
+import { CollectionQuery, collectionStats, DEFAULT_QUERY, findDay, queryCollection, SortKey } from '@/services/collectionQuery';
+import { resolvePhotoUri } from '@/services/photoStore';
 import { COASTAL_THEME } from '@/theme/coastal';
-import { BeachZone, CollectionEntry } from '@/types/domain';
+import { CollectionEntry } from '@/types/domain';
 
 interface CollectionScreenProps {
   entries: CollectionEntry[];
-  onVerifyEntry: (id: string) => Promise<void>;
+  onSaveEntry: (entry: CollectionEntry) => Promise<void>;
   onDeleteEntry: (id: string) => Promise<void>;
+  onRestored: (entries: CollectionEntry[]) => void;
 }
 
-const ZONE_LABELS: Record<BeachZone, string> = {
-  swash_line: 'Swash Line',
-  shell_hash: 'Shell Hash',
-  high_tide_wrack: 'Wrack Line',
-  dune_scarp: 'Dune Scarp',
-  creek_gravel: 'Creek Gravel',
-};
+const SORTS: Array<{ key: SortKey; label: string }> = [
+  { key: 'newest', label: 'Newest' },
+  { key: 'oldest', label: 'Oldest' },
+  { key: 'longest', label: 'Longest' },
+  { key: 'name', label: 'Name' },
+];
 
-export const CollectionScreen: React.FC<CollectionScreenProps> = ({
-  entries,
-  onVerifyEntry,
-  onDeleteEntry,
-}) => {
-  const [zoneFilter, setZoneFilter] = useState<BeachZone | 'all'>('all');
+const finds = (n: number) => (n === 1 ? '1 find' : `${n} finds`);
 
-  const filtered =
-    zoneFilter === 'all'
-      ? entries
-      : entries.filter((e) => e.beachZone === zoneFilter);
+export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onSaveEntry, onDeleteEntry, onRestored }) => {
+  const [query, setQuery] = useState<CollectionQuery>(DEFAULT_QUERY);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [backupOpen, setBackupOpen] = useState(false);
+
+  const shown = useMemo(() => queryCollection(entries, query), [entries, query]);
+  const stats = useMemo(() => collectionStats(entries), [entries]);
+  const editing = entries.find((e) => e.id === editingId) ?? null;
+  const change = (part: Partial<CollectionQuery>) => setQuery((q) => ({ ...q, ...part }));
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Personal Fossil Collection</Text>
-        <Text style={styles.subtitle}>
-          {entries.length} logged find(s) · Stored offline on device
-        </Text>
-      </View>
-
-      <View style={styles.filterRow}>
-        <Pressable
-          onPress={() => setZoneFilter('all')}
-          style={[styles.chip, zoneFilter === 'all' && styles.chipActive]}
-        >
-          <Text style={styles.chipText}>All</Text>
-        </Pressable>
-        {(Object.keys(ZONE_LABELS) as BeachZone[]).map((z) => (
-          <Pressable
-            key={z}
-            onPress={() => setZoneFilter(z)}
-            style={[styles.chip, zoneFilter === z && styles.chipActive]}
-          >
-            <Text style={styles.chipText}>{ZONE_LABELS[z]}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {filtered.length === 0 ? (
-        <View style={styles.emptyBox}>
-          <Text style={styles.emptyTitle}>No Fossils Logged Yet</Text>
-          <Text style={styles.emptyBody}>
-            Use the Scanner tab to inspect a candidate and tap "Log Find to
-            Personal Collection" to record species hypotheses, morphometrics,
-            and optional GPS coordinates.
-          </Text>
-        </View>
-      ) : (
-        <FlatList
-          data={filtered}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.cardTitle}>{item.speciesName}</Text>
-                <Text
-                  style={[
-                    styles.badge,
-                    item.verifiedByUser && styles.badgeVerified,
-                  ]}
-                >
-                  {item.verifiedByUser
-                    ? 'Verified'
-                    : `${Math.round(item.confidence * 100)}% ±${Math.round(
-                        item.uncertainty * 100
-                      )}%`}
-                </Text>
-              </View>
-              <Text style={styles.meta}>
-                {ZONE_LABELS[item.beachZone]} ·{' '}
-                {new Date(item.createdAtIso).toLocaleDateString()}
-                {item.location
-                  ? ` · GPS ${item.location.latitude.toFixed(
-                      4
-                    )}, ${item.location.longitude.toFixed(4)}`
-                  : ''}
+      <FlatList
+        data={shown}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <View style={styles.titleRow}>
+              <Text style={styles.title} accessibilityRole="header">
+                My finds
               </Text>
-              <Text style={styles.notes}>{item.notes}</Text>
-
-              <View style={styles.cardActions}>
-                {!item.verifiedByUser ? (
-                  <Pressable
-                    style={styles.verifyBtn}
-                    onPress={() => onVerifyEntry(item.id)}
-                  >
-                    <Text style={styles.verifyBtnText}>Mark Verified</Text>
-                  </Pressable>
-                ) : null}
-                <Pressable
-                  style={styles.deleteBtn}
-                  onPress={() => onDeleteEntry(item.id)}
-                >
-                  <Text style={styles.deleteBtnText}>Remove</Text>
-                </Pressable>
-              </View>
+              <Button label={backupOpen ? 'Hide backup' : 'Backup'} onPress={() => setBackupOpen(!backupOpen)} />
             </View>
-          )}
+            <Text style={styles.stats}>
+              {finds(stats.total)}
+              {stats.total > 0
+                ? ` on ${stats.days === 1 ? '1 day' : `${stats.days} days`}, ${stats.confirmed} identified by you${
+                    stats.longestMm === null ? '' : `, longest ${stats.longestMm} mm`
+                  }`
+                : ''}
+              . Stored only on this device.
+            </Text>
+            {backupOpen ? <BackupPanel entries={entries} onRestored={onRestored} /> : null}
+            {entries.length > 0 ? (
+              <>
+                <Field
+                  label="Search"
+                  placeholder="Name, notes or tag"
+                  value={query.text}
+                  onChangeText={(text) => change({ text })}
+                  autoCorrect={false}
+                />
+                <View style={styles.row}>
+                  <Chip label="Favorites" selected={query.favoritesOnly} onPress={() => change({ favoritesOnly: !query.favoritesOnly })} />
+                  {SORTS.map((s) => (
+                    <Chip key={s.key} label={s.label} selected={query.sort === s.key} onPress={() => change({ sort: s.key })} />
+                  ))}
+                </View>
+              </>
+            ) : null}
+          </View>
+        }
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>{entries.length === 0 ? 'No finds yet' : 'Nothing matches'}</Text>
+            <Text style={styles.emptyBody}>
+              {entries.length === 0
+                ? 'Scan the sand or open a photo, tap a box, then save it here.'
+                : 'Try another word, or turn Favorites off.'}
+            </Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <FindCard
+            entry={item}
+            onOpen={() => setEditingId(item.id)}
+            onToggleFavorite={() => void onSaveEntry({ ...item, favorite: !item.favorite }).catch(() => undefined)}
+          />
+        )}
+      />
+      {editing ? (
+        <FindEditor
+          key={editing.id}
+          entry={editing}
+          onSave={onSaveEntry}
+          onDelete={onDeleteEntry}
+          onClose={() => setEditingId(null)}
         />
-      )}
+      ) : null}
     </View>
   );
 };
 
+const FindCard: React.FC<{ entry: CollectionEntry; onOpen: () => void; onToggleFavorite: () => void }> = ({
+  entry,
+  onOpen,
+  onToggleFavorite,
+}) => {
+  const photo = resolvePhotoUri(entry.photoUri);
+  return (
+    <View style={styles.card}>
+      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${entry.title}`}>
+        {photo ? <Image source={{ uri: photo }} style={styles.thumb} /> : <View style={styles.thumb} />}
+        <View style={styles.cardText}>
+          <Text style={styles.cardTitle} numberOfLines={2}>
+            {entry.title}
+          </Text>
+          <Text style={styles.meta}>
+            {findDay(entry)}
+            {entry.estimatedLengthMm === null
+              ? ''
+              : `, ${entry.lengthSource === 'photo_scale' ? 'about ' : ''}${entry.estimatedLengthMm} mm`}
+          </Text>
+          <Text style={[styles.meta, entry.verifiedByUser && styles.confirmed]} numberOfLines={2}>
+            {entry.speciesName}
+          </Text>
+          {entry.tags?.length ? (
+            <Text style={styles.meta} numberOfLines={1}>
+              {entry.tags.join(', ')}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+      <Pressable
+        onPress={onToggleFavorite}
+        style={styles.star}
+        accessibilityRole="button"
+        accessibilityState={{ selected: Boolean(entry.favorite) }}
+        accessibilityLabel={entry.favorite ? 'Remove from favorites' : 'Add to favorites'}
+      >
+        <Text style={[styles.starText, entry.favorite && styles.starOn]}>{entry.favorite ? '★' : '☆'}</Text>
+      </Pressable>
+    </View>
+  );
+};
+
+const BackupPanel: React.FC<{ entries: CollectionEntry[]; onRestored: (entries: CollectionEntry[]) => void }> = ({
+  entries,
+  onRestored,
+}) => {
+  const [withLocation, setWithLocation] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const run = async (action: () => Promise<string>) => {
+    setBusy(true);
+    setMessage('Working…');
+    try {
+      setMessage(await action());
+    } catch (error) {
+      setMessage(error instanceof BackupError ? error.message : 'This did not work. Your finds have not been changed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () =>
+    run(async () => {
+      const r = await createBackup(entries, withLocation);
+      return `Backup made with ${finds(r.finds)}.${
+        r.photosMissing ? ` ${r.photosMissing} of the photos could not be read and are not in it.` : ''
+      } Keep the file somewhere other than this device.`;
+    });
+  const restore = () =>
+    run(async () => {
+      const r = await restoreBackup();
+      if (!r) return '';
+      onRestored(r.collection);
+      return `${finds(r.added)} added, ${r.alreadyHere} already here.${
+        r.damaged ? ` ${r.damaged} could not be read from the file.` : ''
+      }`;
+    });
+
+  return (
+    <View style={styles.panel}>
+      <Text style={styles.panelText}>
+        A backup is one file with your finds and photos. If you lose this device without one, your finds are gone.
+      </Text>
+      <View style={styles.switchRow}>
+        <Text style={styles.panelText}>Include exact locations</Text>
+        <Switch value={withLocation} onValueChange={setWithLocation} accessibilityLabel="Include exact locations" />
+      </View>
+      <Text style={styles.meta}>Leave this off if anyone else might see the file.</Text>
+      <View style={styles.row}>
+        <Button label="Make a backup" kind="primary" disabled={busy || entries.length === 0} onPress={() => void save()} />
+        <Button label="Restore a backup" disabled={busy} onPress={() => void restore()} />
+      </View>
+      {message ? (
+        <Text style={styles.panelText} accessibilityLiveRegion="polite">
+          {message}
+        </Text>
+      ) : null}
+    </View>
+  );
+};
+
+const C = COASTAL_THEME.colors;
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COASTAL_THEME.colors.abyss,
-    paddingHorizontal: 14,
-  },
-  header: {
-    paddingVertical: 12,
-  },
-  title: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '800',
-  },
-  subtitle: {
-    color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 12,
-  },
-  chip: {
-    backgroundColor: COASTAL_THEME.colors.slate,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: COASTAL_THEME.colors.border,
-  },
-  chipActive: {
-    backgroundColor: COASTAL_THEME.colors.seafoamDim,
-    borderColor: COASTAL_THEME.colors.seafoam,
-  },
-  chipText: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  emptyBox: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  emptyTitle: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 17,
-    fontWeight: '700',
-    marginBottom: 8,
-  },
-  emptyBody: {
-    color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 13,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  listContent: {
-    gap: 10,
-    paddingBottom: 20,
-  },
-  card: {
-    backgroundColor: COASTAL_THEME.colors.slate,
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COASTAL_THEME.colors.border,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-  },
-  cardTitle: {
-    color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '800',
-    flex: 1,
-  },
-  badge: {
-    color: COASTAL_THEME.colors.amber,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  badgeVerified: {
-    color: COASTAL_THEME.colors.seafoam,
-  },
-  meta: {
-    color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 11,
-    marginTop: 4,
-  },
-  notes: {
-    color: COASTAL_THEME.colors.sand,
-    fontSize: 12,
-    marginTop: 6,
-  },
-  cardActions: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 10,
-  },
-  verifyBtn: {
-    backgroundColor: COASTAL_THEME.colors.seafoamDim,
-    borderColor: COASTAL_THEME.colors.seafoam,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  verifyBtnText: {
-    color: COASTAL_THEME.colors.seafoam,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  deleteBtn: {
-    backgroundColor: 'rgba(251, 113, 133, 0.14)',
-    borderColor: COASTAL_THEME.colors.coral,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  deleteBtnText: {
-    color: COASTAL_THEME.colors.coral,
-    fontSize: 12,
-    fontWeight: '700',
-  },
+  container: { flex: 1, backgroundColor: C.abyss },
+  list: { padding: 14, gap: 10, paddingBottom: 28 },
+  header: { gap: 12, marginBottom: 4 },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { color: C.textPrimary, fontSize: 22, fontWeight: '800' },
+  stats: { color: C.sand, fontSize: 14, lineHeight: 20 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  empty: { alignItems: 'center', padding: 28, gap: 8 },
+  emptyTitle: { color: C.textPrimary, fontSize: 18, fontWeight: '700' },
+  emptyBody: { color: C.sand, fontSize: 15, textAlign: 'center', lineHeight: 21 },
+  card: { flexDirection: 'row', backgroundColor: C.slate, borderRadius: 14, borderWidth: 1, borderColor: C.border },
+  cardMain: { flex: 1, flexDirection: 'row', gap: 12, padding: 10 },
+  thumb: { width: 84, height: 84, borderRadius: 10, backgroundColor: C.tidepool },
+  cardText: { flex: 1, gap: 2, justifyContent: 'center' },
+  cardTitle: { color: C.textPrimary, fontSize: 16, fontWeight: '700' },
+  meta: { color: C.textSecondary, fontSize: 14, lineHeight: 19 },
+  confirmed: { color: C.seafoam },
+  star: { width: 52, alignItems: 'center', justifyContent: 'center' },
+  starText: { color: C.textSecondary, fontSize: 26 },
+  starOn: { color: C.amber },
+  panel: { gap: 10, padding: 14, borderRadius: 14, backgroundColor: C.slate, borderWidth: 1, borderColor: C.border },
+  panelText: { color: C.textPrimary, fontSize: 15, lineHeight: 21, flexShrink: 1 },
+  switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
 });

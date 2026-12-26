@@ -468,7 +468,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         notes: '',
         photoUri,
         location,
-        beachZone: 'shell_hash',
+        beachZone: null,
         estimatedLengthMm: null,
         verifiedByUser: false,
       };

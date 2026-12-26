@@ -202,9 +202,18 @@ export interface CollectionEntry {
   notes: string;
   photoUri: string | null;
   location: GpsCoordinate | null;
-  beachZone: BeachZone;
+  /** Null until the user says where on the beach it was. */
+  beachZone: BeachZone | null;
+  /** Longest side of the tooth, measured or entered by the user. */
   estimatedLengthMm: number | null;
   verifiedByUser: boolean;
+  /** Fields below were added later, so older finds do not have them. */
+  /** Day of the find as YYYY-MM-DD, when it differs from the day it was saved. */
+  discoveredOn?: string;
+  /** How the length was obtained. */
+  lengthSource?: 'photo_scale' | 'entered';
+  tags?: string[];
+  favorite?: boolean;
 }
 
 export interface ScanGuidanceTip {

@@ -41,17 +41,6 @@ export default function App() {
     setCollection(next);
   };
 
-  const handleVerifyEntry = async (id: string) => {
-    const target = collection.find((c) => c.id === id);
-    if (!target) return;
-    const next = await upsertCollectionEntry({
-      ...target,
-      verifiedByUser: true,
-      updatedAtIso: new Date().toISOString(),
-    });
-    setCollection(next);
-  };
-
   const handleDeleteEntry = async (id: string) => {
     const removed = collection.find((c) => c.id === id);
     const next = await deleteCollectionEntry(id);
@@ -65,7 +54,6 @@ export default function App() {
         <StatusBar style="light" />
         <View style={styles.header}>
           <Text style={styles.brand}>Shark Tooth Finder</Text>
-          <Text style={styles.brandTag}>Coastal CV</Text>
         </View>
 
         {loadFailed ? (
@@ -82,8 +70,9 @@ export default function App() {
           {activeTab === 'collection' ? (
             <CollectionScreen
               entries={collection}
-              onVerifyEntry={handleVerifyEntry}
+              onSaveEntry={handleAddEntry}
               onDeleteEntry={handleDeleteEntry}
+              onRestored={setCollection}
             />
           ) : null}
           {activeTab === 'map' ? (
@@ -133,13 +122,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 0.3,
-  },
-  brandTag: {
-    color: COASTAL_THEME.colors.seafoam,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   content: {
     flex: 1,

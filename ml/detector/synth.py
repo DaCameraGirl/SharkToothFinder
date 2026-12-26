@@ -46,9 +46,10 @@ class Synth:
         k = cap / max(im.shape[:2])
         return cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else im
 
-    def tooth(self, r):
-        """Half from the trays of small worn teeth, half from the fewer but more detailed museum specimens."""
-        return self.teeth[r.integers(self.trays) if r.random() < 0.5 else r.integers(self.trays, len(self.teeth))]
+    def tooth(self, r, size):
+        """A third from the trays of small worn teeth, the rest from the more detailed museum specimens.
+        Large teeth are always museum specimens, because the tray photos are too coarse to enlarge."""
+        return self.teeth[r.integers(self.trays) if size < 70 and r.random() < 0.4 else r.integers(self.trays, len(self.teeth))]
 
     def background(self, r):
         if self.hard and r.random() < 0.3:
@@ -59,12 +60,29 @@ class Synth:
             im = np.rot90(im, r.integers(4))
             return (im[:, ::-1] if r.random() < 0.5 else im).copy()
         im = cv2.imdecode(self.bg[r.integers(len(self.bg))], 1)
+        if r.random() < 0.2:
+            return self.smooth(im, r)
         h, w = im.shape[:2]
         side = int(min(h, w) * r.uniform(0.3, 1.0))
         y, x = r.integers(h - side + 1), r.integers(w - side + 1)
         im = cv2.resize(im[y:y + side, x:x + side], (self.size, self.size), interpolation=cv2.INTER_AREA if side > self.size else cv2.INTER_LINEAR)
         im = np.rot90(im, r.integers(4))
         return (im[:, ::-1] if r.random() < 0.5 else im).copy()
+
+    def smooth(self, im, r):
+        """Close-up surfaces such as a palm, a board or flat sand: soft shading, one main color, fine grain."""
+        n = self.size
+        soft = cv2.resize(cv2.GaussianBlur(cv2.resize(im, (48, 48), interpolation=cv2.INTER_AREA), (0, 0), r.uniform(2, 8)), (n, n), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+        if r.random() < 0.6:  # skin tones from light to dark, in blue green red order
+            t = r.uniform(0.25, 1)
+            tone = np.array([170, 190, 235]) * t * r.uniform(0.9, 1.05, 3) - np.array([25, 20, 0]) * (1 - t)
+            soft = soft - soft.mean((0, 1)) + tone
+        grain = cv2.resize(r.normal(0, 1, (n // 2, n // int(r.integers(2, 12)))).astype(np.float32), (n, n), interpolation=cv2.INTER_LINEAR)
+        for _ in range(int(r.integers(0, 7))):  # creases or board lines
+            a, b = r.integers(0, n, 2), r.integers(0, n, 2)
+            cv2.line(grain, tuple(map(int, a)), tuple(map(int, b)), float(r.uniform(-6, 0)), int(r.integers(1, 4)))
+        grain = cv2.GaussianBlur(grain, (0, 0), 1)
+        return np.clip(soft + grain[..., None] * r.uniform(1, 8), 0, 255).astype(np.uint8)
 
     def polygon(self, r):
         """Triangular or angular debris with real beach texture."""
@@ -173,10 +191,10 @@ class Synth:
         n = r.choice([0, 1, 2, 3, 4], p=[0.3, 0.4, 0.15, 0.1, 0.05])
         jobs = [True] * n + [False] * int(r.integers(0, 6))
         r.shuffle(jobs)
-        base = np.exp(r.uniform(np.log(18), np.log(170)))
+        base = r.uniform(110, 210) if r.random() < 0.3 else np.exp(r.uniform(np.log(18), np.log(170)))
         for tooth in jobs:
             size = float(np.clip(base * r.uniform(0.6, 1.5), 13, 215))
-            src = self.tooth(r) if tooth else self.polygon(r) if r.random() < 0.3 else self.debris[r.integers(len(self.debris))]
+            src = self.tooth(r, size) if tooth else self.polygon(r) if r.random() < 0.3 else self.debris[r.integers(len(self.debris))]
             b = self.paste(img, src, r, size, used, tooth)
             if tooth and b:
                 boxes.append(b)

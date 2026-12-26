@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { cropImage, deleteTempFile } from '@/services/pixelReader.native';
 
 const SCHEME = 'photo:';
 
@@ -27,4 +28,25 @@ export function deletePhoto(ref: string | null): void {
   if (!ref?.startsWith(SCHEME)) return;
   const file = new File(photoDirectory(), ref.slice(SCHEME.length));
   if (file.exists) file.delete();
+}
+
+/** The stored photo as JPEG base64, or null when it is missing. */
+export async function readPhotoBase64(ref: string | null): Promise<string | null> {
+  const uri = resolvePhotoUri(ref);
+  if (!uri || !new File(uri).exists) return null;
+  const data = await new File(uri).base64();
+  if (data.startsWith('/9j/')) return data;
+  // Some imported photos are PNG or HEIC whatever their name says.
+  const jpeg = await cropImage(uri, { x: 0, y: 0, width: 1, height: 1 }, 4096);
+  try {
+    return await new File(jpeg).base64();
+  } finally {
+    deleteTempFile(jpeg);
+  }
+}
+
+export async function writePhotoBase64(id: string, data: string): Promise<string> {
+  const name = `${id}.jpg`;
+  await new File(photoDirectory(), name).write(data, { encoding: 'base64' });
+  return `${SCHEME}${name}`;
 }

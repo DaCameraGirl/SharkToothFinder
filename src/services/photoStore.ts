@@ -15,3 +15,14 @@ export function resolvePhotoUri(ref: string | null): string | null {
 export function deletePhoto(_ref: string | null): void {
   // The data URI is removed together with its collection entry.
 }
+
+const PREFIX = 'data:image/jpeg;base64,';
+
+/** The stored photo as JPEG base64, or null when it is missing. */
+export async function readPhotoBase64(ref: string | null): Promise<string | null> {
+  return ref?.startsWith(PREFIX) ? ref.slice(PREFIX.length) : null;
+}
+
+export async function writePhotoBase64(_id: string, data: string): Promise<string> {
+  return PREFIX + data;
+}

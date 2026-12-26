@@ -1,3 +1,14 @@
+diff --git a/node_modules/onnxruntime-react-native/android/CMakeLists.txt b/node_modules/onnxruntime-react-native/android/CMakeLists.txt
+index 2f814e8..89b6927 100644
+--- a/node_modules/onnxruntime-react-native/android/CMakeLists.txt
++++ b/node_modules/onnxruntime-react-native/android/CMakeLists.txt
+@@ -97,3 +97,6 @@ target_link_libraries(
+   ${log-lib} # <-- Logcat logger
+   android # <-- Android JNI core
+ )
++
++# Google Play requires support for 16 KB memory pages.
++target_link_options(onnxruntimejsi PRIVATE "-Wl,-z,max-page-size=16384")
 diff --git a/node_modules/onnxruntime-react-native/android/build.gradle b/node_modules/onnxruntime-react-native/android/build.gradle
 index 41b4359..a750237 100644
 --- a/node_modules/onnxruntime-react-native/android/build.gradle
