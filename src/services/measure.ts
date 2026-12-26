@@ -32,7 +32,7 @@ export function measureWithScale(
 ): Measurement | null {
   const ref = distance(...reference);
   const len = distance(...tooth);
-  if (!(referenceMm > 0) || ref < touchError * 6 || len <= 0) return null;
+  if (!(referenceMm > 0) || !(ref >= touchError * 6) || !(len > 0)) return null;
   const mm = (len / ref) * referenceMm;
   const tap = touchError * Math.SQRT2;
   const relative = Math.hypot(tap / ref, tap / len, 0.04);

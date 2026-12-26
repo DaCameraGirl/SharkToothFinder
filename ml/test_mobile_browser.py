@@ -89,7 +89,8 @@ def run_tests() -> None:
                 url = f"http://127.0.0.1:{port}/SharkToothFinder/"
                 page.goto(url, wait_until="networkidle", timeout=30000)
                 page.wait_for_timeout(600)
-                results["pageLoaded"] = page.locator("text=Start Scan").is_visible(timeout=10000)
+                page.get_by_text("Got it").click()
+                results["pageLoaded"] = page.get_by_role("button", name="Start Scan").is_visible(timeout=10000)
 
                 # 1. Test camera permission + simulated live scan toggle
                 if page.locator("text=Enable Camera").is_visible():
@@ -99,13 +100,13 @@ def run_tests() -> None:
                     except Exception:
                         pass
 
-                page.locator("text=Start Scan").click()
+                page.get_by_role("button", name="Start Scan").click()
                 page.wait_for_timeout(600)
-                has_pause = page.locator("text=Pause Scan").is_visible()
+                has_pause = page.get_by_role("button", name="Pause Scan").is_visible()
                 has_video = page.locator("video").count() > 0
                 results["cameraPermissionAndSimulatedStream"] = bool(has_pause or has_video)
                 if has_pause:
-                    page.locator("text=Pause Scan").click()
+                    page.get_by_role("button", name="Pause Scan").click()
 
                 # 2. Test multi-photo upload (Photo button -> file chooser with 2 adjacent photos)
                 with page.expect_file_chooser(timeout=10000) as fc_info:
@@ -124,19 +125,19 @@ def run_tests() -> None:
 
                 # 4. Open LoupeModal magnification & save to collection
                 overlay_badge.click()
-                page.locator("text=Log Find to Personal Collection").wait_for(timeout=10000)
+                page.locator("text=Save to my finds").wait_for(timeout=10000)
                 if page.locator("text=4x").is_visible():
                     page.locator("text=4x").click()
                 results["loupeMagnification"] = True
 
-                page.locator("text=Log Find to Personal Collection").click()
+                page.locator("text=Save to my finds").click()
                 page.wait_for_timeout(500)
 
                 # 5. Navigate to Collection tab and verify saved entry
-                page.locator("text=Collection").last.click()
+                page.get_by_role("button", name="My finds").click()
                 page.wait_for_timeout(600)
                 body_text = page.locator("body").inner_text()
-                results["collectionWorkflow"] = "Track T-01" in body_text or "Shark Tooth" in body_text or "Candidate" in body_text
+                results["collectionWorkflow"] = "1 find on 1 day" in body_text and "Find from" in body_text
 
                 browser.close()
     finally:

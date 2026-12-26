@@ -36,8 +36,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
   const displayUri = magnifiedCropUri ?? sourceImageUri;
   const statusLabel =
     candidate.verificationLabel === 'probable_tooth'
-      ? 'Probable Tooth (Unverified)'
-      : 'Uncertain Candidate';
+      ? 'Likely a tooth, please check it'
+      : 'Not sure about this one';
 
   return (
     <Modal visible={Boolean(candidate)} animationType="slide" transparent>
@@ -46,13 +46,13 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>
-                Magnified Inspection · {candidate.trackId}
+                Take a closer look
               </Text>
               <Text style={styles.subtitle}>
                 {statusLabel} · Match score {Math.round(candidate.confidence * 100)} of 100 ·{' '}
                 {candidate.exposureState === 'partial_sand'
-                  ? 'Partially Exposed in Sand'
-                  : 'Surface Exposed'}
+                  ? 'may be partly buried'
+                  : 'on the surface'}
               </Text>
             </View>
             <Pressable style={styles.closeBtn} onPress={onClose}>
@@ -68,7 +68,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                   source={{ uri: displayUri }}
                   style={[
                     styles.loupeImage,
-                    { transform: [{ scale: magnifiedCropUri ? Math.max(1, zoomLevel * 0.65) : zoomLevel }] },
+                    { transform: [{ scale: zoomLevel }] },
                   ]}
                   resizeMode="contain"
                 />
@@ -81,7 +81,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 </View>
               )}
               <View style={styles.zoomBar}>
-                {[1.5, 2.5, 4.0].map((z) => (
+                {[1, 2, 4].map((z) => (
                   <Pressable
                     key={z}
                     onPress={() => onChangeZoom(z)}
@@ -118,7 +118,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             ) : (
               <>
             {/* Measurable Morphometric Characteristics */}
-            <Text style={styles.sectionTitle}>Measurable Visual Characteristics</Text>
+            <Text style={styles.sectionTitle}>Shape and color measurements</Text>
             <View style={styles.grid}>
               <Metric label="Triangularity" value={`${Math.round(f.triangularity * 100)}%`} />
               <Metric label="Apex Angle" value={`${f.apexAngleDeg}°`} />
@@ -131,10 +131,10 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             </View>
 
             {/* Negative Example Rejection Scores */}
-            <Text style={styles.sectionTitle}>Lookalike Rejection Checks</Text>
+            <Text style={styles.sectionTitle}>Could it be something else?</Text>
             <View style={styles.grid}>
-              <Metric label="Shell Risk" value={`${Math.round(neg.shell * 100)}%`} />
-              <Metric label="Rock Risk" value={`${Math.round(neg.rock * 100)}%`} />
+              <Metric label="Shell" value={`${Math.round(neg.shell * 100)}%`} />
+              <Metric label="Rock" value={`${Math.round(neg.rock * 100)}%`} />
               <Metric label="Sea Glass" value={`${Math.round(neg.sea_glass * 100)}%`} />
               <Metric label="Debris" value={`${Math.round(neg.debris * 100)}%`} />
             </View>
@@ -146,7 +146,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             style={styles.saveBtn}
             onPress={() => onSaveToCollection(candidate)}
           >
-            <Text style={styles.saveBtnText}>Log Find to Personal Collection</Text>
+            <Text style={styles.saveBtnText}>Save to my finds</Text>
           </Pressable>
         </View>
       </View>

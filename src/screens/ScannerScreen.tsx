@@ -25,6 +25,7 @@ import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
 import { persistPhoto } from '@/services/photoStore';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
+import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
 import { loadToothModel } from '@/services/toothModel';
 import { MODEL_CARD } from '@/data/modelCard';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -48,10 +49,10 @@ const PHOTO_MAX_DIM = Platform.OS === 'web' ? undefined : 1600;
 /** Consecutive camera failures tolerated before scanning pauses. */
 const MAX_LIVE_FAILURES = 5;
 
-const SENSITIVITY = [
-  { label: 'Fewer', minConfidence: MODEL_CARD.sensitivity.fewer },
-  { label: 'Normal', minConfidence: MODEL_CARD.sensitivity.normal },
-  { label: 'More', minConfidence: MODEL_CARD.sensitivity.more },
+const SENSITIVITY: Array<{ key: Sensitivity; label: string }> = [
+  { key: 'fewer', label: 'Fewer' },
+  { key: 'normal', label: 'Normal' },
+  { key: 'more', label: 'More' },
 ] as const;
 
 interface ImportedPhotoScan {
@@ -65,6 +66,8 @@ interface ImportedPhotoScan {
 
 interface ScannerScreenProps {
   onAddCollectionEntry: (entry: CollectionEntry) => Promise<void>;
+  prefs: ScannerSettings;
+  onChangePrefs: (change: Partial<ScannerSettings>) => void;
 }
 
 const PRESET_LABELS: Array<{ key: EnhancementSettings['preset'] | null; label: string }> = [
@@ -131,6 +134,8 @@ async function readLocation(): Promise<GpsCoordinate | null> {
 
 export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   onAddCollectionEntry,
+  prefs,
+  onChangePrefs,
 }) => {
   const [permission, requestPermission] = useCameraPermissions();
   const [detector] = useState(() => new NeuralToothDetector(loadToothModel));
@@ -145,11 +150,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [isScanning, setIsScanning] = useState(false);
   const [appActive, setAppActive] = useState(true);
   const [settings, setSettings] = useState<EnhancementSettings | null>(null);
-  const [minConfidence, setMinConfidence] = useState<number>(MODEL_CARD.sensitivity.normal);
+  const minConfidence: number = MODEL_CARD.sensitivity[prefs.sensitivity];
+  const { vibrate: hapticsEnabled, sound: soundEnabled, saveLocation: gpsEnabled } = prefs;
   const [showControls, setShowControls] = useState(false);
-  const [hapticsEnabled, setHapticsEnabled] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [gpsEnabled, setGpsEnabled] = useState(false);
   const [cameraZoom, setCameraZoom] = useState(0);
   const [previewMirrored, setPreviewMirrored] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
@@ -160,10 +163,10 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [selectedCandidate, setSelectedCandidate] =
     useState<DetectionCandidate | null>(null);
   const [magnifiedCropUri, setMagnifiedCropUri] = useState<string | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(2.5);
+  const [zoomLevel, setZoomLevel] = useState(1);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [statusMessage, setStatusMessage] = useState(
-    'Surface-only optical scan. Tap Scan or load a beach photo.'
+    'Tap Start Scan, or open a photo you already took.'
   );
 
   const onViewportLayout = (e: LayoutChangeEvent) => {
@@ -475,7 +478,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       await onAddCollectionEntry(entry);
       setSelectedCandidate(null);
       setStatusMessage(
-        `Saved "${entry.title}" to your personal collection.${
+        `Saved "${entry.title}" to your finds.${
           gpsEnabled && !location ? ' Location was not available.' : ''
         }`
       );
@@ -539,11 +542,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           />
         ) : (
           <View style={styles.permissionBox}>
-            <Text style={styles.permissionTitle}>Camera Access Ready</Text>
+            <Text style={styles.permissionTitle}>Turn on the camera</Text>
             <Text style={styles.permissionBody}>
               {mustOpenSettings
                 ? 'Camera access is turned off for this app. You can turn it on in Settings, or load a beach photograph instead.'
-                : 'Grant camera permission for live beach scanning, or load a beach photograph for offline morphometric analysis.'}
+                : 'The scanner needs your camera. Pictures are examined on this device and are not sent anywhere. You can also open a photo you already took.'}
             </Text>
             <Pressable
               style={styles.grantBtn}
@@ -613,31 +616,31 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       {showControls ? (
         <ScrollView style={styles.controlsDrawer} contentContainerStyle={styles.drawerContent}>
           <Stepper
-            label={`Glare Reduction (${Math.round(tuned.glareReduction * 100)}%)`}
+            label={`Reduce glare (${Math.round(tuned.glareReduction * 100)}%)`}
             name="glare reduction"
             onDecrease={() => adjust('glareReduction', -0.15, 0)}
             onIncrease={() => adjust('glareReduction', 0.15, 0)}
           />
           <Stepper
-            label={`Exposure Bias (${tuned.exposureBias >= 0 ? '+' : ''}${tuned.exposureBias.toFixed(2)} EV)`}
+            label={`Brightness (${tuned.exposureBias >= 0 ? '+' : ''}${tuned.exposureBias.toFixed(2)})`}
             name="exposure"
             onDecrease={() => adjust('exposureBias', -0.2, -1)}
             onIncrease={() => adjust('exposureBias', 0.2, -1)}
           />
           <View style={styles.sliderRow}>
-            <Text style={styles.controlLabel}>Candidates shown</Text>
+            <Text style={styles.controlLabel}>Boxes shown</Text>
             <View style={styles.stepperGroup}>
               {SENSITIVITY.map((option) => {
-                const active = option.minConfidence === minConfidence;
+                const active = option.key === prefs.sensitivity;
                 return (
                   <Pressable
-                    key={option.label}
+                    key={option.key}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     style={[styles.sensitivityBtn, active && styles.presetChipActive]}
                     onPress={() => {
-                      setMinConfidence(option.minConfidence);
-                      void reanalyzeStaticPhoto(settings, option.minConfidence);
+                      onChangePrefs({ sensitivity: option.key });
+                      void reanalyzeStaticPhoto(settings, MODEL_CARD.sensitivity[option.key]);
                     }}
                   >
                     <Text style={[styles.presetText, active && styles.presetTextActive]}>
@@ -649,9 +652,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
             </View>
           </View>
 
-          <Toggle label="Vibration Alerts" value={hapticsEnabled} onChange={setHapticsEnabled} />
-          <Toggle label="Audible Chime Alerts" value={soundEnabled} onChange={setSoundEnabled} />
-          <Toggle label="Optional GPS Tagging" value={gpsEnabled} onChange={setGpsEnabled} />
+          <Toggle label="Vibrate on a likely tooth" value={hapticsEnabled} onChange={(vibrate) => onChangePrefs({ vibrate })} />
+          <Toggle label="Play a chime on a likely tooth" value={soundEnabled} onChange={(sound) => onChangePrefs({ sound })} />
+          <Toggle label="Save location with finds" value={gpsEnabled} onChange={(saveLocation) => onChangePrefs({ saveLocation })} />
         </ScrollView>
       ) : null}
 

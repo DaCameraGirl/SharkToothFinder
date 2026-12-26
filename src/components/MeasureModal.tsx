@@ -31,8 +31,11 @@ export const MeasureModal: React.FC<Props> = ({ photoUri, onUse, onClose }) => {
     setPoints([]); // Points are only valid for the size they were placed at.
   };
   const onTap = (e: GestureResponderEvent) => {
-    const { locationX, locationY } = e.nativeEvent;
-    if (points.length < 4) setPoints([...points, { x: locationX, y: locationY }]);
+    // Browsers report clicks as offsetX and offsetY.
+    const native = e.nativeEvent as typeof e.nativeEvent & { offsetX?: number; offsetY?: number };
+    const x = native.locationX ?? native.offsetX;
+    const y = native.locationY ?? native.offsetY;
+    if (points.length < 4 && Number.isFinite(x) && Number.isFinite(y)) setPoints([...points, { x: x!, y: y! }]);
   };
 
   const complete = points.length === 4;
@@ -60,8 +63,8 @@ export const MeasureModal: React.FC<Props> = ({ photoUri, onUse, onClose }) => {
             : STEPS[points.length]}
         </Text>
         <Pressable onPress={onTap} onLayout={onLayout} style={styles.photo} accessibilityLabel="Photo to measure">
-          <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
             <Svg width={size.width} height={size.height}>
               {[0, 2].map((i) =>
                 points[i] && points[i + 1] ? (

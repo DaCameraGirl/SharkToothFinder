@@ -71,9 +71,11 @@ def main() -> None:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url, wait_until="networkidle")
         page.wait_for_timeout(1000)
+        page.get_by_text("Got it").click()
+        page.wait_for_timeout(500)
         view = page.locator("video").bounding_box()
         tooth_x, tooth_y = tooth_centre_on_screen(page.screenshot(), view)
-        page.get_by_text("Start Scan").click()
+        page.get_by_role("button", name="Start Scan").click()
 
         target = page.get_by_label("Inspect candidate T-01")
         target.wait_for(timeout=45000)
@@ -89,19 +91,19 @@ def main() -> None:
         tracks = page.get_by_label("Inspect candidate").count()
 
         target.click()
-        page.get_by_text("Log Find to Personal Collection").wait_for()
+        page.get_by_text("Save to my finds").wait_for()
         page.wait_for_timeout(400)
         if shots:
             page.screenshot(path=str(shots / "loupe.png"))
-        page.get_by_text("Log Find to Personal Collection").click()
-        page.get_by_text("to your personal collection").wait_for()
+        page.get_by_text("Save to my finds").click()
+        page.get_by_text("to your finds").wait_for()
 
         page.reload(wait_until="networkidle")
         saved = json.loads(
             page.evaluate("() => localStorage.getItem('@sharktoothfinder/collection_v1')")
         )
-        page.get_by_text("Collection", exact=True).click()
-        shown = page.get_by_text("1 logged find(s)").is_visible()
+        page.get_by_role("button", name="My finds").click()
+        shown = page.get_by_text("1 find on 1 day").is_visible()
         browser.close()
     httpd.shutdown()
 

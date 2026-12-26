@@ -23,6 +23,11 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
   { key: 'name', label: 'Name' },
 ];
 
+/** Older versions saved a guess as the species, so an unconfirmed one is never shown as fact. */
+function speciesLine(entry: CollectionEntry): string {
+  return entry.speciesId && !entry.verifiedByUser ? `Not confirmed, compare with ${entry.speciesName}` : entry.speciesName;
+}
+
 const finds = (n: number) => (n === 1 ? '1 find' : `${n} finds`);
 
 export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onSaveEntry, onDeleteEntry, onRestored }) => {
@@ -131,7 +136,7 @@ const FindCard: React.FC<{ entry: CollectionEntry; onOpen: () => void; onToggleF
               : `, ${entry.lengthSource === 'photo_scale' ? 'about ' : ''}${entry.estimatedLengthMm} mm`}
           </Text>
           <Text style={[styles.meta, entry.verifiedByUser && styles.confirmed]} numberOfLines={2}>
-            {entry.speciesName}
+            {speciesLine(entry)}
           </Text>
           {entry.tags?.length ? (
             <Text style={styles.meta} numberOfLines={1}>

@@ -13,7 +13,7 @@ export interface CollectionQuery {
 
 export const DEFAULT_QUERY: CollectionQuery = { text: '', favoritesOnly: false, from: null, to: null, sort: 'newest' };
 
-function localDay(iso: string): string {
+export function localDay(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
