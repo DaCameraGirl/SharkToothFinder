@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, "ci/**"]
   pull_request:
-    paths: [package-lock.json, app.json, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
+    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
 permissions:
   contents: read
