@@ -11,6 +11,7 @@ import {
   loadCollection,
   upsertCollectionEntry,
 } from '@/services/collectionStore';
+import { deletePhoto } from '@/services/photoStore';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
 
@@ -27,8 +28,12 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('scan');
   const [collection, setCollection] = useState<CollectionEntry[]>([]);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+
   useEffect(() => {
-    void loadCollection().then(setCollection);
+    loadCollection()
+      .then(setCollection)
+      .catch(() => setLoadFailed(true));
   }, []);
 
   const handleAddEntry = async (entry: CollectionEntry) => {
@@ -48,8 +53,10 @@ export default function App() {
   };
 
   const handleDeleteEntry = async (id: string) => {
+    const removed = collection.find((c) => c.id === id);
     const next = await deleteCollectionEntry(id);
     setCollection(next);
+    deletePhoto(removed?.photoUri ?? null);
   };
 
   return (
@@ -60,6 +67,13 @@ export default function App() {
           <Text style={styles.brand}>Shark Tooth Finder</Text>
           <Text style={styles.brandTag}>Coastal CV</Text>
         </View>
+
+        {loadFailed ? (
+          <Text style={styles.loadError} accessibilityRole="alert">
+            Your collection could not be read. Your finds have not been changed. Restart the
+            app to try again.
+          </Text>
+        ) : null}
 
         <View style={styles.content}>
           {activeTab === 'scan' ? (
@@ -129,6 +143,13 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  loadError: {
+    color: COASTAL_THEME.colors.coral,
+    fontSize: 14,
+    fontWeight: '700',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
   },
   tabBar: {
     flexDirection: 'row',

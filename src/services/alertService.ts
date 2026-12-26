@@ -1,59 +1,50 @@
-import { Platform } from 'react-native';
+import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
+import { AlertGate } from '@/services/alertGate';
+import { DetectionCandidate } from '@/types/domain';
 
-let lastAlertMs = 0;
+const gate = new AlertGate();
+let player: AudioPlayer | null = null;
 
-/**
- * Triggers optional haptic vibration and gentle audible chime when a persistent
- * shark tooth candidate locks in. Debounced to prevent rapid-fire alerts.
- */
-export async function triggerCandidateAlert(options: {
-  hapticsEnabled: boolean;
-  soundEnabled: boolean;
-  confidence: number;
-}): Promise<void> {
-  const now = Date.now();
-  if (now - lastAlertMs < 1800) return;
-  lastAlertMs = now;
-
-  if (options.hapticsEnabled && Platform.OS !== 'web') {
-    try {
-      await Haptics.notificationAsync(
-        options.confidence >= 0.75
-          ? Haptics.NotificationFeedbackType.Success
-          : Haptics.NotificationFeedbackType.Warning
-      );
-    } catch {
-      // Ignore on unsupported devices
-    }
-  } else if (options.hapticsEnabled && Platform.OS === 'web' && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(options.confidence >= 0.75 ? [35, 30, 55] : [30]);
-    } catch {
-      // Ignore if blocked by browser policy
-    }
+async function playChime(): Promise<void> {
+  if (!player) {
+    // Respects the silent switch and lets the user's own music keep playing.
+    await setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' });
+    player = createAudioPlayer(require('../../assets/sounds/chime.wav'));
+    player.volume = 0.6;
   }
+  await player.seekTo(0);
+  player.play();
+}
 
-  if (options.soundEnabled && Platform.OS === 'web' && typeof window !== 'undefined') {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(options.confidence >= 0.75 ? 880 : 660, ctx.currentTime);
-        gain.gain.setValueAtTime(0.06, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.17);
-      }
-    } catch {
-      // AudioContext requires user gesture on some browsers
-    }
+async function vibrate(strong: boolean): Promise<void> {
+  if (Platform.OS === 'web') {
+    navigator.vibrate?.(strong ? [35, 30, 55] : [30]);
+    return;
   }
+  await Haptics.notificationAsync(
+    strong
+      ? Haptics.NotificationFeedbackType.Success
+      : Haptics.NotificationFeedbackType.Warning
+  );
+}
+
+/** Alerts once for each newly confirmed track, using the channels the user enabled. */
+export async function alertForCandidates(
+  candidates: DetectionCandidate[],
+  options: { hapticsEnabled: boolean; soundEnabled: boolean }
+): Promise<void> {
+  const candidate = gate.next(candidates, Date.now());
+  if (!candidate) return;
+  // An unsupported or blocked channel must never interrupt scanning.
+  await Promise.allSettled([
+    options.hapticsEnabled ? vibrate(candidate.confidence >= 0.75) : undefined,
+    options.soundEnabled ? playChime() : undefined,
+  ]);
+}
+
+/** Call when a new scan starts, because track numbers begin again. */
+export function resetAlerts(): void {
+  gate.reset();
 }

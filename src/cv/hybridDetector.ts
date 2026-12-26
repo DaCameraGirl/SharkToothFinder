@@ -43,6 +43,9 @@ const DEFAULT_MANIFEST: ModelWeightManifest = {
     'Running on-device morphometric baseline. Accuracy metrics are not claimed until evaluated on labeled beach imagery.',
 };
 
+/** Smallest share of its bounding box a region must fill to be measured. */
+const MIN_REGION_FILL = 0.18;
+
 function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-Math.max(-12, Math.min(12, x))));
 }
@@ -197,6 +200,8 @@ export class HybridSharkToothDetector {
     const rawCandidates: DetectionCandidate[] = [];
     let rejectedCount = 0;
     const queue = new Int32Array(pixelCount);
+    // Holds only the region being measured, so neighbours cannot distort its shape.
+    const regionMask = new Uint8Array(pixelCount);
 
     for (let startIdx = 0; startIdx < pixelCount; startIdx++) {
       if (proposalMask[startIdx] !== 1 || visited[startIdx] === 1) continue;
@@ -265,15 +270,23 @@ export class HybridSharkToothDetector {
 
       // Reject ultra-thin noise lines or full-frame shadows
       if (bbox.width < 5 || bbox.height < 5) continue;
+      // A tooth is a filled shape; sparse webs of sand texture are not worth measuring
+      if (count < bbox.width * bbox.height * MIN_REGION_FILL) {
+        rejectedCount++;
+        continue;
+      }
+
+      for (let q = 0; q < tail; q++) regionMask[queue[q]!] = 1;
 
       const { features, negativePenalties } = extractMorphometricsAndPenalties(
         enhanced,
         luminance,
         edgeMap,
         glareMask,
-        proposalMask,
+        regionMask,
         bbox
       );
+      for (let q = 0; q < tail; q++) regionMask[queue[q]!] = 0;
 
       const confidence = this.scoreCandidate(features, negativePenalties);
 

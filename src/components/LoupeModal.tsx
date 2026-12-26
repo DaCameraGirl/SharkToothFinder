@@ -44,7 +44,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
-            <View>
+            <View style={styles.headerText}>
               <Text style={styles.title}>
                 Magnified Inspection · {candidate.trackId}
               </Text>
@@ -174,6 +174,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     marginBottom: 12,
+  },
+  headerText: {
+    flex: 1,
+    marginRight: 12,
   },
   title: {
     color: COASTAL_THEME.colors.textPrimary,
