@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
-from net import STRIDE, ToothNet
+from net import STRIDE, ToothNet, load
 from synth import CACHE, Synth
 
 ap = argparse.ArgumentParser()
@@ -21,10 +21,10 @@ data = Synth()
 G = data.size // STRIDE
 net = ToothNet(pretrained=not a.start)
 if a.start:
-    net.load_state_dict(torch.load(a.start, map_location='cpu'))
+    load(a.start, net)
 ema = {k: v.clone() for k, v in net.state_dict().items()}
-back = [p for n, p in net.named_parameters() if n.startswith(('s8', 's16', 's32'))]
-new = [p for n, p in net.named_parameters() if not n.startswith(('s8', 's16', 's32'))]
+back = [p for n, p in net.named_parameters() if n.startswith(('s4', 's8', 's16', 's32'))]
+new = [p for n, p in net.named_parameters() if not n.startswith(('s4', 's8', 's16', 's32'))]
 opt = torch.optim.AdamW([{'params': back, 'lr': a.lr * 0.3}, {'params': new, 'lr': a.lr}], weight_decay=0.02)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1, (i + 1) / 60) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * i / a.steps))))
 

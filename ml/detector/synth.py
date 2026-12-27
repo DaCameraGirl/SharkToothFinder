@@ -7,15 +7,18 @@ HERE = pathlib.Path(__file__).resolve().parent
 CACHE = HERE.parent / 'datasets' / 'cache' / 'detector'
 
 
-def negative_split(group):
-    k = zlib.crc32(group.encode()) % 10
-    return 'test' if k == 0 else 'val' if k == 1 else 'train'
-
-
 def negatives(split):
+    """Tooth-free photo ids. The first batch was measured for model 2.1.0, so its test part now trains; batch 2 holds the new test."""
     rows = json.loads((CACHE / 'negatives.json').read_text(encoding='utf8'))
-    user = lambda r: '_'.join(r['group'].split('_')[:3])
-    return [r['id'] for r in rows if negative_split(user(r)) == split and (CACHE / 'negatives' / f"{r['id']}.jpg").exists()]
+    labeled = {r['group']: r['split'] for r in json.loads((HERE / 'curation' / 'finder_labels.json').read_text(encoding='utf8'))}
+
+    def split_of(r):
+        user = '_'.join(r['group'].split('_')[:3])
+        k = zlib.crc32(user.encode()) % 10
+        if user in labeled:
+            return labeled[user]
+        return 'val' if k == 1 else 'test' if r.get('batch') == 2 and k in (0, 2, 3) else 'train'
+    return [r['id'] for r in rows if split_of(r) == split and (CACHE / 'negatives' / f"{r['id']}.jpg").exists()]
 
 
 class Synth:
@@ -31,9 +34,19 @@ class Synth:
         keep = set(ids)
         self.teeth = []
         self.trays = len(json.loads((HERE / 'curation' / 'tray_teeth.json').read_text()))
-        for folder, f in (('cut_trays', 'tray_teeth'), ('cut_specimens', 'specimen_teeth')):
+        for folder, f in (('cut_trays', 'tray_teeth'), ('cut_specimens', 'specimen_teeth'), ('cut_finds', 'find_teeth')):
             for n in json.loads((HERE / 'curation' / f'{f}.json').read_text()):
                 self.teeth.append(self._load(CACHE / folder / n, 200))
+        self.finds = len(json.loads((HERE / 'curation' / 'find_teeth.json').read_text()))
+        # Finder photos with hand-drawn boxes. Only photographers in the train split.
+        real = {}
+        for row in json.loads((HERE / 'curation' / 'finder_labels.json').read_text(encoding='utf8')):
+            f = CACHE / row['folder'] / f"{row['id']}.jpg"
+            if row['split'] == 'train' and f.exists():
+                im = cv2.imread(str(f))
+                h, w = im.shape[:2]
+                real.setdefault(row['group'], []).append((cv2.imencode('.jpg', im, [1, 92])[1], np.array(row['teeth'], np.float32) * (w, h, w, h)))
+        self.real = list(real.values())
         # Places in the training photos where an earlier model saw teeth that are not there (made by mine.py).
         self.hard = [np.fromfile(p, np.uint8) for p in sorted((CACHE / 'hard').glob('*.jpg'))]
         self.debris = [self._load(p, 200) for p in sorted((CACHE / 'cut_debris').glob('*.png')) if p.name.split('@')[0] in keep]
@@ -48,7 +61,10 @@ class Synth:
 
     def tooth(self, r, size):
         """A third from the trays of small worn teeth, the rest from the more detailed museum specimens.
-        Large teeth are always museum specimens, because the tray photos are too coarse to enlarge."""
+        Large teeth are never from the trays, because those photos are too coarse to enlarge.
+        A third are cut from phone photos, which look most like a beach find."""
+        if r.random() < 0.33:
+            return self.teeth[-1 - r.integers(self.finds)]
         return self.teeth[r.integers(self.trays) if size < 70 and r.random() < 0.4 else r.integers(self.trays, len(self.teeth))]
 
     def background(self, r):
@@ -138,8 +154,10 @@ class Synth:
         t = r.uniform(0, 2 * np.pi)
         yy, xx = np.mgrid[:h, :w]
         d = (xx - w / 2) * np.cos(t) + (yy - h / 2) * np.sin(t)
-        rough = cv2.resize(r.normal(0, 1, (max(2, h // 6), max(2, w // 6))).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
-        d = d + rough * max(h, w) * 0.06
+        # An uneven sand line: a few broad waves along the edge, never islands inside the tooth.
+        side = -(xx - w / 2) * np.sin(t) + (yy - h / 2) * np.cos(t)
+        L = max(h, w)
+        d = d + sum(r.uniform(0, 0.035) * L * np.sin(side / L * f + r.uniform(0, 6.3)) for f in (4, 11, 27))
         cut = np.quantile(d[a > 0.5], r.uniform(0.1, 0.45)) if (a > 0.5).any() else 0
         return a * np.clip((d - cut) / 1.2 + 0.5, 0, 1)
 
@@ -179,9 +197,65 @@ class Synth:
         used.append(box)
         return box
 
+    def patches(self, img, r, avoid=()):
+        """Shrunken tooth-free photos laid on top, so that a small rectangle says nothing about teeth."""
+        S = self.size
+        for _ in range(int(r.integers(1, 4))):
+            w, h = int(np.exp(r.uniform(np.log(24), np.log(S * 0.7)))), int(np.exp(r.uniform(np.log(24), np.log(S * 0.7))))
+            x, y = int(r.integers(-w // 4, S - w // 2)), int(r.integers(-h // 4, S - h // 2))
+            a, b, c, d = max(0, x), max(0, y), min(S, x + w), min(S, y + h)
+            if any(min(c, q[2]) > max(a, q[0]) and min(d, q[3]) > max(b, q[1]) for q in avoid):
+                continue
+            img[b:d, a:c] = cv2.resize(self.background(r), (c - a, d - b), interpolation=cv2.INTER_AREA)
+        return img
+
+    def photo(self, r):
+        """A real labeled photo, shrunk or cropped so one of its teeth covers 13 to 190 pixels, laid over a beach photo."""
+        shots = self.real[r.integers(len(self.real))]  # by photographer, so one large collection does not dominate
+        jpg, teeth = shots[r.integers(len(shots))]
+        im, S = cv2.imdecode(jpg, 1), self.size
+        x, y, w, h = teeth[r.integers(len(teeth))]
+        k = min(1.3, np.exp(r.uniform(np.log(13), np.log(190))) / max(w, h))
+        turn = cv2.getRotationMatrix2D((float(x + w / 2), float(y + h / 2)), int(r.integers(4)) * 90, float(k))
+        turn[:, 2] += r.uniform(0.15, 0.85, 2) * S - (x + w / 2, y + h / 2)
+        if r.random() < 0.5:
+            turn = np.array([[-1, 0, S], [0, 1, 0]], float) @ np.vstack([turn, [0, 0, 1]])
+        if k < 0.7:
+            im = cv2.GaussianBlur(im, (0, 0), 0.42 / k)
+        out = self.background(r)
+        mask = cv2.warpAffine(np.full(im.shape[:2], 255, np.uint8), turn, (S, S), flags=cv2.INTER_NEAREST) > 0
+        out[mask] = cv2.warpAffine(im, turn, (S, S), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[mask]
+        boxes = []
+        for x, y, w, h in teeth:
+            c = np.array([[x, y, 1], [x + w, y + h, 1]]) @ turn.T
+            lo, hi = c.min(0), c.max(0)
+            a, b = lo.clip(0, S), hi.clip(0, S)
+            seen = np.prod(b - a) / max(1e-6, np.prod(hi - lo))
+            if seen >= 0.45 and max(b - a) >= 9:
+                boxes.append((*a, *b))
+            elif seen > 0:  # too little of the tooth shows to call it either way
+                p, q = np.floor(a).astype(int), np.ceil(b).astype(int)
+                out[p[1]:q[1], p[0]:q[0]] = out[p[1]:q[1], p[0]:q[0]].mean((0, 1)) if (q > p).all() else 0
+        if r.random() < 0.4:
+            out = self.patches(out, r, boxes)
+        return out.astype(np.float32), boxes
+
     def sample(self, seed):
         r = np.random.default_rng(seed)
-        img = self.background(r).astype(np.float32)
+        img, boxes = self.photo(r) if self.real and r.random() < 0.4 else self.scene(r)
+        img = np.clip((img - 128) * r.uniform(0.7, 1.25) + 128 + r.uniform(-35, 35), 0, 255) * r.uniform(0.9, 1.1, 3)
+        if r.random() < 0.35:
+            img = cv2.GaussianBlur(img, (0, 0), r.uniform(0.4, 1.0))
+        img = np.clip(img + r.normal(0, r.uniform(0, 7), img.shape), 0, 255).astype(np.uint8)
+        if r.random() < 0.6:
+            img = cv2.imdecode(cv2.imencode('.jpg', img, [1, int(r.integers(45, 95))])[1], 1)
+        return img[..., ::-1].copy(), np.array(boxes, np.float32).reshape(-1, 4)
+
+    def scene(self, r):
+        img = self.background(r)
+        if r.random() < 0.3:
+            img = self.patches(img, r)
+        img = img.astype(np.float32)
         used, boxes = [], []
         if r.random() < 0.3:  # shell hash: many small fragments, as on a shelly beach
             unit = r.uniform(8, 26)
@@ -191,20 +265,14 @@ class Synth:
         n = r.choice([0, 1, 2, 3, 4], p=[0.3, 0.4, 0.15, 0.1, 0.05])
         jobs = [True] * n + [False] * int(r.integers(0, 6))
         r.shuffle(jobs)
-        base = r.uniform(110, 210) if r.random() < 0.3 else np.exp(r.uniform(np.log(18), np.log(170)))
+        base = r.uniform(110, 210) if r.random() < 0.3 else np.exp(r.uniform(np.log(14), np.log(170)))
         for tooth in jobs:
             size = float(np.clip(base * r.uniform(0.6, 1.5), 13, 215))
-            src = self.tooth(r, size) if tooth else self.polygon(r) if r.random() < 0.3 else self.debris[r.integers(len(self.debris))]
+            src = self.tooth(r, size) if tooth else self.polygon(r) if size > 30 and r.random() < 0.3 else self.debris[r.integers(len(self.debris))]
             b = self.paste(img, src, r, size, used, tooth)
             if tooth and b:
                 boxes.append(b)
-        img = np.clip((img - 128) * r.uniform(0.7, 1.25) + 128 + r.uniform(-35, 35), 0, 255) * r.uniform(0.9, 1.1, 3)
-        if r.random() < 0.35:
-            img = cv2.GaussianBlur(img, (0, 0), r.uniform(0.4, 1.3))
-        img = np.clip(img + r.normal(0, r.uniform(0, 7), img.shape), 0, 255).astype(np.uint8)
-        if r.random() < 0.6:
-            img = cv2.imdecode(cv2.imencode('.jpg', img, [1, int(r.integers(45, 95))])[1], 1)
-        return img[..., ::-1].copy(), np.array(boxes, np.float32).reshape(-1, 4)
+        return img, boxes
 
 
 if __name__ == '__main__':

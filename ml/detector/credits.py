@@ -2,10 +2,10 @@
 import collections, json, pathlib
 from synth import CACHE, HERE
 
-used = {n.split('@')[0] for f in ('tray_teeth', 'specimen_teeth') for n in json.loads((HERE / 'curation' / f'{f}.json').read_text())}
+used = {n.split('@')[0] for f in ('tray_teeth', 'specimen_teeth', 'find_teeth') for n in json.loads((HERE / 'curation' / f'{f}.json').read_text())}
 used |= {r['id'] for r in json.loads((HERE / 'curation' / 'finder_labels.json').read_text(encoding='utf8'))}
 rows, seen = [], set()
-for name in ('negatives', 'teeth', 'finds', 'field', 'ov_teeth', 'fossils'):
+for name in ('negatives', 'teeth', 'finds', 'field', 'field2', 'ov_teeth', 'fossils'):
     p = CACHE / f'{name}.json'
     for r in json.loads(p.read_text(encoding='utf8')) if p.exists() else []:
         if r['id'] in seen or not (name == 'negatives' or r['id'] in used):

@@ -3,13 +3,13 @@ import ctypes, os, sys
 import cv2
 import numpy as np
 import torch
-from net import ToothNet, decode
+from net import ToothNet, decode, load
 from synth import CACHE, negatives
 
 if os.name == 'nt':
     ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
 torch.set_num_threads(3)
-net = ToothNet(); net.load_state_dict(torch.load(sys.argv[1], map_location='cpu')); net.eval()
+net = ToothNet(); load(sys.argv[1], net); net.eval()
 out = CACHE / 'hard'; out.mkdir(exist_ok=True)
 SIDE, n = 340, 0
 with torch.inference_mode():
