@@ -36,8 +36,18 @@ Release builds, run by the "Native test builds" workflow. An emulator, a simulat
 | Purchases | Not possible without store accounts | Same | Not run |
 
 Last full pass: run 52164671867 at ae768f7, Android, iPhone and iPad. The merge to `main`, b634d7b, has identical files. All
-screenshots of the run before it (52159788431, same app code) were looked at. On `main`, Android passed again, and the iPhone job never
-started because GitHub had no Mac free. Another repeat is run 52169983970.
+screenshots of the run before it (52159788431, same app code) were looked at. Later runs on `main`:
+
+| Run | Commit | Android emulator | iPhone simulator | iPad simulator |
+|---|---|---|---|---|
+| 52168565663 | b634d7b | Passed | Not run, GitHub had no Mac free | Not run |
+| 52169983970 | 72702ad | Passed | Not run, GitHub had no Mac free | Not run |
+| 52171753098 | 3d6a557 | Passed | Passed | **Failed**, see below |
+
+**iPad failure, open.** The tooth was marked, but one tap on the mark did not open the closer look within 15 seconds. The app code is the
+same as in the run that passed. The log shows the tap reached the app and lasted 0.63 seconds instead of 0.12, on a slow simulator. The
+mark never turned amber, so the app did not register the choice. The cause is not proven, and a fault in the app is not ruled out.
+The later steps (save, list, map, guide) did not run on iPad in that run.
 
 **Packages for 1.0.0**: built from b634d7b, unsigned, checksums verified after download. File names, SHA-256, detector and website release
 are in `release-manifest.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
@@ -85,14 +95,17 @@ These are in older reports and in the ownership register. They are history, not 
 - Nothing has run on a physical phone or tablet.
 - Beach reliability is not established.
 - The detector marks ordinary objects at times, litter most of all, and misses most teeth under 24 pixels.
+- On an iPad simulator, one tap on a marked tooth was ignored, in one of the two latest iPad runs. The cause is not known.
 - Backup and refusal of the camera have not been tested on iPhone or iPad.
 
 ## Continue here
 
-**Paused by Angela on December 27, 2026.** Keep 1.0.0 as it is. No new features, detector work, packages or store records until Angela decides
-on the points below.
+**Release preparation resumed by Angela on December 27, 2026.** App records, configuration and internal TestFlight may be prepared. Public
+submission, purchases, paid services and prices still need approval. Keep 1.0.0 as it is: no new features or detector work.
 
-Everything that can be done without the owner is finished for 1.0.0. App code has not changed since b634d7b, and no branch holds unfinished
+Next: sign in to the existing store accounts and work through `STORE_ACCOUNTS.md`. Nothing has been created in either store.
+
+Apart from the open iPad failure, everything that can be done without the owner is finished for 1.0.0. App code has not changed since b634d7b, and no branch holds unfinished
 work. If app code changes, rerun the phone tests, build new packages and replace `release-manifest.json`.
 
 When the CheetahCloud maintainer (HP-08) says the studio website is public: check https://dacameragirlstudios.com and the QR code they send,
@@ -100,6 +113,8 @@ add both to the website footer or support page, run `ml/test_site.py`, ask for o
 
 After that:
 
+0. Find out why the iPad ignored a tap (run 52171753098). Look at the next `main` run first, then repeat only the iPad flow several times.
+   Do this before a build goes to testers.
 1. Collect new test photos of teeth on sand, wet and dry, before training another detector.
 2. Test on a real phone with `DEVICE_TEST.md`. Android can start now. iPhone needs a signed build first.
 3. Sign the store packages and fill in the listings. Submitting needs the owner's approval.
@@ -109,7 +124,7 @@ After that:
 
 - Photos of confirmed teeth lying on sand. They go in `ml/datasets/raw/`, which Git ignores.
 - A phone to test on, Android or iPhone.
-- Approval to create the two app records in the existing developer accounts, and the choice of who signs. See `STORE_ACCOUNTS.md`.
+- A sign-in to the two existing developer accounts, and the choice of who signs. Creating the records is approved. See `STORE_ACCOUNTS.md`.
 - Review of the privacy and terms pages, the pricing proposal and the support contact.
 - Approval of the studio website, which the CheetahCloud maintainer publishes. The studio link and QR code wait for it.
-- A public support contact, and a look at which seller name the existing accounts show.
+- A working mailbox or forwarding for the proposed support address, and a look at which seller name the existing accounts show.

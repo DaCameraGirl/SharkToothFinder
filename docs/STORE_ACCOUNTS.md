@@ -1,7 +1,9 @@
 # Store accounts and signing
 
 Angela already has Apple and Google Play developer accounts, used for Marisela's Market. Shark Tooth Finder goes into the same accounts.
-**Do not open new developer accounts.** Nothing below has been done, and each step marked "approval" waits for Angela.
+**Do not open new developer accounts.** On December 27, 2026 Angela approved creating and configuring the two app records and preparing the
+release. That does not cover public submission, purchases or paid services. Nothing has been created yet: neither account has been
+opened for checking, so the list under "Check first" is still open. If an account turns out not to exist, stop and ask Angela.
 Keep account numbers, team IDs, keys and passwords out of this repository. It is public.
 
 ## What is shared and what is separate
@@ -29,15 +31,16 @@ These are only visible after signing in, so they are not confirmed:
 - [ ] `com.dacameragirl.sharktoothfinder` is free in both stores, and so is the name "Shark Tooth Finder" in App Store Connect
 - [ ] The Google account type and the date it was opened. A personal account opened after November 13, 2023 must run a closed test with at least
       12 testers for 14 days in a row before an app can go public. Organization accounts and older personal accounts are not affected
-- [ ] A public support contact. Google shows an email address in the listing
+- [ ] A public support contact. Google shows an email address in the listing. One is proposed. It is
+      published only after a test message has arrived in Angela's inbox
 
 ## Order of work
 
-1. **Approval:** create the app record in App Store Connect with the identifier above. Platform iOS, language English (U.S.). For SKU use `sharktoothfinder-ios`.
-2. **Approval:** create the app in Play Console. App, not game. Free to download. Google does not let a free app become a paid one later, which suits the
+1. **Approved:** create the app record in App Store Connect with the identifier above. Platform iOS, language English (U.S.). For SKU use `sharktoothfinder-ios`.
+2. **Approved:** create the app in Play Console. App, not game. Free to download. Google does not let a free app become a paid one later, which suits the
    plan of a free app with an optional upgrade.
 3. Choose who signs. Expo's build service is simplest, because `eas.json` is ready and it keeps separate Android keys for each app. The other way is own keys, see `RELEASE.md`.
-4. **Approval:** signed build to TestFlight for internal testers, and to Google's internal testing track. Neither is a public release.
+4. Signed build to TestFlight for internal testers (preparation approved), and to Google's internal testing track (**ask first**). Neither is a public release.
 5. Test with `DEVICE_TEST.md`.
 6. **Approval:** send for review and publish.
 

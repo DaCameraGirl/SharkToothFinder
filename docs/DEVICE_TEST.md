@@ -14,7 +14,7 @@ No store account is needed. Android 7 or newer.
 4. Play Protect may warn that it does not know the developer. That is expected for a test file. Install only if the file came from step 1.
 5. Open Shark Tooth Finder and tap Got it.
 
-GitHub deletes its copy on January 10, 2027. A new one comes from any "Native test builds" run. The file is signed with a public test key, so
+Angela also has a copy outside this repository, with its checksum. GitHub deletes its copy on January 10, 2027. A new one comes from any "Native test builds" run. The file is signed with a public test key, so
 it must be uninstalled before a store version goes on. Uninstalling deletes the finds, so make a backup first.
 
 ## Install on iPhone or iPad
@@ -27,7 +27,7 @@ both on the existing Apple developer account:
 | **TestFlight, internal testers** (recommended) | An app record in App Store Connect, and an uploaded build. No review and nothing public | Testing the same kind of build the store gets. A build works for up to 90 days |
 | Registered device | A signed file that opens only on devices registered with the Apple account. No app record | One phone, before deciding on an app record |
 
-Both need Angela's approval first. After that, for TestFlight: install Apple's TestFlight app on the iPhone, accept the invitation, tap Install.
+Angela approved preparing TestFlight on December 27, 2026. It still needs the app record and a signed build. After that: install Apple's TestFlight app on the iPhone, accept the invitation, tap Install.
 
 ## Test at home first
 
