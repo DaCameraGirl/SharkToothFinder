@@ -54,9 +54,29 @@ jobs:
       - run: npm ci
       - run: npm run build:bundles
 
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python site/deploy/package.py "$RUNNER_TEMP/release"
+      - run: python ml/test_site.py
+      - name: Release cycle with rollback
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz
+          echo "0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75  caddy_2.11.9_linux_amd64.tar.gz" | sha512sum -c
+          tar -xzf caddy_2.11.9_linux_amd64.tar.gz caddy
+          bash "$GITHUB_WORKSPACE/site/deploy/test.sh" "$RUNNER_TEMP/caddy"
+      - name: Background service files are valid
+        run: bash site/deploy/services.sh --print | python3 -c "import plistlib,sys; [print(plistlib.loads(('<?xml'+x).encode())['Label']) for x in sys.stdin.read().split('<?xml')[1:]]"
+
   deploy-preview:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [verify, native-bundles]
+    needs: [verify, native-bundles, website]
     permissions:
       pages: write
       id-token: write

@@ -33,6 +33,7 @@ the private CheetahCloud-CICD register (record HP-10).
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |
 | `python ml/test_collection_browser.py` | Edit, measure, search, back up, delete, restore |
 | `python site/build.py`, `python ml/test_site.py` | Website pages, links and layout |
+| `site/deploy/test.sh <caddy>` | Website release cycle: install, bad checksum, broken release, rollback, headers. Linux or macOS only, runs in CI |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
 | `npm run build:bundles` | iOS and Android JavaScript bundles |
 | `python -m pytest ml/test_evaluate_photos.py` | Evaluation script, run from the repository root |

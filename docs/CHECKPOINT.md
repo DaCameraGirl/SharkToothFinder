@@ -10,7 +10,7 @@ Updated 2026-12-26. Not in any store. Never run on a real phone.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
 - **Icon and splash screen**, and first-use instructions.
-- **Website** in `site/`: home, privacy, terms, support. Built and checked, not deployed.
+- **Website** in `site/`: home, privacy, terms, support. Built and checked, not deployed. Release, rollback and health check scripts are in `site/deploy`.
 - **Drafts for the owner**: `PRICING_PROPOSAL.md`, `STORE_LISTING.md`. No purchases exist.
 
 ## Detector measurements

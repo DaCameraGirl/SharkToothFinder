@@ -30,6 +30,6 @@ npm run web
 
 All checks are listed in [AGENTS.md](AGENTS.md). Training and measuring the detector is described in
 [ml/detector/README.md](ml/detector/README.md), and photo credits are in [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md).
-The website is in `site/`.
+The website is in `site/`. Deployment steps are in `site/deploy/README.md`.
 
 Never add beach photos, locations or signing keys to this repository. It is public.
