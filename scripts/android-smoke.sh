@@ -6,6 +6,8 @@ APK=$1; OUT=smoke; PKG=com.dacameragirl.sharktoothfinder
 mkdir -p "$OUT"
 adb install -r "$APK" || exit 1
 adb shell pm grant "$PKG" android.permission.CAMERA
+adb push ml/fixtures/tooth-on-sand.jpg /sdcard/Pictures/tooth.jpg
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/tooth.jpg >/dev/null
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity"
 
@@ -38,6 +40,22 @@ grep -oE 'text="[^"]+"' "$OUT/ui.xml" | sort -u
 adb shell pidof "$PKG" >/dev/null || report "The app closed"
 # After repeated failures the app stops scanning and shows why, so Pause Scan disappears.
 grep -q "Pause Scan" "$OUT/ui.xml" || report "Scanning did not keep running"
+# Opens a photo of a tooth through the phone's own picker and needs the box to appear.
+tap_match() { # taps the first element whose text or description matches
+  local b; b=$(screen | tr '>' '\n' | grep -E "(text|content-desc)=\"$1" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   ')
+  [ -n "$b" ] || return 1
+  set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
+tap "Pause Scan"; sleep 2
+tap "Photo" || report "There was no Photo button"
+sleep 6; shot picker
+tap_match "Photo taken" || report "The photo was not in the picker"
+sleep 2; tap_match "(Add|Done)" || report "The photo could not be chosen"
+found=
+for i in $(seq 1 20); do case "$(screen)" in *"Likely tooth"*) found=1; break;; esac; sleep 3; done
+shot photo
+[ -n "$found" ] || report "The tooth in the photo was not marked"
+echo "The tooth in the photo was marked"
 for tab in "My finds" Map Guide; do tap "$tab"; sleep 2; shot "$tab"; done
 adb shell pidof "$PKG" >/dev/null || report "The app closed while changing tabs"
 echo "Smoke test passed"
