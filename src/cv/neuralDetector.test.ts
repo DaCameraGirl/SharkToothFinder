@@ -102,6 +102,24 @@ describe('NeuralToothDetector', () => {
     expect(last!.candidates[0]).toMatchObject({ trackId: 'T-01', alertTriggered: true });
   });
 
+  it('finds a small object in the middle of a live frame that the whole-frame read misses', async () => {
+    // Only answers when the dark spot is large enough, like the real network.
+    const needs30px = async (input: Float32Array) => {
+      let dark = 0;
+      for (let i = 0; i < MODEL_INPUT * MODEL_INPUT; i++) if (input[i]! < 0.2) dark++;
+      return darkestSpot(dark >= 900 ? input : new Float32Array(input.length).fill(0.7));
+    };
+    const at = (left: number) => frameOf(640, 480, (x, y) => (x >= left && x < left + 40 && y >= 220 && y < 260 ? 10 : 190));
+    const detector = new NeuralToothDetector(async () => needs30px);
+    const middle = await detector.detectLive(at(300), { minConfidence: 0.5 });
+    expect(middle.candidates).toHaveLength(1);
+    expect(middle.candidates[0]!.bbox.x).toBeGreaterThan(280);
+    expect(middle.candidates[0]!.bbox.x + middle.candidates[0]!.bbox.width).toBeLessThan(360);
+    // Outside the middle it still needs to be closer.
+    detector.resetTracker();
+    expect((await detector.detectLive(at(20), { minConfidence: 0.5 })).candidates).toEqual([]);
+  });
+
   it('stops when cancelled and reports a model that cannot load', async () => {
     const onProgress = vi.fn();
     const cancelled = await new NeuralToothDetector(async () => darkestSpot).scanPhoto(photo, {

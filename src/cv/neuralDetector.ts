@@ -1,7 +1,9 @@
 import { rankSpeciesHypotheses } from '@/cv/hybridDetector';
 import { extractMorphometricsAndPenalties } from '@/cv/morphometrics';
 import {
+  centerWindow,
   decodeWindow,
+  isCutByWindow,
   mergeBoxes,
   ModelOutput,
   planWindows,
@@ -124,12 +126,18 @@ export class NeuralToothDetector {
     return decodeWindow(await run(this.buffer), window, frame.width, frame.height, minScore);
   }
 
-  /** One pass over the whole frame, with stable tracks from frame to frame. */
+  /** Reads the whole frame and then its middle at twice the detail, with stable tracks from frame to frame. */
   async detectLive(frame: ImageFrame, options: DetectOptions): Promise<DetectionResult> {
     const t0 = Date.now();
     const run = await this.loadModel();
     const [whole] = planWindows(frame.width, frame.height, []);
-    const boxes = mergeBoxes(await this.read(frame, whole!, run, options.minConfidence), options.maxCandidates ?? 8);
+    const found = await this.read(frame, whole!, run, options.minConfidence);
+    const center = centerWindow(frame.width, frame.height);
+    if (center) {
+      const close = await this.read(frame, center, run, options.minConfidence);
+      found.push(...close.filter((b) => !isCutByWindow(b, center)));
+    }
+    const boxes = mergeBoxes(found, options.maxCandidates ?? 8);
     return {
       candidates: this.tracker.update(
         boxes.map((b, i) => describe(frame, b, i)),

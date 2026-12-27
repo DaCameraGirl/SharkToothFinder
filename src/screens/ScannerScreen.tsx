@@ -19,7 +19,7 @@ import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
 import { NeuralToothDetector } from '@/cv/neuralDetector';
-import { MODEL_INPUT } from '@/cv/neuralGeometry';
+import { LIVE_FRAME_SIDE } from '@/cv/neuralGeometry';
 import { ENHANCEMENT_PRESETS, enhanceFrame } from '@/cv/visualEnhancement';
 import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
@@ -40,8 +40,8 @@ import {
   TiledScanResult,
 } from '@/types/domain';
 
-/** Longest side analyzed live: what the detector reads in one pass. */
-const LIVE_MAX_DIM = MODEL_INPUT;
+/** Longest side analyzed live: twice what the detector reads at once, so it can look closer at the middle. */
+const LIVE_MAX_DIM = LIVE_FRAME_SIDE;
 /** Rest between live frames, which bounds heat and battery use. */
 const LIVE_REST_MS = Platform.OS === 'web' ? 200 : 350;
 /** Phones analyze photos at this longest side; browsers use full resolution. */
