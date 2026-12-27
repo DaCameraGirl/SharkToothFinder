@@ -85,3 +85,24 @@ Repeat it with `python ml/detector/conditions.py <checkpoint.pt>`. It needs the 
 - Confirmed teeth photographed on real dry and wet sand, some partly covered, by a real phone.
 - The physical phone checklist in `RELEASE.md`.
 - A new test set before the next detector. These photos have now been looked at.
+
+## Third set, for version 1.1
+
+December 27, 2026. 28 more Wikimedia Commons photos, none in an earlier list: 13 with teeth, 15 of beaches, stones, shells and wrack without
+teeth. Boxes were drawn by eye before the detector ran, once, on a computer. Nothing was tuned. Sources and licenses are in
+`ml/benchmark/acceptance_1_1.json`.
+
+| At Normal | Photos | Teeth | Found | Wrong marks |
+|---|---|---|---|---|
+| Tooth covers less than a third of the photo | 6 | 10 | 8 | 1 in all 13 tooth photos |
+| Tooth covers more than 60% of the photo | 7 | 7 | 2 | |
+| Shells, and wrack | 6 | 0 | | 1 |
+| Dark stones and dark sand | 6 | 0 | | 3 |
+| Light sand, wet and dry | 2 | 0 | | 0 |
+| A grill on sand | 1 | 0 | | 2 |
+
+- **New weakness: extreme close-ups.** A tooth that nearly fills the picture is usually missed. The guide now says to leave sand around the
+  tooth. Improving it needs new training photos, and these must not be used for that.
+- 10 of the 15 photos without teeth had no mark.
+- Three of the 13 tooth photos show the same tooth. All are of single teeth or small groups in good light. None lies on a beach.
+- This is too small for a percentage. Do not add it to the earlier sets to get one, because the kinds of photo differ.

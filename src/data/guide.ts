@@ -8,6 +8,7 @@ export const SCANNING_TIPS: GuideNote[] = [
   { title: 'Move slowly', body: 'A blurry picture hides edges. Pause over patches of shells and gravel.' },
   { title: 'Avoid glare', body: 'If wet sand shines, tilt the phone a little or stand so your shadow covers the spot.' },
   { title: 'Take a photo', body: 'Snap and Photo examine a picture in more detail than live scanning, so use them when a patch looks promising.' },
+  { title: 'Leave room around it', body: 'Keep sand visible on all sides. A tooth that fills the whole picture is often missed.' },
 ];
 
 export const TOOTH_CLUES: GuideNote[] = [

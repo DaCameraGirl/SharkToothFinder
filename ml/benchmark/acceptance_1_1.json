@@ -1,0 +1,400 @@
+{
+ "description": "A third set of openly licensed Wikimedia Commons photos, none in an earlier list, collected on December 27, 2026 for version 1.1. Boxes were drawn by eye before the detector ran. Never train or tune on these. See docs/DETECTOR_ACCEPTANCE.md.",
+ "photos": [
+  {
+   "id": "wm_7500504",
+   "kind": "one tooth beside a coin",
+   "title": "MegalodonTooth.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Travis.Thurston",
+   "page": "https://commons.wikimedia.org/wiki/File:MegalodonTooth.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/0/09/MegalodonTooth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": [
+    {
+     "x": 0.21,
+     "y": 0.075,
+     "width": 0.665,
+     "height": 0.47
+    }
+   ]
+  },
+  {
+   "id": "wm_2558638",
+   "kind": "one tooth, close up",
+   "title": "Megalodon tooth ruler.jpg",
+   "license": "Public domain",
+   "artist": "First uploader (User:TomCatX) is the author by using an image from User:Lonfat",
+   "page": "https://commons.wikimedia.org/wiki/File:Megalodon_tooth_ruler.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Megalodon_tooth_ruler.jpg/1280px-Megalodon_tooth_ruler.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.172,
+     "y": 0.05,
+     "width": 0.776,
+     "height": 0.797
+    }
+   ]
+  },
+  {
+   "id": "wm_163720288",
+   "kind": "one tooth, close up",
+   "title": "Otodus aksuaticus tooth.jpg",
+   "license": "CC0",
+   "artist": "beanpole6514",
+   "page": "https://commons.wikimedia.org/wiki/File:Otodus_aksuaticus_tooth.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/0/01/Otodus_aksuaticus_tooth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": [
+    {
+     "x": 0.06,
+     "y": 0.03,
+     "width": 0.853,
+     "height": 0.89
+    }
+   ]
+  },
+  {
+   "id": "wm_169799",
+   "kind": "broken or worn tooth",
+   "title": "800px-Megalodon tooth.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Duncan Wright.",
+   "page": "https://commons.wikimedia.org/wiki/File:800px-Megalodon_tooth.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/77/800px-Megalodon_tooth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": [
+    {
+     "x": 0.04,
+     "y": 0.04,
+     "width": 0.903,
+     "height": 0.845
+    }
+   ]
+  },
+  {
+   "id": "wm_133457733",
+   "kind": "one tooth, close up",
+   "title": "A 19 centimeter tooth of a Megadolon.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Lupus in Saxonia",
+   "page": "https://commons.wikimedia.org/wiki/File:A_19_centimeter_tooth_of_a_Megadolon.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/A_19_centimeter_tooth_of_a_Megadolon.jpg/1280px-A_19_centimeter_tooth_of_a_Megadolon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0,
+     "y": 0,
+     "width": 1,
+     "height": 0.84
+    }
+   ]
+  },
+  {
+   "id": "wm_3186047",
+   "kind": "broken or worn tooth",
+   "title": "Dent de mégalodon 5127.jpg",
+   "license": "Public domain",
+   "artist": "Vassil",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_5127.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Dent_de_m%C3%A9galodon_5127.jpg/1280px-Dent_de_m%C3%A9galodon_5127.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.076,
+     "y": 0.078,
+     "width": 0.854,
+     "height": 0.844
+    }
+   ]
+  },
+  {
+   "id": "wm_171155694",
+   "kind": "broken or worn tooth",
+   "title": "Dent de mégalodon retrouvée à l'intérieur d'un nodule polymétallique (Ifremer 00968-108018 - 57017).jpg",
+   "license": "CC BY 4.0",
+   "artist": "Lucie Lautredou (IFREMER, Pôle média &amp; web, Centre Bretagne - ZI de la Point",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57017).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57017%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57017%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.24,
+     "y": 0.337,
+     "width": 0.373,
+     "height": 0.398
+    }
+   ]
+  },
+  {
+   "id": "wm_171155706",
+   "kind": "broken or worn tooth",
+   "title": "Dent de mégalodon retrouvée à l'intérieur d'un nodule polymétallique (Ifremer 00968-108018 - 57018).jpg",
+   "license": "CC BY 4.0",
+   "artist": "Lucie Lautredou (IFREMER, Pôle média &amp; web, Centre Bretagne - ZI de la Point",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57018).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57018%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57018%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.272,
+     "y": 0.357,
+     "width": 0.6,
+     "height": 0.494
+    }
+   ]
+  },
+  {
+   "id": "wm_171155728",
+   "kind": "tooth in a hand",
+   "title": "Dent de mégalodon retrouvée à l'intérieur d'un nodule polymétallique (Ifremer 00968-108018 - 57019).jpg",
+   "license": "CC BY 4.0",
+   "artist": "Lucie Lautredou (IFREMER, Pôle média &amp; web, Centre Bretagne - ZI de la Point",
+   "page": "https://commons.wikimedia.org/wiki/File:Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_(Ifremer_00968-108018_-_57019).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57019%29.jpg/1280px-Dent_de_m%C3%A9galodon_retrouv%C3%A9e_%C3%A0_l%27int%C3%A9rieur_d%27un_nodule_polym%C3%A9tallique_%28Ifremer_00968-108018_-_57019%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.253,
+     "y": 0.371,
+     "width": 0.627,
+     "height": 0.476
+    }
+   ]
+  },
+  {
+   "id": "wm_52232745",
+   "kind": "tooth in a hand",
+   "title": "Diente de Megalodón encontrado en San José de Cocodite.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Joseprool",
+   "page": "https://commons.wikimedia.org/wiki/File:Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg/1280px-Diente_de_Megalod%C3%B3n_encontrado_en_San_Jos%C3%A9_de_Cocodite.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.384,
+     "y": 0.171,
+     "width": 0.426,
+     "height": 0.704
+    }
+   ]
+  },
+  {
+   "id": "wm_158641542",
+   "kind": "one tooth, close up",
+   "title": "Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 3.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_3.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_3.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.015,
+     "y": 0.01,
+     "width": 0.985,
+     "height": 0.98
+    }
+   ]
+  },
+  {
+   "id": "wm_158641546",
+   "kind": "one tooth, close up",
+   "title": "Carcharocles megalodon (fossil shark tooth) (Yorktown Formation, Upper Miocene to Lower Pliocene; offshore North Carolina, USA) 5.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_(fossil_shark_tooth)_(Yorktown_Formation,_Upper_Miocene_to_Lower_Pliocene;_offshore_North_Carolina,_USA)_5.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_5.jpg/1280px-Carcharocles_megalodon_%28fossil_shark_tooth%29_%28Yorktown_Formation%2C_Upper_Miocene_to_Lower_Pliocene%3B_offshore_North_Carolina%2C_USA%29_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.01,
+     "y": 0.01,
+     "width": 0.98,
+     "height": 0.97
+    }
+   ]
+  },
+  {
+   "id": "wm_194983601",
+   "kind": "several teeth",
+   "title": "Kielce Centrum Geoedukacji szczątki rekina Hemipristis serra 2026-01-02 p.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Przykuta",
+   "page": "https://commons.wikimedia.org/wiki/File:Kielce_Centrum_Geoedukacji_szcz%C4%85tki_rekina_Hemipristis_serra_2026-01-02_p.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Kielce_Centrum_Geoedukacji_szcz%C4%85tki_rekina_Hemipristis_serra_2026-01-02_p.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": [
+    {
+     "x": 0.047,
+     "y": 0.145,
+     "width": 0.12,
+     "height": 0.63
+    },
+    {
+     "x": 0.188,
+     "y": 0.094,
+     "width": 0.298,
+     "height": 0.566
+    },
+    {
+     "x": 0.578,
+     "y": 0.55,
+     "width": 0.136,
+     "height": 0.32
+    },
+    {
+     "x": 0.678,
+     "y": 0.45,
+     "width": 0.128,
+     "height": 0.405
+    },
+    {
+     "x": 0.8,
+     "y": 0.623,
+     "width": 0.112,
+     "height": 0.261
+    }
+   ]
+  },
+  {
+   "id": "wm_162594279",
+   "kind": "shells",
+   "title": "Mollusk shells on the coast of Yukon Delta (6763009979).jpg",
+   "license": "Public domain",
+   "artist": "USFWSAlaska",
+   "page": "https://commons.wikimedia.org/wiki/File:Mollusk_shells_on_the_coast_of_Yukon_Delta_(6763009979).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Mollusk_shells_on_the_coast_of_Yukon_Delta_%286763009979%29.jpg/1280px-Mollusk_shells_on_the_coast_of_Yukon_Delta_%286763009979%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_158148583",
+   "kind": "shells",
+   "title": "Tellines (Donax trunculus) (Ifremer 00747-85922 - 42737).jpg",
+   "license": "CC BY 4.0",
+   "artist": "Olivier Dugornay (Ifremer)",
+   "page": "https://commons.wikimedia.org/wiki/File:Tellines_(Donax_trunculus)_(Ifremer_00747-85922_-_42737).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Tellines_%28Donax_trunculus%29_%28Ifremer_00747-85922_-_42737%29.jpg/1280px-Tellines_%28Donax_trunculus%29_%28Ifremer_00747-85922_-_42737%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_160535518",
+   "kind": "wrack and shells",
+   "title": "NPSPhoto M Collier 2019 CS BeachClean ConeShell (1) (48942049147).jpg",
+   "license": "Public domain",
+   "artist": "evergladesnps",
+   "page": "https://commons.wikimedia.org/wiki/File:NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_(1)_(48942049147).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_%281%29_%2848942049147%29.jpg/1280px-NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_%281%29_%2848942049147%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_160535532",
+   "kind": "wrack and shells",
+   "title": "NPSPhoto M Collier 2019 CS BeachClean ConeShell (2) (48941854561).jpg",
+   "license": "Public domain",
+   "artist": "evergladesnps",
+   "page": "https://commons.wikimedia.org/wiki/File:NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_(2)_(48941854561).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_%282%29_%2848941854561%29.jpg/1280px-NPSPhoto_M_Collier_2019_CS_BeachClean_ConeShell_%282%29_%2848941854561%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_26306590",
+   "kind": "wrack",
+   "title": "Hatchling in Wrack.jpg",
+   "license": "CC BY 2.0",
+   "artist": "U.S. Fish and Wildlife Service Southeast Region",
+   "page": "https://commons.wikimedia.org/wiki/File:Hatchling_in_Wrack.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Hatchling_in_Wrack.jpg/1280px-Hatchling_in_Wrack.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_63403690",
+   "kind": "wrack",
+   "title": "Along the Beach (2895029604).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "Beth Knittle",
+   "page": "https://commons.wikimedia.org/wiki/File:Along_the_Beach_(2895029604).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Along_the_Beach_%282895029604%29.jpg/1280px-Along_the_Beach_%282895029604%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_72009599",
+   "kind": "dark stones",
+   "title": "Starr-170314-0539-Prosopis pallida-lava flow coast with black and red pebble sand beach-La Perouse-Maui (34107743885).jpg",
+   "license": "CC BY 3.0 us",
+   "artist": "Forest and Kim Starr",
+   "page": "https://commons.wikimedia.org/wiki/File:Starr-170314-0539-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach-La_Perouse-Maui_(34107743885).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Starr-170314-0539-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach-La_Perouse-Maui_%2834107743885%29.jpg/1280px-Starr-170314-0539-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach-La_Perouse-Maui_%2834107743885%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_83846371",
+   "kind": "dark stones",
+   "title": "Tahiti, French Polynesia - Black Pebble Beach (48032640193).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Matthew Dillon from Hollywood, CA, USA",
+   "page": "https://commons.wikimedia.org/wiki/File:Tahiti,_French_Polynesia_-_Black_Pebble_Beach_(48032640193).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Tahiti%2C_French_Polynesia_-_Black_Pebble_Beach_%2848032640193%29.jpg/1280px-Tahiti%2C_French_Polynesia_-_Black_Pebble_Beach_%2848032640193%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_83846373",
+   "kind": "dark stones",
+   "title": "Tahiti, French Polynesia - Black Pebble Beach (48032707262).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Matthew Dillon from Hollywood, CA, USA",
+   "page": "https://commons.wikimedia.org/wiki/File:Tahiti,_French_Polynesia_-_Black_Pebble_Beach_(48032707262).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Tahiti%2C_French_Polynesia_-_Black_Pebble_Beach_%2848032707262%29.jpg/1280px-Tahiti%2C_French_Polynesia_-_Black_Pebble_Beach_%2848032707262%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_72009608",
+   "kind": "dark stones",
+   "title": "Starr-170314-0540-Prosopis pallida-lava flow coast with black and red pebble sand beach with Kim-La Perouse-Maui (34066828236).jpg",
+   "license": "CC BY 3.0 us",
+   "artist": "Forest and Kim Starr",
+   "page": "https://commons.wikimedia.org/wiki/File:Starr-170314-0540-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach_with_Kim-La_Perouse-Maui_(34066828236).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Starr-170314-0540-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach_with_Kim-La_Perouse-Maui_%2834066828236%29.jpg/1280px-Starr-170314-0540-Prosopis_pallida-lava_flow_coast_with_black_and_red_pebble_sand_beach_with_Kim-La_Perouse-Maui_%2834066828236%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_24326755",
+   "kind": "dark stones",
+   "title": "Black Sand Beach, Maui (6122971640).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "Pedro Szekely from Los Angeles, USA",
+   "page": "https://commons.wikimedia.org/wiki/File:Black_Sand_Beach,_Maui_(6122971640).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Black_Sand_Beach%2C_Maui_%286122971640%29.jpg/1280px-Black_Sand_Beach%2C_Maui_%286122971640%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_61949481",
+   "kind": "dark sand",
+   "title": "Volcanic pebble on Vik beach (16468611902).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "sergejf",
+   "page": "https://commons.wikimedia.org/wiki/File:Volcanic_pebble_on_Vik_beach_(16468611902).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Volcanic_pebble_on_Vik_beach_%2816468611902%29.jpg/1280px-Volcanic_pebble_on_Vik_beach_%2816468611902%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_91144761",
+   "kind": "wet sand",
+   "title": "Tropical Storm Cristobal - Alligator Harbor flooding.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "The Bushranger",
+   "page": "https://commons.wikimedia.org/wiki/File:Tropical_Storm_Cristobal_-_Alligator_Harbor_flooding.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Tropical_Storm_Cristobal_-_Alligator_Harbor_flooding.jpg/1280px-Tropical_Storm_Cristobal_-_Alligator_Harbor_flooding.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_24896109",
+   "kind": "dry sand",
+   "title": "Wrack line reveals last high tide mark near the dunes.jpg",
+   "license": "Public domain",
+   "artist": "Hillebrand Steve, U.S. Fish and Wildlife Service",
+   "page": "https://commons.wikimedia.org/wiki/File:Wrack_line_reveals_last_high_tide_mark_near_the_dunes.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Wrack_line_reveals_last_high_tide_mark_near_the_dunes.jpg/1280px-Wrack_line_reveals_last_high_tide_mark_near_the_dunes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_332991",
+   "kind": "object on sand",
+   "title": "Grilling on the Beach in February.jpg",
+   "license": "CC BY 2.0",
+   "artist": "Tom Harpel from Seattle, Washington, United States",
+   "page": "https://commons.wikimedia.org/wiki/File:Grilling_on_the_Beach_in_February.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Grilling_on_the_Beach_in_February.jpg/1280px-Grilling_on_the_Beach_in_February.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  }
+ ]
+}
