@@ -3,7 +3,7 @@
  * update them whenever the model file changes.
  */
 export const MODEL_CARD = {
-  version: '2.0.0',
+  version: '2.1.0',
   /** Finds below this score are labeled uncertain. */
   probableScore: 0.6,
   /** Minimum scores behind the "Candidates shown" setting. */

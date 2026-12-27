@@ -8,6 +8,10 @@ adb install -r "$APK" || exit 1
 adb shell pm grant "$PKG" android.permission.CAMERA
 adb push ml/fixtures/tooth-on-sand.jpg /sdcard/Pictures/tooth.jpg
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/tooth.jpg >/dev/null
+# The emulator's own home screen sometimes freezes and its dialog covers the app.
+# A freeze or crash of this app is checked in the log at the end instead.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity"
 
@@ -58,4 +62,6 @@ shot photo
 echo "The tooth in the photo was marked"
 for tab in "My finds" Map Guide; do tap "$tab"; sleep 2; shot "$tab"; done
 adb shell pidof "$PKG" >/dev/null || report "The app closed while changing tabs"
+adb logcat -d > "$OUT/log.txt"
+if grep -qE "ANR in $PKG|Process: $PKG" "$OUT/log.txt"; then report "The app froze or crashed"; fi
 echo "Smoke test passed"
