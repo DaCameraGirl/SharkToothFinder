@@ -32,7 +32,6 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
 }) => {
   if (!candidate) return null;
   const f = candidate.morphometrics;
-  const neg = candidate.negativePenalties;
   const displayUri = magnifiedCropUri ?? sourceImageUri;
   const statusLabel =
     candidate.verificationLabel === 'probable_tooth'
@@ -49,10 +48,8 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 Take a closer look
               </Text>
               <Text style={styles.subtitle}>
-                {statusLabel} · Match score {Math.round(candidate.confidence * 100)} of 100 ·{' '}
-                {candidate.exposureState === 'partial_sand'
-                  ? 'may be partly buried'
-                  : 'on the surface'}
+                {statusLabel}
+                {candidate.exposureState === 'partial_sand' ? '. It may be partly buried.' : '.'}
               </Text>
             </View>
             <Pressable style={styles.closeBtn} onPress={onClose}>
@@ -111,33 +108,26 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
               </View>
             ))}
 
-            {candidate.hasMeasurements === false ? (
-              <Text style={styles.note}>
-                This find does not stand out enough from the sand to measure its shape.
-              </Text>
-            ) : (
-              <>
-            {/* Measurable Morphometric Characteristics */}
-            <Text style={styles.sectionTitle}>Shape and color measurements</Text>
-            <View style={styles.grid}>
-              <Metric label="Triangularity" value={`${Math.round(f.triangularity * 100)}%`} />
-              <Metric label="Apex Angle" value={`${f.apexAngleDeg}°`} />
-              <Metric label="Symmetry" value={`${Math.round(f.symmetryScore * 100)}%`} />
-              <Metric label="Root Notch" value={`${Math.round(f.rootIndentationRatio * 100)}%`} />
-              <Metric label="Serrations" value={`${Math.round(f.serrationDensity * 100)}%`} />
-              <Metric label="Enamel Color" value={`${Math.round(f.enamelColorScore * 100)}%`} />
-              <Metric label="Enamel Gloss" value={`${Math.round(f.enamelGlossRatio * 100)}%`} />
-              <Metric label="Aspect Ratio" value={f.crownAspectRatio.toFixed(2)} />
-            </View>
+            <Text style={styles.sectionTitle}>Check it yourself</Text>
+            {[
+              'Two clean edges meet in a point.',
+              'The crown is smooth and glossy, and the root is duller and rougher.',
+              'Shell often has ridges, layers or a curve like part of a bowl.',
+            ].map((clue) => (
+              <Text key={clue} style={styles.note}>{clue}</Text>
+            ))}
 
-            {/* Negative Example Rejection Scores */}
-            <Text style={styles.sectionTitle}>Could it be something else?</Text>
-            <View style={styles.grid}>
-              <Metric label="Shell" value={`${Math.round(neg.shell * 100)}%`} />
-              <Metric label="Rock" value={`${Math.round(neg.rock * 100)}%`} />
-              <Metric label="Sea Glass" value={`${Math.round(neg.sea_glass * 100)}%`} />
-              <Metric label="Debris" value={`${Math.round(neg.debris * 100)}%`} />
-            </View>
+            {candidate.hasMeasurements !== false && (
+              <>
+                <Text style={styles.sectionTitle}>Shape in this picture</Text>
+                <View style={styles.grid}>
+                  <Metric label="Angle at the point" value={`${Math.round(f.apexAngleDeg)}°`} />
+                  <Metric label="Length to width" value={`${f.crownAspectRatio.toFixed(1)} to 1`} />
+                </View>
+                <Text style={styles.note}>
+                  Estimated from the outline. A tilted tooth or phone changes both. For a real length,
+                  save it and measure against a coin.
+                </Text>
               </>
             )}
           </ScrollView>
@@ -193,7 +183,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 2,
   },
   closeBtn: {
@@ -276,7 +266,7 @@ const styles = StyleSheet.create({
   },
   note: {
     color: COASTAL_THEME.colors.sand,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 19,
     marginBottom: 8,
   },
@@ -288,12 +278,12 @@ const styles = StyleSheet.create({
   scientific: {
     color: COASTAL_THEME.colors.textSecondary,
     fontStyle: 'italic',
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 2,
   },
   rationale: {
     color: COASTAL_THEME.colors.sand,
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 4,
   },
   grid: {
@@ -313,11 +303,11 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 10,
+    fontSize: 13,
   },
   metricValue: {
     color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 14,
+    fontSize: 17,
     fontWeight: '700',
     marginTop: 2,
   },

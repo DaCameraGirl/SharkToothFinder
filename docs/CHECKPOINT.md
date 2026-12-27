@@ -1,54 +1,51 @@
 # Checkpoint
 
-Updated 2026-12-26.
+Updated 2026-12-26. Not in any store. Never run on a real phone.
 
-## Milestone 1: native foundation
+## Done
 
-Before this milestone, detection returned nothing on iOS and Android because pixels were only read on web.
+- **Trained detector** (2.0.0) for live scanning and photos, running on the device on iOS, Android and web.
+- **Native builds** of both apps on GitHub. On an Android emulator the app opens, scans for 30 seconds and changes tabs. On an iPhone simulator it opens and loads the detector. A simulator has no camera, so scanning on iPhone is untested.
+- **Finds**: edit, tags, search, sort, favorites, measuring with a coin, backup and restore, offline map with location off by default.
+- **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
+- **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
+- **Icon and splash screen**, and first-use instructions.
+- **Website** in `site/`: home, privacy, terms, support. Built and checked, not deployed.
+- **Drafts for the owner**: `PRICING_PROPOSAL.md`, `STORE_LISTING.md`. No purchases exist.
 
-Done:
+## Detector measurements
 
-- Expo SDK 52 to 58, for Google Play target API 36 and Apple's Xcode 26 minimum.
-- Photo and live detection code for iOS and Android.
-- Boxes are placed correctly over cropped previews, letterboxed photos and mirrored webcams.
-- Each candidate is measured on its own pixels only.
-- Boxes hold through brief misses. Each track alerts once. The chime works on phones.
-- Zoom, light, photo capture, sensitivity, camera error recovery, and a Settings link when camera access is blocked.
-- Saved photos are copied out of temporary storage. Storage errors can no longer overwrite a collection.
-- The generated Android config had lost the camera permission and the iOS config declared background audio. Both are fixed and checked by `npm run check:native`.
+Real, openly licensed photos the model was not trained on, split by photographer. These are the **validation** photos used
+to choose the settings, so expect somewhat lower results elsewhere. Photo scan, all three sizes.
 
-Verified: automated checks in AGENTS.md, with a simulated camera in a browser.
+| Setting in app | Minimum score | Teeth found (of 61) | False marks per tooth-free photo (88) |
+|---|---|---|---|
+| Fewer | 0.6 | 54% | 0.07 |
+| Normal | 0.5 | 70% | 0.34 |
+| More | 0.4 | 82% | 1.15 |
 
-**Not verified on any phone:** native detection, speed, battery use, picture orientation when the phone points straight down, torch, chime, haptics.
+What this does not show:
 
-Merged to `main` as 62c4335. CI passed before and after the merge.
+- **Beach reliability.** Most of these teeth are in hands or collections. Only 4 licensed photos (8 teeth) show teeth on sand.
+- **Small teeth.** Every validation tooth fills at least 10% of the picture.
+- **Live scanning**, which reads each frame once at low detail and will find less.
+- **Real phone** speed, heat, battery use and camera quality. One read takes 18 ms on the HP.
 
-## Detection baseline: not ready for customers
-
-`npm run benchmark` runs the app's photo scan over 57 openly licensed photos (26 with 31 labeled teeth, 31 without teeth). Sources and licenses are in `ml/benchmark/photos.json`; the photos are downloaded, not stored in Git.
-
-| Minimum score | Teeth found | False candidates per tooth-free photo |
-|---|---|---|
-| 0.42 (app default) | 6 of 31 | 53.8 |
-| 0.65 | 4 of 31 | 22.2 |
-| 0.75 | 3 of 31 | 3.3 |
-
-The labeled teeth are mostly large museum specimens, so this compares detector versions. It is not field accuracy. The tooth boxes are approximate.
-
-Causes: photos are only scanned in 320 px tiles, so a large tooth never fits in one; light teeth are not proposed; the hand-written score cannot separate teeth from shells and pebbles.
-
-Species suggestions also appear when there is too little evidence.
+The held-out `test_` sets have not been scored for this model. They are kept for the final one.
+The old rule-based detector found 6 of 31 teeth with 53.8 false marks per tooth-free photo on the separate benchmark photos.
 
 ## Next
 
-1. Detection: scan at several sizes, propose light teeth, replace the hand-written score with a trained one tested on held-out specimens, add an "insufficient evidence" result.
-2. Collection: photos, editing, search, favorites, statistics, export and backup.
-3. Inspection tools, map, reference library, onboarding, settings, visual identity.
-4. Website, pricing proposal, purchases, store materials.
+1. Another training round with new false marks as examples, then score the test sets once.
+2. Test on real phones.
+3. Deploy the website with the infrastructure owner.
+4. Duplicate check and side-by-side comparison in finds.
+5. After pricing approval: store billing, restore, sandbox tests.
 
 ## Needed from the owner
 
-- Beach photos, including ones without teeth, in `ml/datasets/raw/dec04_2026/` (ignored by Git).
-- An Expo sign-in or another approved way to build signed apps. This HP has no Android SDK or Java.
-- A phone for device testing.
-- The website hostname `sharktoothfinder.compassultra.com` added in Cloudflare at deployment.
+- Photos of confirmed teeth lying on sand. They go in `ml/datasets/raw/`, which Git ignores.
+- A phone to test on. The Android test app is attached to each "Native test builds" run.
+- An Expo sign-in or another approved way to sign store builds.
+- Review of the privacy and terms pages, the pricing proposal and the support contact.
+- The website hostname in Cloudflare, at deployment.

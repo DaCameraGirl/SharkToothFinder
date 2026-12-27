@@ -7,5 +7,5 @@ export const MODEL_CARD = {
   /** Finds below this score are labeled uncertain. */
   probableScore: 0.6,
   /** Minimum scores behind the "Candidates shown" setting. */
-  sensitivity: { fewer: 0.6, normal: 0.45, more: 0.3 },
+  sensitivity: { fewer: 0.6, normal: 0.5, more: 0.4 },
 } as const;

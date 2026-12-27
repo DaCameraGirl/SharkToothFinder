@@ -27,7 +27,7 @@ the private CheetahCloud-CICD register (record HP-10).
 |---|---|
 | `npm run typecheck`, `npm test` | Types and logic |
 | `npm run check:native` | Permissions generated for iOS and Android |
-| Native test builds (GitHub) | Compiles both apps, then opens and scans on an Android emulator and an iPhone simulator. Push to a `ci/` branch to start it |
+| Native test builds (GitHub) | Compiles both apps. Scans on an Android emulator. On an iPhone simulator, which has no camera, only opens the app and loads the detector. Push to a `ci/` branch to start it |
 | `npm run build:web` | Web build, needed by the browser checks |
 | `python ml/test_mobile_browser.py` | Photo import, inspection, saving |
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |

@@ -95,14 +95,16 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
         // Centre the enlarged tap area on the find and keep it on screen
         const x = Math.max(4, Math.min(containerWidth - w - 4, box.x + (box.width - w) / 2));
         const y = Math.max(4, Math.min(containerHeight - h - 4, box.y + (box.height - h) / 2));
-        const confPct = Math.round(cand.confidence * 100);
+        const label =
+          (cand.verificationLabel === 'probable_tooth' ? 'Likely tooth' : 'Not sure') +
+          (cand.exposureState === 'partial_sand' ? ', partly buried' : '');
 
         return (
           <Pressable
             key={`${cand.trackId}_tap`}
             onPress={() => onSelectCandidate(cand)}
             accessibilityRole="button"
-            accessibilityLabel={`Inspect candidate ${cand.trackId}, ${confPct} percent match score`}
+            accessibilityLabel={`Inspect candidate ${cand.trackId}, ${label}`}
             style={[
               styles.hitTarget,
               {
@@ -119,13 +121,7 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
                 cand.exposureState === 'partial_sand' && styles.badgePartial,
               ]}
             >
-              <Text style={styles.badgeText}>
-                {cand.trackId} · {confPct}%
-                {cand.exposureState === 'partial_sand' ? ' · PARTIAL' : ''}
-              </Text>
-              <Text style={styles.speciesText} numberOfLines={1}>
-                {cand.verificationLabel === 'probable_tooth' ? 'Likely tooth' : 'Not sure'}
-              </Text>
+              <Text style={styles.badgeText} numberOfLines={1}>{label}</Text>
             </View>
           </Pressable>
         );
@@ -155,12 +151,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700',
-  },
-  speciesText: {
-    color: COASTAL_THEME.colors.sand,
-    fontSize: 9,
-    fontWeight: '600',
   },
 });
