@@ -1,11 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { CompareModal } from '@/components/CompareModal';
 import { FindEditor } from '@/components/FindEditor';
 import { Button, Chip, Field } from '@/components/ui';
 import { BackupError } from '@/services/backupFormat';
 import { createBackup, restoreBackup } from '@/services/backupService';
 import { CollectionQuery, collectionStats, DEFAULT_QUERY, findDay, queryCollection, SortKey } from '@/services/collectionQuery';
 import { resolvePhotoUri } from '@/services/photoStore';
+import { readImageFrame } from '@/services/pixelReader';
+import { groupSimilar, photoFingerprint } from '@/services/similarPhotos';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
 
@@ -28,16 +31,46 @@ function speciesLine(entry: CollectionEntry): string {
   return entry.speciesId && !entry.verifiedByUser ? `Not confirmed, compare with ${entry.speciesName}` : entry.speciesName;
 }
 
+/** Reads the photos one at a time, because each one is decoded in memory. */
+async function findRepeats(entries: CollectionEntry[]): Promise<{ groups: string[][]; unread: number }> {
+  const prints = [];
+  let unread = 0;
+  for (const e of entries) {
+    const uri = resolvePhotoUri(e.photoUri);
+    try {
+      if (!uri) throw new Error('No photo');
+      prints.push({ id: e.id, print: photoFingerprint(await readImageFrame(uri, 48)) });
+    } catch {
+      unread += 1;
+    }
+  }
+  return { groups: groupSimilar(prints), unread };
+}
+
 const finds = (n: number) => (n === 1 ? '1 find' : `${n} finds`);
 
 export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onSaveEntry, onDeleteEntry, onRestored }) => {
   const [query, setQuery] = useState<CollectionQuery>(DEFAULT_QUERY);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [backupOpen, setBackupOpen] = useState(false);
+  /** Ids picked for comparing, or null when not comparing. */
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [repeats, setRepeats] = useState<{ groups: string[][]; unread: number } | 'working' | null>(null);
 
-  const shown = useMemo(() => queryCollection(entries, query), [entries, query]);
+  const similar = useMemo(() => (repeats && repeats !== 'working' ? repeats.groups.flat() : []), [repeats]);
+  const shown = useMemo(() => {
+    if (!similar.length) return queryCollection(entries, query);
+    return similar.flatMap((id) => entries.filter((e) => e.id === id));
+  }, [entries, query, similar]);
   const stats = useMemo(() => collectionStats(entries), [entries]);
   const editing = entries.find((e) => e.id === editingId) ?? null;
+  const pair = (picked ?? []).flatMap((id) => entries.filter((e) => e.id === id));
+  const pick = (id: string) =>
+    setPicked((now) => (now?.includes(id) ? now.filter((x) => x !== id) : [...(now ?? []), id].slice(-2)));
+  const lookForRepeats = async () => {
+    setRepeats('working');
+    setRepeats(await findRepeats(entries));
+  };
   const change = (part: Partial<CollectionQuery>) => setQuery((q) => ({ ...q, ...part }));
 
   return (
@@ -82,6 +115,28 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
                 </View>
               </>
             ) : null}
+            {entries.length > 1 ? (
+              <View style={styles.row}>
+                <Chip label="Compare two" selected={picked !== null} onPress={() => setPicked(picked ? null : [])} />
+                <Chip
+                  label="Look for repeats"
+                  selected={repeats !== null}
+                  onPress={() => (repeats ? setRepeats(null) : void lookForRepeats())}
+                />
+              </View>
+            ) : null}
+            {picked !== null ? <Text style={styles.stats}>Tap two finds to see them side by side.</Text> : null}
+            {repeats ? (
+              <Text style={styles.stats} accessibilityLiveRegion="polite">
+                {repeats === 'working'
+                  ? 'Looking through your photos…'
+                  : `${
+                      similar.length
+                        ? 'These photos look alike. They may be the same tooth saved twice. Compare them before deleting one.'
+                        : 'No photos look alike.'
+                    }${repeats.unread ? ` ${finds(repeats.unread)} had no readable photo.` : ''}`}
+              </Text>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
@@ -97,11 +152,15 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
         renderItem={({ item }) => (
           <FindCard
             entry={item}
-            onOpen={() => setEditingId(item.id)}
+            picked={picked?.includes(item.id)}
+            onOpen={() => (picked ? pick(item.id) : setEditingId(item.id))}
             onToggleFavorite={() => void onSaveEntry({ ...item, favorite: !item.favorite }).catch(() => undefined)}
           />
         )}
       />
+      {pair.length === 2 ? (
+        <CompareModal pair={[pair[0]!, pair[1]!]} onClose={() => setPicked([])} />
+      ) : null}
       {editing ? (
         <FindEditor
           key={editing.id}
@@ -115,15 +174,16 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
   );
 };
 
-const FindCard: React.FC<{ entry: CollectionEntry; onOpen: () => void; onToggleFavorite: () => void }> = ({
+const FindCard: React.FC<{ entry: CollectionEntry; picked?: boolean; onOpen: () => void; onToggleFavorite: () => void }> = ({
   entry,
+  picked,
   onOpen,
   onToggleFavorite,
 }) => {
   const photo = resolvePhotoUri(entry.photoUri);
   return (
-    <View style={styles.card}>
-      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Open ${entry.title}`}>
+    <View style={[styles.card, picked && styles.picked]}>
+      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${picked === undefined ? 'Open' : 'Pick'} ${entry.title}`} accessibilityState={{ selected: Boolean(picked) }}>
         {photo ? <Image source={{ uri: photo }} style={styles.thumb} /> : <View style={styles.thumb} />}
         <View style={styles.cardText}>
           <Text style={styles.cardTitle} numberOfLines={2}>
@@ -231,6 +291,7 @@ const styles = StyleSheet.create({
   emptyTitle: { color: C.textPrimary, fontSize: 18, fontWeight: '700' },
   emptyBody: { color: C.sand, fontSize: 15, textAlign: 'center', lineHeight: 21 },
   card: { flexDirection: 'row', backgroundColor: C.slate, borderRadius: 14, borderWidth: 1, borderColor: C.border },
+  picked: { borderColor: C.seafoam, borderWidth: 2 },
   cardMain: { flex: 1, flexDirection: 'row', gap: 12, padding: 10 },
   thumb: { width: 84, height: 84, borderRadius: 10, backgroundColor: C.tidepool },
   cardText: { flex: 1, gap: 2, justifyContent: 'center' },
