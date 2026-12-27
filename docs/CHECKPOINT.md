@@ -2,6 +2,21 @@
 
 Updated 2026-12-27. Not in any store. Never run on a real phone.
 
+## Version 1.1.0, in progress
+
+Plus and Pro, on branch `release/1.1-memberships`, pull request 14. 1.0.0 and its packages stay as they are. Plan, parts and review:
+`plans/2026-12-27-plus-and-pro.md`. Sources for the fossil library: `FOSSIL_SOURCES.md`. Purchases stay off, nothing is submitted, and the website
+text is written but not deployed.
+
+- **A preview build gives everything away.** Do not publish 1.1 before sales can be switched on, unless Angela decides otherwise.
+- Not checked by an expert: the identification rules and the library. Not checked with calipers: measuring from points.
+- Phones now keep finds in a file and remove the 1.0 storage entry after the first save. Going back to 1.0 on the same phone needs a backup
+  file. Finds with Pro records make a version 2 backup, which 1.0 cannot read.
+- The update from 1.0 was tested with unit tests only, not by updating an installed app.
+- 28 new detector photos: 10 of 17 teeth found. Teeth that fill the picture are usually missed. See `DETECTOR_ACCEPTANCE.md`.
+
+The rest of this page describes 1.0.0.
+
 ## Done
 
 - **Trained detector** (2.2.0) for live scanning and photos, running on the device on iOS, Android and web.

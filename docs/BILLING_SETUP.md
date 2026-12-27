@@ -48,6 +48,9 @@ switched on, or Angela decides to give it away for a time.
 - Refunded, revoked, pending, expired and repeated transactions do not count.
 - Upgrade: at once, with credit for unused time. Downgrade: at the end of the paid time. Month to year and back: at once.
 - No signal: the last answer counts up to 7 days past the end date. Google gives the app no end date, so there it counts 30 days.
+- An iPhone without a signal can answer "nothing owned" from its own records. When a plan that was going to renew has just ended, the app
+  therefore keeps the 7 days, unless the store has a record that it ended or was refunded. The price of this: someone whose renewal failed
+  can also keep access for up to 7 days. Must be confirmed in airplane mode with a sandbox purchase.
 - A clock set back by more than a day ends the offline allowance.
 - The store account decides, not the phone. Signing in with another store account shows that account's membership. Finds belong to the phone.
 

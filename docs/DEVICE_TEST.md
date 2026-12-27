@@ -51,7 +51,7 @@ Write pass, fail or not tried beside each line, with the phone model and system 
 | 12b | Identify a tooth you already know | The right type is among those named, or the app says it cannot tell. Write down which |
 | 12c | Collector record: add a number, category and two photos. Save, close the app fully, open it | Everything is still there |
 | 12d | Report and export, Make the PDF, Exact places on, with one protected find | The PDF opens, is easy to read, and the protected place is missing |
-| 12e | Airplane mode: open the library and a find's record | Both work |
+| 12e | Airplane mode: open the library, a tooth type, back to all types, and a find's record | All open, and the library never closes by itself |
 | 13 | My finds, Backup, Make a backup. Restore it, on another phone if possible | All finds and photos come back |
 | 14 | Set the phone to its largest text | All buttons can still be read and reached |
 | 15 | Try the screen reader (TalkBack or VoiceOver) on the Scanner and My finds | Buttons are read out with names that make sense |
