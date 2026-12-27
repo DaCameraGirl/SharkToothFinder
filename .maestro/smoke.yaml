@@ -13,6 +13,7 @@ appId: com.dacameragirl.sharktoothfinder
     timeout: 60000
 - takeScreenshot: smoke/scanner
 # Simulators have no camera, so detection is proved with a photo of a tooth.
+# The first photo is slow there: measured at 55 seconds, nearly all of it starting graphics and loading.
 - addMedia:
     - "../ml/fixtures/tooth-on-sand.jpg"
 - tapOn: "Photo"
@@ -23,7 +24,7 @@ appId: com.dacameragirl.sharktoothfinder
 - tapOn: "Add|Done"
 - extendedWaitUntil:
     visible: ".*Likely tooth.*"
-    timeout: 60000
+    timeout: 240000
 - takeScreenshot: smoke/photo
 - tapOn: "My finds"
 - assertVisible: "No finds yet"

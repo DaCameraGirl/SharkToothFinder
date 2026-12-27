@@ -102,6 +102,7 @@ jobs:
       - name: Open the app on a simulator
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000 # the default is too short on a busy hosted Mac
           MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
         run: |
           curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
