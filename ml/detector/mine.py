@@ -1,5 +1,7 @@
-"""Save crops of false alarms on tooth-free training photos, for the next training round. Usage: mine.py <checkpoint.pt>"""
-import ctypes, os, sys
+"""Save crops of false alarms on tooth-free training photos, for the next training round. Usage: mine.py <checkpoint.pt>
+
+Running it again after an interruption goes on where it stopped."""
+import ctypes, os, pathlib, sys
 import cv2
 import numpy as np
 import torch
@@ -12,8 +14,11 @@ torch.set_num_threads(3)
 net = ToothNet(); load(sys.argv[1], net); net.eval()
 out = CACHE / 'hard'; out.mkdir(exist_ok=True)
 SIDE, n = 340, 0
+log = pathlib.Path(sys.argv[1]).with_suffix('.mining'); done = set(log.read_text().split()) if log.exists() else set()
 with torch.inference_mode():
     for i in negatives('train'):
+        if i in done:
+            continue
         im = cv2.imread(str(CACHE / 'negatives' / f'{i}.jpg'))
         for s in (448, 1024):
             k = min(1, s / max(im.shape[:2]))
@@ -29,4 +34,6 @@ with torch.inference_mode():
                 taken.append((cx, cy))
                 x, y = int(np.clip(cx - SIDE / 2, 0, pad.shape[1] - SIDE)), int(np.clip(cy - SIDE / 2, 0, pad.shape[0] - SIDE))
                 cv2.imwrite(str(out / f'{i}_{s}_{len(taken)}.jpg'), pad[y:y + SIDE, x:x + SIDE], [1, 92]); n += 1
+        with log.open('a') as f:
+            f.write(i + '\n')
 print(n, 'hard negatives')
