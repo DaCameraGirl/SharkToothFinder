@@ -16,6 +16,7 @@ https://sharktoothfinder.compassultra.com is served by CheetahCloud. Its maintai
 | Release | Commit | Date |
 |---|---|---|
 | 1 | 89ab7d7 | December 27, 2026 |
+| 2, live | 72702ad | December 27, 2026, deploy job 184. Only the creator credit changed |
 
 **Rollback**, run by the maintainer in CheetahCloud-CICD:
 
@@ -26,7 +27,7 @@ https://sharktoothfinder.compassultra.com is served by CheetahCloud. Its maintai
 The security headers, the redirect to https and `Cache-Control: no-transform` come from CheetahCloud's proxy for static sites, not from
 this repository. Without `no-transform`, Cloudflare adds an analytics script to every page, which the privacy page rules out.
 
-Release 1 is the first, so there is nothing older to go back to yet. The store listings and the app link to this site, so
+Release 1 is the rollback for release 2. The store listings and the app link to this site, so
 its address must keep working. Run the live check again after a rollback.
 
 ## Test the app
@@ -52,7 +53,8 @@ so uninstall it before installing a store version. Make a backup first, because 
 ## Store files
 
 Push a `ci/release-...` branch or a `v...` tag. The "Release candidate" workflow tests, builds and checksums an unsigned Android
-bundle and an unsigned iPhone archive. GitHub keeps them for 30 days. Neither can be uploaded until it is signed.
+bundle and an unsigned iPhone archive. GitHub keeps them for 30 days. Download them, compare the checksums, and record them in
+`release-manifest.json`. Neither can be uploaded until it is signed.
 
 To sign, Angela chooses one:
 

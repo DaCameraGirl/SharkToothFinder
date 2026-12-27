@@ -9,7 +9,7 @@ Updated 2026-12-27. Not in any store. Never run on a real phone.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
 - **Icon and splash screen**, and first-use instructions.
-- **Website** in `site/`: home, privacy, terms, support. Live at https://sharktoothfinder.compassultra.com since December 27, 2026 (release 1, commit 89ab7d7). `ml/check_live_site.py` passed. Deployment and rollback are in `RELEASE.md`.
+- **Website** in `site/`: home, privacy, terms, support. Live at https://sharktoothfinder.compassultra.com since December 27, 2026 now release 2 from commit 72702ad. `ml/check_live_site.py` passed. Release 1 is kept for rollback. Deployment and rollback are in `RELEASE.md`.
 - **Web version** can be installed from Edge or Chrome on Windows and works offline after the first visit. There is no separate Windows program.
 - **Plus** (paid upgrade) is prepared with purchases off. Normal builds show nothing and have no limit. See `BILLING_SETUP.md`.
 - **Store material**: `STORE_LISTING.md`, `RELEASE_NOTES.md`, `RELEASE.md`, icons and screenshots in `store/`. Nothing is submitted.
@@ -17,32 +17,30 @@ Updated 2026-12-27. Not in any store. Never run on a real phone.
 
 ## What was tested in the phone apps
 
-Release builds, run by the "Native test builds" workflow. None of this is a real phone.
+Release builds, run by the "Native test builds" workflow. An emulator, a simulator and a physical device are three separate results.
 
-| | Android emulator, airplane mode | iPhone and iPad simulators |
-|---|---|---|
-| Live scanning marks a tooth | Yes, the camera shows a test picture | Not possible, no camera |
-| Scanning goes on after leaving the app and coming back | Yes | Not possible |
-| Vibrates for it | Yes | Not possible |
-| Photo import, box on the tooth | Yes | Yes |
-| Save, restart, find still there | Yes | iPhone only |
-| Repeats and side by side | Yes | iPhone only |
-| Measure with a coin | Yes | iPhone only |
-| Restore a backup from a file | Yes | Not tested |
-| Offer a backup for saving | Yes | Not tested |
-| Map shows a restored find | Yes | Opens, on iPad |
-| Camera permission refused | Explains, stays open | Not tested |
-| Memory after live scanning | 170 to 226 MB | Not measured |
-| Purchases | Not possible without store accounts | Same |
+| | Android emulator, airplane mode | iPhone and iPad simulators | Physical device |
+|---|---|---|---|
+| Live scanning marks a tooth | Yes, the camera shows a test picture | Not possible, no camera | Not run |
+| Scanning goes on after leaving the app and coming back | Yes | Not possible | Not run |
+| Vibrates for it | Yes | Not possible | Not run |
+| Photo import, box on the tooth | Yes | Yes | Not run |
+| Save, restart, find still there | Yes | iPhone only | Not run |
+| Repeats and side by side | Yes | iPhone only | Not run |
+| Measure with a coin | Yes | iPhone only | Not run |
+| Restore a backup from a file | Yes | Not tested | Not run |
+| Offer a backup for saving | Yes | Not tested | Not run |
+| Map shows a restored find | Yes | Opens, on iPad | Not run |
+| Camera permission refused | Explains, stays open | Not tested | Not run |
+| Memory after live scanning | 170 to 226 MB | Not measured | Not run |
+| Purchases | Not possible without store accounts | Same | Not run |
 
-Last full pass: run 52159788431 at 4fd596c (pull request 10), Android, iPhone and iPad. All screenshots were looked at.
+Last full pass: run 52164671867 at ae768f7, Android, iPhone and iPad. The merge to `main`, b634d7b, has identical files. All
+screenshots of the run before it (52159788431, same app code) were looked at. On `main`, Android passed again, and the iPhone job never
+started because GitHub had no Mac free. Another repeat is run 52169983970.
 
-Unsigned store packages from 89ab7d7 with detector 2.2.0 (run 52142682348, kept by GitHub for 30 days). They cannot be installed or uploaded until signed:
-
-| Package | SHA-256 |
-|---|---|
-| iPhone archive | `e6ce5e5d0d80271e8a709864b4604d17a9baf5357dcf564ff2c5e36413457f8c` |
-| Android bundle | `3992f76aa5b83e352d73cf48aa6b92a3139e1b26b0b2b357404e96ba3d7336af` |
+**Packages for 1.0.0**: built from b634d7b, unsigned, checksums verified after download. File names, SHA-256, detector and website release
+are in `release-manifest.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
 
 Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
 The purchase screens and rules were tested in a browser against a pretend store only.
@@ -69,7 +67,35 @@ used, so the next model needs new ones, ideally from beaches.
 The closer look at the middle in live scanning was measured with 2.1.0 on validation photos: 78 of 114 teeth instead of 73, with the
 same false marks. Each frame takes about twice as long to read.
 
-## Next
+## Old limitations, no longer true
+
+These are in older reports and in the ownership register. They are history, not open defects.
+
+| Then | Now |
+|---|---|
+| Detection worked only on the web, phones got no picture data | Fixed in pull request 1. Both phone apps detect on the device |
+| First rule-based detector: 6 of 31 teeth, about 54 false marks per photo without teeth | Replaced by a trained detector in pull request 3 |
+| 42 of 61 teeth in hands and collections, 2 of 8 small ones | An earlier trained detector on other test photos. The current one is 2.2.0, measured above |
+| Website planned, not deployed | Published on December 27, 2026 |
+| Website had a third-party analytics script and lacked two security headers | Fixed in the CheetahCloud proxy the same day, checked by `check_live_site.py` |
+| Saving could hang without a position, or save twice | Fixed in pull request 10 |
+
+## Open limitations
+
+- Nothing has run on a physical phone or tablet.
+- Beach reliability is not established.
+- The detector marks ordinary objects at times, litter most of all, and misses most teeth under 24 pixels.
+- Backup and refusal of the camera have not been tested on iPhone or iPad.
+
+## Continue here
+
+Everything that can be done without the owner is finished for 1.0.0. App code has not changed since b634d7b, and no branch holds unfinished
+work. If app code changes, rerun the phone tests, build new packages and replace `release-manifest.json`.
+
+When the CheetahCloud maintainer (HP-08) says the studio website is public: check https://dacameragirlstudios.com and the QR code they send,
+add both to the website footer or support page, run `ml/test_site.py`, ask for one deployment, then run `ml/check_live_site.py`.
+
+After that:
 
 1. Collect new test photos of teeth on sand, wet and dry, before training another detector.
 2. Test on real phones with the list in `RELEASE.md`.
@@ -82,4 +108,5 @@ same false marks. Each frame takes about twice as long to read.
 - A phone to test on. The Android test app is attached to each "Native test builds" run.
 - An Expo sign-in or another approved way to sign store builds.
 - Review of the privacy and terms pages, the pricing proposal and the support contact.
+- Approval of the studio website, which the CheetahCloud maintainer publishes. The studio link and QR code wait for it.
 - Apple and Google developer accounts, a seller name and a public support contact.

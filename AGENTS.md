@@ -1,14 +1,15 @@
 # Shark Tooth Finder: agent guide
 
 Expo SDK 58, React Native, TypeScript. One codebase for iOS, Android and web.
-Current state and next steps are in `docs/CHECKPOINT.md`. Website deployment, phone testing, store files and rollback are in `docs/RELEASE.md`. Ownership is recorded in
+Current state and next steps are in `docs/CHECKPOINT.md`. Website deployment, phone testing, store files and rollback are in `docs/RELEASE.md`. The exact commits, packages and checksums of the
+current release are in `docs/release-manifest.json`. Ownership is recorded in
 the private CheetahCloud-CICD register (record HP-10).
 
 ## Rules
 
 - Never claim the app detects buried teeth. It sees surface-visible or partly exposed teeth only.
 - Never state an accuracy figure without a labeled evaluation behind it. Drawn test images are regression tests, not accuracy evidence.
-- Always say whether a camera result came from a simulated camera or a real device.
+- Always say whether a camera result came from a simulated camera or a real device. Emulator, simulator and physical device are separate results.
 - Beach photos, EXIF, and locations never go into Git. The repository is public.
 - Phones and browsers use different files for pixels, live frames and photo storage: `name.native.ts` and `name.ts`. Change both.
 - Photos are stored as references. Use `photoStore` to save, show and delete them.
