@@ -33,11 +33,10 @@ the private CheetahCloud-CICD register (record HP-10).
 | `python ml/test_mobile_browser.py` | Photo import, inspection, saving |
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |
 | `python ml/test_collection_browser.py` | Edit, measure, search, back up, delete, restore |
-| `python site/build.py`, `python ml/test_site.py` | Website pages, links and layout |
+| `python site/build.py`, `python ml/test_site.py` | Builds the website into `web-dist` (commit it with the source), then checks pages, links and layout |
 | `python ml/test_offline_browser.py` | Installed web version with the server gone |
 | `python ml/test_billing_browser.py dist dist-billing` | Purchase journey with a pretend store. Runs in CI |
 | `python ml/detector/compare.py <old.pt> <new.pt>` | Two detectors on the same photos, by size, shade and subject. Needs the private photo cache |
-| `site/deploy/test.sh <caddy>` | Website release cycle: install, bad checksum, broken release, rollback, headers. Linux or macOS only, runs in CI |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
 | `npm run build:bundles` | iOS and Android JavaScript bundles |
 | `python -m pytest ml/test_evaluate_photos.py` | Evaluation script, run from the repository root |

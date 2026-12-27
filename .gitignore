@@ -45,5 +45,4 @@ coverage/
 
 # Web copies of the detector and its runtime (made by scripts/copy-web-runtime.mjs)
 public/ort/
-site/dist/
 dist-billing/

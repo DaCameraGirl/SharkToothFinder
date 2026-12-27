@@ -1,8 +1,13 @@
-"""Build the website into site/dist. Plain files, no scripts, no trackers. Usage: python site/build.py"""
+"""Build the website into web-dist. Plain files, no scripts, no trackers. Usage: python site/build.py
+
+web-dist is committed, because the hosting platform copies that folder from main. Never edit it by hand.
+"""
 import pathlib, shutil
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / 'dist'
+OUT = HERE.parent / 'web-dist'
+WEB_APP = 'https://dacameragirl.github.io/SharkToothFinder/'
+POLICY = "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
 ISSUES = 'https://github.com/DaCameraGirl/SharkToothFinder/issues'
 
 
@@ -11,6 +16,8 @@ def page(title, description, body):
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{POLICY}">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
@@ -121,6 +128,8 @@ SUPPORT = f'''
 <p>On the old phone, open My finds, tap Backup, then Make a backup. Save the file somewhere you can reach from the new phone, then tap Restore a backup there.</p>
 <h2>The camera stays black</h2>
 <p>Close other apps that use the camera. If you said no to camera access before, the scanner shows a button that opens your settings.</p>
+<h2>Reading a photo on a Windows computer</h2>
+<p>There is no Windows program. Open the <a href="{WEB_APP}">web test version</a> in Edge or Chrome and choose Install from the address bar or the browser menu. After the first visit it also works offline. Finds saved there stay in that browser, separate from your phone.</p>
 <h2>Something else</h2>
 <p><a href="{ISSUES}">Report a problem</a> on our project page. That page is public, so do not post locations or private photos.</p>
 </div></div>'''
@@ -128,7 +137,7 @@ SUPPORT = f'''
 if __name__ == '__main__':
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(HERE / 'img', OUT / 'img')
-    shutil.copy(HERE / 'style.css', OUT)
+    (OUT / 'style.css').write_text((HERE / 'style.css').read_text(encoding='utf8'), encoding='utf8', newline='\n')
     pages = {
         'index': ('Shark Tooth Finder', 'A phone app that marks likely fossil shark teeth on the surface of the sand.', HOME),
         'privacy': ('Privacy, Shark Tooth Finder', 'Photos, finds and locations stay on your device.', PRIVACY),
@@ -136,7 +145,8 @@ if __name__ == '__main__':
         'support': ('Support, Shark Tooth Finder', 'Help with Shark Tooth Finder.', SUPPORT),
     }
     for name, (title, description, body) in pages.items():
-        (OUT / f'{name}.html').write_text(page(title, description, body), encoding='utf8')
-    (OUT / 'healthz').write_text('ok\n')
-    (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\n')
+        folder = OUT if name == 'index' else OUT / name  # /privacy is served from privacy/index.html
+        folder.mkdir(exist_ok=True)
+        (folder / 'index.html').write_text(page(title, description, body), encoding='utf8', newline='\n')
+    (OUT / 'robots.txt').write_text('User-agent: *\nAllow: /\n', newline='\n')
     print(sorted(p.name for p in OUT.iterdir()))

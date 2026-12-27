@@ -2,13 +2,13 @@
 import functools, http.server, pathlib, re, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
-DIST = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'dist'
+DIST = pathlib.Path(__file__).resolve().parent.parent / 'web-dist'
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def translate_path(self, path):
         found = pathlib.Path(super().translate_path(path))
-        return str(found if found.exists() or found.suffix else found.with_suffix('.html'))
+        return str(found if found.is_file() else found / 'index.html')  # the same rule as the hosting platform
 
     def log_message(self, *args):
         pass
@@ -24,6 +24,7 @@ with sync_playwright() as p:
     for width in (360, 1280):
         page = browser.new_page(viewport={'width': width, 'height': 860})
         page.on('request', lambda r: r.url.startswith(base) or problems.append(f'outside request {r.url}'))
+        page.on('console', lambda m: m.type != 'error' or problems.append(f'console: {m.text}'))
         page.on('response', lambda r: r.status < 400 or problems.append(f'{r.status} {r.url}'))
         for path in ('/', '/privacy', '/terms', '/support'):
             page.goto(base + path, wait_until='networkidle')
@@ -32,10 +33,12 @@ with sync_playwright() as p:
             if page.locator('h1').count() != 1 or page.locator('img:not([alt])').count():
                 problems.append(f'{path} heading or image text missing')
             for href in page.eval_on_selector_all('a', 'a => a.map(x => x.getAttribute("href"))'):
-                if href.startswith('/') and not (DIST / (re.sub(r'#.*', '', href).strip('/') or 'index')).with_suffix('.html').exists():
+                if href.startswith('/') and not (DIST / re.sub(r'#.*', '', href).strip('/') / 'index.html').exists():
                     problems.append(f'{path} broken link {href}')
             if shots:
                 page.screenshot(path=str(shots / f"site{path.strip('/') or 'home'}_{width}.png"), full_page=True)
+    if browser.new_page().goto(base + '/no-such-page').status != 404:
+        problems.append('a missing page does not say so')
     browser.close()
 print('\n'.join(sorted(set(problems))) or 'Website OK')
 sys.exit(bool(problems))
