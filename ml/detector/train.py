@@ -1,4 +1,5 @@
-"""Train ToothNet on CPU at low priority. Usage: train.py <run-name> <steps> [--from checkpoint] [--lr 1e-3] [--batch 16]"""
+"""Train ToothNet on CPU at low priority. Usage: train.py <run-name> <steps> [--from checkpoint] [--lr 1e-3] [--batch 16]
+Run the same command again to go on after an interruption."""
 import argparse, concurrent.futures as cf, ctypes, math, os, sys, time
 import cv2
 import numpy as np
@@ -22,8 +23,9 @@ G = data.size // STRIDE
 net = ToothNet(pretrained=not a.start)
 if a.start:
     load(a.start, net)
+net.s4.requires_grad_(False)  # finds plain edges, already trained, and holds the most memory per step
 ema = {k: v.clone() for k, v in net.state_dict().items()}
-back = [p for n, p in net.named_parameters() if n.startswith(('s4', 's8', 's16', 's32'))]
+back = [p for n, p in net.named_parameters() if n.startswith(('s8', 's16', 's32'))]
 new = [p for n, p in net.named_parameters() if not n.startswith(('s4', 's8', 's16', 's32'))]
 opt = torch.optim.AdamW([{'params': back, 'lr': a.lr * 0.3}, {'params': new, 'lr': a.lr}], weight_decay=0.02)
 sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda i: min(1, (i + 1) / 60) * (0.02 + 0.98 * 0.5 * (1 + math.cos(math.pi * i / a.steps))))
@@ -66,13 +68,21 @@ def loss_fn(heat, box, th, tb, tw):
 
 out = CACHE / 'runs'
 out.mkdir(exist_ok=True)
+state, first = out / f'{a.name}.state', 0
+if state.exists():
+    s = torch.load(state, map_location='cpu')
+    assert s['args'] == vars(a), 'This run was started with other settings'
+    first, ema = s['step'], s['ema']
+    net.load_state_dict(s['net']); opt.load_state_dict(s['opt']); sched.load_state_dict(s['sched'])
+    del s
+    print('continuing from step', first, flush=True)
 t0, log = time.time(), []
 with cf.ThreadPoolExecutor(1) as ex:
-    queue = [ex.submit(batch, i) for i in range(3)]
-    net.train()
-    for i in range(a.steps):
+    queue = [ex.submit(batch, i) for i in range(first, first + 2)]
+    net.train(); net.s4.eval()
+    for i in range(first, a.steps):
         x, th, tb, tw = queue.pop(0).result()
-        queue.append(ex.submit(batch, i + 3))
+        queue.append(ex.submit(batch, i + 2))
         c, g = loss_fn(*net(x), th, tb, tw)
         opt.zero_grad(set_to_none=True)
         (c + 1.5 * g).backward()
@@ -84,6 +94,8 @@ with cf.ThreadPoolExecutor(1) as ex:
         log.append((c.item(), g.item()))
         if i % 25 == 24:
             m = np.mean(log[-25:], 0)
-            print(f'{i + 1}/{a.steps} center {m[0]:.3f} box {m[1]:.3f} {(time.time() - t0) / (i + 1):.2f}s per step', flush=True)
-        if i % 100 == 99 or i == a.steps - 1:
+            print(f'{i + 1}/{a.steps} center {m[0]:.3f} box {m[1]:.3f} {(time.time() - t0) / (i + 1 - first):.2f}s per step', flush=True)
+        if i % 50 == 49 or i == a.steps - 1:
             torch.save(ema, out / f'{a.name}.pt')
+            torch.save({'args': vars(a), 'step': i + 1, 'ema': ema, 'net': net.state_dict(), 'opt': opt.state_dict(), 'sched': sched.state_dict()}, out / 'part.tmp')
+            os.replace(out / 'part.tmp', state)  # a stop while saving never damages the last good copy

@@ -1,5 +1,5 @@
 """Training samples: real tooth cutouts pasted onto real beach photos, next to shell and debris cutouts pasted the same way."""
-import json, pathlib, zlib
+import json, pathlib, zlib, tempfile
 import cv2
 import numpy as np
 
@@ -50,6 +50,20 @@ class Synth:
         # Places in the training photos where an earlier model saw teeth that are not there (made by mine.py).
         self.hard = [np.fromfile(p, np.uint8) for p in sorted((CACHE / 'hard').glob('*.jpg'))]
         self.debris = [self._load(p, 200) for p in sorted((CACHE / 'cut_debris').glob('*.png')) if p.name.split('@')[0] in keep]
+        self._to_disk()
+
+    def _to_disk(self):
+        """Moves the packed pictures into one temporary file, so Windows can drop them from memory when it is short."""
+        f = tempfile.TemporaryFile(dir=CACHE)
+        lists = [self.bg, self.teeth, self.hard, self.debris]
+        for x in lists:
+            for a in x:
+                f.write(np.ravel(a).tobytes())
+        f.flush()
+        packed, at = np.memmap(f, np.uint8, 'r'), 0
+        for x in lists:
+            for i, a in enumerate(x):
+                x[i], at = packed[at:at + a.size], at + a.size
 
     @staticmethod
     def _load(path, cap):
@@ -57,7 +71,8 @@ class Synth:
         im = cv2.copyMakeBorder(im, 3, 3, 3, 3, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
         im[..., 3] = cv2.erode(im[..., 3], np.ones((3, 3), np.uint8))  # trim the pale rim left by the white tray
         k = cap / max(im.shape[:2])
-        return cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else im
+        im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA) if k < 1 else im
+        return cv2.imencode('.png', im)[1].ravel()  # kept packed, because thousands of these fill the memory
 
     def tooth(self, r, size):
         """A third from the trays of small worn teeth, the rest from the more detailed museum specimens.
@@ -114,6 +129,8 @@ class Synth:
         return np.dstack([np.clip(tex * r.uniform(0.2, 1.3), 0, 255).astype(np.uint8), m])
 
     def transform(self, rgba, r, long_side):
+        if rgba.ndim == 1:
+            rgba = cv2.imdecode(rgba, cv2.IMREAD_UNCHANGED)
         h, w = rgba.shape[:2]
         k = long_side / max(h, w)
         m = cv2.getRotationMatrix2D((w / 2, h / 2), r.uniform(0, 360), k)
