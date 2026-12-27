@@ -1,6 +1,7 @@
 // Verifies the permissions that the config plugins actually generate for iOS and
 // Android. A plugin option can silently remove a permission another feature needs.
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const json = execSync('npx expo config --type introspect --json', {
   encoding: 'utf8',
@@ -59,6 +60,14 @@ for (const platform of ['android', 'ios']) {
   check(linked.dependencies['onnxruntime-react-native'], `The detector is not registered on ${platform}`);
 }
 
+// Expo ships this module precompiled, which would ignore the patch that keeps photos and
+// live frames from waiting at background priority on iPhones.
+const { expo } = JSON.parse(readFileSync('package.json', 'utf8'));
+check(
+  expo?.autolinking?.ios?.buildFromSource?.includes('expo-image-manipulator') &&
+    readFileSync('node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift', 'utf8').includes('.userInitiated'),
+  'iPhone photo loading would run at background priority'
+);
 check(!config.experiments?.baseUrl, 'Phone builds have a web address prefix, which breaks the iOS build');
 
 if (problems.length) {

@@ -5,7 +5,7 @@ Updated 2026-12-26. Not in any store. Never run on a real phone.
 ## Done
 
 - **Trained detector** (2.1.0) for live scanning and photos, running on the device on iOS, Android and web.
-- **Native builds** of both apps on GitHub. On an Android emulator the app scans live for 30 seconds and marks a tooth in a photo. On an iPhone simulator it also marks a tooth in a photo. The first photo took 55 seconds there, nearly all of it loading and starting graphics on a slow virtual Mac, with about 50 ms per detector read. Time this on a real iPhone. A simulator has no camera, so live scanning on iPhone is untested.
+- **Native builds** of both apps on GitHub. On an Android emulator the app scans live for 30 seconds and marks a tooth in a photo. On an iPhone simulator it also marks a tooth in a photo. Photo loading there stalled at Expo's background priority, in one run for over four minutes, so it now runs at normal priority. Detector reads take about 50 ms there. A simulator has no camera, so live scanning on iPhone is untested.
 - **Finds**: edit, tags, search, sort, favorites, measuring with a coin, backup and restore, offline map with location off by default.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
