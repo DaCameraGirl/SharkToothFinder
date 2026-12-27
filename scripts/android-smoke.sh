@@ -51,6 +51,13 @@ tap_match() { # taps the first element whose text or description matches
   set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 tap "Pause Scan"; sleep 2
+# A freshly started phone can take a minute to list new photos.
+listed=
+for i in $(seq 1 60); do
+  case "$(adb shell content query --uri content://media/external/images/media --projection _display_name)" in *tooth.jpg*) listed=1; break;; esac
+  sleep 3
+done
+[ -n "$listed" ] || report "The emulator never listed the test photo"
 tap "Photo" || report "There was no Photo button"
 sleep 6; shot picker
 tap_match "Photo taken" || report "The photo was not in the picker"
