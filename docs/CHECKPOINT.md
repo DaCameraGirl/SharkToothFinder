@@ -8,6 +8,7 @@ Updated 2026-12-27. Not in any store. Never run on a real phone.
 - **Finds**: edit, tags, search, sort, favorites, measuring with a coin, side by side comparison, a search for repeated photos, backup and restore, private offline map with location off by default.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
+- **Icon and splash screen**, and first-use instructions.
 - **Website** in `site/`: home, privacy, terms, support. Not deployed. Release, rollback and health check scripts are in `site/deploy`, and the port request is register PR 33.
 - **Web version** can be installed from Edge or Chrome on Windows and works offline after the first visit. There is no separate Windows program.
 - **Plus** (paid upgrade) is prepared with purchases off. Normal builds show nothing and have no limit. See `BILLING_SETUP.md`.
@@ -24,7 +25,7 @@ Release builds, run by the "Native test builds" workflow. None of this is a real
 | Photo import, box on the tooth | Yes | Yes |
 | Save, restart, find still there | Yes | Yes |
 | Repeats and side by side | Yes | Yes |
-| Measure with a coin | Not tested | In the test, result pending |
+| Measure with a coin | Added to the test, result pending | A bug cleared the points. Fixed, result pending |
 | Restore a backup from a file | Yes | Not tested |
 | Offer a backup for saving | Yes | Not tested |
 | Map shows a restored find | Yes | Opens |

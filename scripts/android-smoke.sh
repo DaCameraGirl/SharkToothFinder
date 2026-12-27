@@ -103,6 +103,24 @@ adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/
 wait_for "My finds"; tap "My finds"
 wait_for "2 finds on 1 day"; shot finds
 echo "Both finds were still there after a restart"
+# Measures one find against a made-up coin. Four taps must stay in place and give a length.
+scroll_to() { # moves down until this text can be tapped
+  for _ in $(seq 1 10); do screen | grep -q "text=\"$1\"" && return 0; adb shell input swipe 500 1500 500 900 400; sleep 1; done
+  shot missing; report "Could not scroll to: $1"
+}
+tap_match "Open Find from"; wait_for "Edit find"
+scroll_to "Measure with a coin in the photo"; tap "Measure with a coin in the photo"; wait_for "Tap one edge of the coin"; sleep 2
+box=$(screen | tr '>' '\n' | grep 'content-desc="Photo to measure"' | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   ')
+[ -n "$box" ] || report "The photo to measure was not on the screen"
+read -r x1 y1 x2 y2 <<< "$box"
+for at in "30 50" "60 50" "45 30" "45 70"; do
+  read -r px py <<< "$at"
+  adb shell input tap $((x1 + (x2 - x1) * px / 100)) $((y1 + (y2 - y1) * py / 100)); sleep 1
+done
+wait_for "About [0-9.]+ mm"; shot measure
+scroll_to "Use this length"; tap "Use this length"; sleep 2
+scroll_to "Save changes"; tap "Save changes"; wait_for "[^\"]*about [0-9.]+ mm"
+echo "Measuring with a coin worked"
 tap "Look for repeats"; wait_for "These photos look alike"
 tap "Compare two"; sleep 1
 for y in $(screen | tr '>' '\n' | grep 'content-desc="Pick ' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | tr '][,' '   ' | awk '{print int(($1+$3)/2) "," int(($2+$4)/2)}'); do
