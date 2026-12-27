@@ -9,7 +9,7 @@ Updated 2026-12-27. Not in any store. Never run on a real phone.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
 - **Icon and splash screen**, and first-use instructions.
-- **Website** in `site/`: home, privacy, terms, support. Not deployed. Release, rollback and health check scripts are in `site/deploy`, and the port request is register PR 33.
+- **Website** in `site/`: home, privacy, terms, support. Built into `web-dist` for the CheetahCloud hosting platform, which handles releases, health checks and rollback. Not deployed. Going public needs the owner's approval in the hosting manifest.
 - **Web version** can be installed from Edge or Chrome on Windows and works offline after the first visit. There is no separate Windows program.
 - **Plus** (paid upgrade) is prepared with purchases off. Normal builds show nothing and have no limit. See `BILLING_SETUP.md`.
 - **Drafts for the owner**: `PRICING_PROPOSAL.md`, `STORE_LISTING.md`.
@@ -86,7 +86,7 @@ One early checkpoint was also tried on the December 4 photos, so that row is not
 
 1. Finish the small-tooth detector. Training continues with `train.py`, which goes on after an interruption when the same command is run again. Compare with `compare.py` on `val`, then score `test` once. Replace 2.1.0 only if it is better, and keep the old model in `assets/model` history for rollback.
 2. Test on real phones.
-3. Deploy the website after the infrastructure owner answers.
+3. Private preview of the website on CheetahCloud, then publish after the owner approves.
 4. After pricing approval: store products, then sandbox tests on both stores.
 
 ## Needed from the owner
