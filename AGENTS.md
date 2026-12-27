@@ -19,6 +19,7 @@ the private CheetahCloud-CICD register (record HP-10).
 - Training scenes are composites. Never report a score from them.
 - `patches/` fixes the detector runtime for both phones and raises the priority of iPhone photo loading. If either version changes, redo the patch and rerun the native builds. Expo modules are precompiled on iOS, so a patched one must be listed under `expo.autolinking.ios.buildFromSource` in `package.json`.
 - The web address prefix is set only by `npm run build:web`. In a phone build it breaks iOS.
+- Purchases stay off. `BILLING_ON` is true only in test builds, and turning it on for everyone needs Angela's approval.
 - Do not add Ultralytics YOLO or other AGPL code.
 
 ## Checks
@@ -27,12 +28,15 @@ the private CheetahCloud-CICD register (record HP-10).
 |---|---|
 | `npm run typecheck`, `npm test` | Types and logic |
 | `npm run check:native` | Permissions generated for iOS and Android |
-| Native test builds (GitHub) | Compiles both apps. Both must mark a tooth in a photo. Android also scans live; an iPhone simulator has no camera. Push to a `ci/` branch to start it |
+| Native test builds (GitHub) | Compiles both apps and walks through scanning, saving, comparing, backup and permissions. Android also scans live with a picture as its camera; an iPhone simulator has no camera. Push to a `ci/` branch to start it |
 | `npm run build:web` | Web build, needed by the browser checks |
 | `python ml/test_mobile_browser.py` | Photo import, inspection, saving |
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |
 | `python ml/test_collection_browser.py` | Edit, measure, search, back up, delete, restore |
 | `python site/build.py`, `python ml/test_site.py` | Website pages, links and layout |
+| `python ml/test_offline_browser.py` | Installed web version with the server gone |
+| `python ml/test_billing_browser.py dist dist-billing` | Purchase journey with a pretend store. Runs in CI |
+| `python ml/detector/compare.py <old.pt> <new.pt>` | Two detectors on the same photos, by size, shade and subject. Needs the private photo cache |
 | `site/deploy/test.sh <caddy>` | Website release cycle: install, bad checksum, broken release, rollback, headers. Linux or macOS only, runs in CI |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
 | `npm run build:bundles` | iOS and Android JavaScript bundles |

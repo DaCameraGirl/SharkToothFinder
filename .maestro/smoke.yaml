@@ -24,9 +24,79 @@ appId: com.dacameragirl.sharktoothfinder
     visible: ".*Likely tooth.*"
     timeout: 120000
 - takeScreenshot: smoke/photo
+# Save the same tooth twice, restart, and expect both finds.
+- repeat:
+    times: 2
+    commands:
+      - tapOn: ".*Likely tooth.*"
+      - extendedWaitUntil:
+          visible: "Save to my finds"
+          timeout: 15000
+      - waitForAnimationToEnd
+      - tapOn: "Save to my finds"
+      - extendedWaitUntil:
+          visible: "Saved .*"
+          timeout: 15000
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "My finds"
+    timeout: 60000
 - tapOn: "My finds"
-- assertVisible: "No finds yet"
+- assertVisible: "2 finds on 1 day.*"
 - takeScreenshot: smoke/finds
+# Measure one of them against a made-up coin, and expect the length in the list.
+- tapOn:
+    text: "Open Find from.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Edit find"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Measure with a coin in the photo"
+- tapOn: "Measure with a coin in the photo"
+- extendedWaitUntil:
+    visible: "Tap one edge of the coin."
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    point: "30%,60%"
+- tapOn:
+    point: "55%,60%"
+- tapOn:
+    point: "42%,55%"
+- tapOn:
+    point: "42%,72%"
+- assertVisible: "About .* mm.*"
+- takeScreenshot: smoke/measure
+- scrollUntilVisible:
+    element: "Use this length"
+- tapOn: "Use this length"
+- scrollUntilVisible:
+    element: "Save changes"
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: ".*about .* mm.*"
+    timeout: 15000
+- tapOn: "Look for repeats"
+- extendedWaitUntil:
+    visible: "These photos look alike.*"
+    timeout: 20000
+- tapOn: "Compare two"
+- tapOn:
+    text: "Pick Find from.*"
+    index: 0
+- tapOn:
+    text: "Pick Find from.*"
+    index: 1
+- extendedWaitUntil:
+    visible: "Zoom both"
+    timeout: 15000
+- tapOn: "2x"
+- waitForAnimationToEnd
+- takeScreenshot: smoke/compare
+- tapOn: "Close"
 - tapOn: "Map"
 - assertVisible: "Where I found them"
 - tapOn: "Guide"

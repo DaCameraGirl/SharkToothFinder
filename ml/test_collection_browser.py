@@ -132,12 +132,38 @@ def main() -> None:
         restore(files[1], "1 find added, 0 already here.")
         page.reload()
         after = stored()
+
+        # Repeats and comparing: the same photo saved twice and a different one
+        other = io.BytesIO()
+        sand_with_teeth(400, 300, [(90, 170, 90)]).save(other, "JPEG")
+        first = old_find()
+        extra = {"id": "find_c", "title": "Different", "photoUri": "data:image/jpeg;base64," + base64.b64encode(other.getvalue()).decode()}
+        three = [first, first | {"id": "find_b", "title": "Copy"}, first | extra]
+        page.evaluate("([k, v]) => localStorage.setItem(k, v)", [KEY, json.dumps(three)])
+        page.reload()
+        page.get_by_role("button", name="My finds").click()
+        page.get_by_label("Open Different").wait_for()
+        page.get_by_text("Look for repeats").click()
+        page.get_by_text("These photos look alike.").wait_for()
+        assert page.get_by_label("Open Different").count() == 0 and page.get_by_label("Open Copy").count() == 1
+        page.get_by_text("Compare two").click()
+        page.get_by_label("Pick Old find").click()
+        page.get_by_label("Pick Copy").click()
+        page.get_by_text("Zoom both").wait_for()
+        page.get_by_role("button", name="2x").click()
+        for name in ("Old find", "Copy"):
+            page.get_by_label(f"Photo of {name}").wait_for()
+        shot("compare")
+        page.get_by_role("button", name="Close").click()
+        page.get_by_text("Look for repeats").click()
+        page.get_by_label("Pick Different").wait_for()
+        assert len(stored()) == 3
         browser.close()
     httpd.shutdown()
 
     assert after == [edited | {"favorite": True, "updatedAtIso": after[0]["updatedAtIso"]}], "restored find differs"
     assert not errors, errors
-    print("Collection journey passed: edit, measure, search, backup, delete, restore")
+    print("Collection journey passed: edit, measure, search, backup, delete, restore, repeats, compare")
 
 
 if __name__ == "__main__":

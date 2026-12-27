@@ -77,7 +77,7 @@ def main() -> None:
         tooth_x, tooth_y = tooth_centre_on_screen(page.screenshot(), view)
         page.get_by_role("button", name="Start Scan").click()
 
-        target = page.get_by_label("Inspect candidate T-01")
+        target = page.get_by_test_id("mark-T-01")
         target.wait_for(timeout=45000)
         page.wait_for_timeout(1500)
         if shots:
@@ -88,7 +88,7 @@ def main() -> None:
             round(box["x"] + box["width"] / 2 - tooth_x),
             round(box["y"] + box["height"] / 2 - tooth_y),
         )
-        tracks = page.get_by_label("Inspect candidate").count()
+        tracks = page.get_by_label("Look closer").count()
 
         target.click()
         page.get_by_text("Save to my finds").wait_for()

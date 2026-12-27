@@ -1,18 +1,24 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { File, FileMode, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 /** iOS and Android implementation. Works in pieces so memory use stays small. */
 
 export async function saveBackupFile(name: string, lines: AsyncIterable<string>): Promise<void> {
-  const file = new File(Paths.cache, name);
-  file.create({ overwrite: true });
+  // Sharing can end before the other app has read the file, so it is not deleted afterwards.
+  // Only the newest backup is kept here, and the system may clear this folder.
+  const folder = new Directory(Paths.cache, 'backup');
+  if (folder.exists) folder.delete();
+  folder.create({ intermediates: true });
+  const file = new File(folder, name);
+  file.create();
   try {
     for await (const line of lines) await file.write(line, { append: true });
     if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
     await Sharing.shareAsync(file.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Save your backup' });
-  } finally {
+  } catch (error) {
     if (file.exists) file.delete();
+    throw error;
   }
 }
 

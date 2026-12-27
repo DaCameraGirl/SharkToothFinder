@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Intro } from '@/components/Intro';
+import { Button } from '@/components/ui';
+import { PlusModal } from '@/components/PlusModal';
 import { CollectionScreen } from '@/screens/CollectionScreen';
 import { DiscoveryMapScreen } from '@/screens/DiscoveryMapScreen';
 import { GuideScreen } from '@/screens/GuideScreen';
@@ -12,6 +14,10 @@ import {
   loadCollection,
   upsertCollectionEntry,
 } from '@/services/collectionStore';
+import { BILLING_ON } from '@/data/billing';
+import { FREE_FINDS, maySaveNew, StoredPlus } from '@/services/entitlement';
+import { loadPlus, plusIsActive, refreshPlus } from '@/services/plusStore';
+import { SaveLimitError } from '@/services/saveLimit';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, ScannerSettings } from '@/services/scannerSettings';
 import { deletePhoto } from '@/services/photoStore';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -30,6 +36,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabKey>('scan');
   const [collection, setCollection] = useState<CollectionEntry[]>([]);
 
+  const [plus, setPlus] = useState<StoredPlus | null>(null);
+  const [plusOpen, setPlusOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   /** Null until read from storage, so the first screen does not flash. */
   const [prefs, setPrefs] = useState<ScannerSettings | null>(null);
@@ -39,6 +47,12 @@ export default function App() {
       .then(setCollection)
       .catch(() => setLoadFailed(true));
     void loadSettings().then(setPrefs);
+    if (BILLING_ON) {
+      void loadPlus().then(async (known) => {
+        setPlus(known);
+        setPlus(await refreshPlus(known));
+      });
+    }
   }, []);
 
   const changePrefs = (change: Partial<ScannerSettings>) => {
@@ -48,6 +62,10 @@ export default function App() {
   };
 
   const handleAddEntry = async (entry: CollectionEntry) => {
+    const isNew = !collection.some((c) => c.id === entry.id);
+    if (isNew && !maySaveNew({ billingOn: BILLING_ON, plus: plusIsActive(plus), finds: collection.length })) {
+      throw new SaveLimitError(`You have ${FREE_FINDS} finds, the most without Plus. This one was not saved. Tap Plus at the top to keep more.`);
+    }
     const next = await upsertCollectionEntry(entry);
     setCollection(next);
   };
@@ -65,6 +83,7 @@ export default function App() {
         <StatusBar style="light" />
         <View style={styles.header}>
           <Text style={styles.brand}>Shark Tooth Finder</Text>
+          {BILLING_ON ? <Button label="Plus" onPress={() => setPlusOpen(true)} /> : null}
         </View>
 
         {loadFailed ? (
@@ -93,6 +112,18 @@ export default function App() {
         </View>
 
         {prefs && !prefs.introSeen ? <Intro onDone={() => changePrefs({ introSeen: true })} /> : null}
+
+        {plusOpen ? (
+          <PlusModal
+            plus={plus}
+            onRefresh={async () => {
+              const next = await refreshPlus(plus);
+              setPlus(next);
+              return next;
+            }}
+            onClose={() => setPlusOpen(false)}
+          />
+        ) : null}
 
         {/* One-handed bottom navigation bar */}
         <View style={styles.tabBar}>

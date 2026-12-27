@@ -17,6 +17,7 @@ look closer.
 - Works without a signal. Pictures are examined on your phone
 - Look closer, and measure a tooth against a coin
 - Save finds with a photo, date, notes and tags
+- Compare two finds side by side, and look for repeated photos
 - See where you found them on a private offline map
 - Back up your finds to a file you control
 - No account, no ads, no tracking
@@ -45,7 +46,10 @@ position" is tapped.
 ## Screenshots needed
 
 Take these on real devices or official simulators, not from the web version: scanning, a closer look, measuring with a
-coin, My finds, the map. Sizes: 6.9 inch iPhone, 13 inch iPad, Android phone, plus a 1024 x 500 Google feature graphic.
+coin, My finds, the map. Sizes: 6.9 inch iPhone, 13 inch iPad, Android phone.
+
+Ready in `store/`: the Google feature graphic (1024 x 500) and the 512 px icon, both drawn by `scripts/make-icons.py`.
+The phone tests also save screens at 1080 x 2400 (Android) that can be used once the final detector is in.
 
 ## Open decisions for the owner
 

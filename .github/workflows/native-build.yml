@@ -4,7 +4,7 @@ name: Native test builds
 # debug key: it is for testing on a phone, not for release.
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: [main, "ci/**", "!ci/release*"]
   pull_request:
     paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
@@ -69,7 +69,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/ml/fixtures/tooth-on-sand.jpg
           script: bash scripts/android-smoke.sh app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
@@ -102,7 +102,7 @@ jobs:
       - name: Open the app on a simulator
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
-          MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000 # the default is too short on a busy hosted Mac
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 420000 # the default is too short on a busy hosted Mac
           MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
         run: |
           curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
@@ -117,7 +117,14 @@ jobs:
             xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
           done
           xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/*.app
-          "$RUNNER_TEMP/maestro/bin/maestro" --device "$id" test .maestro/smoke.yaml
+          smoke() { "$RUNNER_TEMP/maestro/bin/maestro" --device "$id" test .maestro/smoke.yaml 2>&1 | tee maestro.txt; return "${PIPESTATUS[0]}"; }
+          # Tries again only when the test tool itself did not start. A failed step in the app fails the job at once.
+          smoke || {
+            grep -q "iOS driver not ready in time" maestro.txt && ! grep -q "COMPLETED" maestro.txt || exit 1
+            echo "The test tool did not start. Restarting the simulator for one more try."
+            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+            smoke
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

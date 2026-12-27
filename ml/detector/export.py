@@ -7,9 +7,9 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 import torch
-from net import ToothNet
+from net import ToothNet, load
 
-net = ToothNet(); net.load_state_dict(torch.load(sys.argv[1], map_location='cpu')); net.eval()
+net = ToothNet(); load(sys.argv[1], net); net.eval()
 x = torch.rand(1, 3, 320, 320)
 # Opset 17 and IR 8 are read by the ONNX Runtime versions used on phones and web.
 torch.onnx.export(net, x, sys.argv[2], input_names=['image'], output_names=['heat', 'box'], opset_version=17, dynamo=False)

@@ -104,7 +104,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
               <View key={sp.speciesId} style={styles.card}>
                 <Text style={styles.cardTitle}>{sp.commonName}</Text>
                 <Text style={styles.scientific}>{sp.scientificName}</Text>
-                <Text style={styles.rationale}>{sp.rationale.join(' · ')}</Text>
+                <Text style={styles.rationale}>{sp.rationale.join('. ')}</Text>
               </View>
             ))}
 

@@ -37,6 +37,12 @@ jobs:
         run: python ml/test_live_scan_browser.py
       - name: Collection journey
         run: python ml/test_collection_browser.py
+      - name: Installed web app without a network
+        run: python ml/test_offline_browser.py
+      - name: Purchase journey with a pretend store
+        run: |
+          EXPO_PUBLIC_BILLING=test WEB_OUT=dist-billing WEB_CLEAR=1 npm run build:web
+          python ml/test_billing_browser.py dist dist-billing
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

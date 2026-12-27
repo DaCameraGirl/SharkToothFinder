@@ -47,6 +47,27 @@ export function planWindows(
   return windows;
 }
 
+/** Longest side of a live camera frame. Twice the network input, so the middle can be read at full detail. */
+export const LIVE_FRAME_SIDE = MODEL_INPUT * 2;
+
+/** The middle of a live frame, where people aim, read at twice the detail of the whole frame. */
+export function centerWindow(width: number, height: number): BoundingBox | null {
+  const side = Math.max(width, height) / 2;
+  if (side < MODEL_INPUT * 0.75) return null; // too small a frame to hold more detail
+  return { x: (width - side) / 2, y: Math.max(0, (height - side) / 2), width: side, height: side };
+}
+
+/** True when a box runs into the window edge, so it may be only part of an object. */
+export function isCutByWindow(box: BoundingBox, window: BoundingBox): boolean {
+  const margin = window.width * 0.015;
+  return (
+    box.x <= window.x + margin ||
+    box.y <= window.y + margin ||
+    box.x + box.width >= window.x + window.width - margin ||
+    box.y + box.height >= window.y + window.height - margin
+  );
+}
+
 /**
  * Resamples a square window to planar RGB in 0..1. Averages when shrinking so
  * sand grain does not alias into false edges. Outside the image is mid gray.

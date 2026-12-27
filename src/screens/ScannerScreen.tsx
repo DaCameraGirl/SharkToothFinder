@@ -19,11 +19,12 @@ import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
 import { NeuralToothDetector } from '@/cv/neuralDetector';
-import { MODEL_INPUT } from '@/cv/neuralGeometry';
+import { LIVE_FRAME_SIDE } from '@/cv/neuralGeometry';
 import { ENHANCEMENT_PRESETS, enhanceFrame } from '@/cv/visualEnhancement';
 import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
-import { persistPhoto } from '@/services/photoStore';
+import { deletePhoto, persistPhoto } from '@/services/photoStore';
+import { SaveLimitError } from '@/services/saveLimit';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
 import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
 import { loadToothModel } from '@/services/toothModel';
@@ -40,8 +41,8 @@ import {
   TiledScanResult,
 } from '@/types/domain';
 
-/** Longest side analyzed live: what the detector reads in one pass. */
-const LIVE_MAX_DIM = MODEL_INPUT;
+/** Longest side analyzed live: twice what the detector reads at once, so it can look closer at the middle. */
+const LIVE_MAX_DIM = LIVE_FRAME_SIDE;
 /** Rest between live frames, which bounds heat and battery use. */
 const LIVE_REST_MS = Platform.OS === 'web' ? 200 : 350;
 /** Phones analyze photos at this longest side; browsers use full resolution. */
@@ -340,7 +341,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         };
       }
       setStatusMessage(
-        `Imported ${scanned.length} adjacent photos · ${dedup.uniqueCandidates.length} unique candidate(s), ${dedup.suppressedDuplicates.length} overlap duplicate(s).${failedNote}`
+        `${scanned.length} photos: ${describeCount(dedup.uniqueCandidates.length)}${
+          dedup.suppressedDuplicates.length ? ` ${dedup.suppressedDuplicates.length} seen in two photos.` : ''
+        }${failedNote}`
       );
     } else {
       setStatusMessage(
@@ -470,9 +473,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
   const handleSaveToCollection = async (cand: DetectionCandidate) => {
     const id = `find_${Date.now()}`;
+    let savedPhoto: string | null = null;
     try {
       const location = gpsEnabled ? await readLocation() : null;
       const photoUri = staticPhotoUri ? await persistPhoto(staticPhotoUri, id) : null;
+      savedPhoto = photoUri;
       const topSpecies = cand.speciesCandidates[0];
       const now = new Date().toISOString();
       const entry: CollectionEntry = {
@@ -500,9 +505,12 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           gpsEnabled && !location ? ' Location was not available.' : ''
         }`
       );
-    } catch {
+    } catch (error) {
       setSelectedCandidate(null);
-      setStatusMessage('This find could not be saved. Check free storage and try again.');
+      if (error instanceof SaveLimitError && savedPhoto) deletePhoto(savedPhoto);
+      setStatusMessage(
+        error instanceof SaveLimitError ? error.message : 'This find could not be saved. Check free storage and try again.'
+      );
     }
   };
 
@@ -580,19 +588,21 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           </View>
         )}
 
-        <ScannerOverlay
-          candidates={candidates}
-          selectedCandidateId={selectedCandidate?.id ?? null}
-          onSelectCandidate={handleSelectCandidate}
-          containerWidth={viewport.width}
-          containerHeight={viewport.height}
-          imageSize={{
-            width: detectionResult?.frameWidth ?? 0,
-            height: detectionResult?.frameHeight ?? 0,
-          }}
-          fit={staticPhotoUri ? 'contain' : 'cover'}
-          mirrored={!staticPhotoUri && previewMirrored}
-        />
+        {cameraVisible || staticPhotoUri ? (
+          <ScannerOverlay
+            candidates={candidates}
+            selectedCandidateId={selectedCandidate?.id ?? null}
+            onSelectCandidate={handleSelectCandidate}
+            containerWidth={viewport.width}
+            containerHeight={viewport.height}
+            imageSize={{
+              width: detectionResult?.frameWidth ?? 0,
+              height: detectionResult?.frameHeight ?? 0,
+            }}
+            fit={staticPhotoUri ? 'contain' : 'cover'}
+            mirrored={!staticPhotoUri && previewMirrored}
+          />
+        ) : null}
 
         {cameraVisible ? (
           <View style={styles.cameraControls}>
@@ -694,7 +704,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
                 setStaticPhotoUri(item.uri);
                 setDetectionResult(item.result);
                 setStatusMessage(
-                  `${item.label} (${item.result.frameWidth}x${item.result.frameHeight}) · ${item.uniqueCount} unique, ${item.duplicateCount} overlap dup.`
+                  `${item.label}: ${describeCount(item.result.candidates.length)}`
                 );
               }}
               style={[styles.batchChip, idx === activeBatchIndex && styles.batchChipActive]}

@@ -27,7 +27,10 @@ export const MeasureModal: React.FC<Props> = ({ photoUri, onUse, onClose }) => {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const onLayout = (e: LayoutChangeEvent) => {
-    setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height });
+    const { width, height } = e.nativeEvent.layout;
+    // Phones also report a layout when the photo only moves, for example because the text above it wraps.
+    if (Math.abs(width - size.width) < 1 && Math.abs(height - size.height) < 1) return;
+    setSize({ width, height });
     setPoints([]); // Points are only valid for the size they were placed at.
   };
   const onTap = (e: GestureResponderEvent) => {
@@ -108,7 +111,8 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: 56, gap: 14, paddingBottom: 40 },
   title: { color: COASTAL_THEME.colors.textPrimary, fontSize: 22, fontWeight: '800' },
   body: { color: COASTAL_THEME.colors.sand, fontSize: 15, lineHeight: 21 },
-  step: { color: COASTAL_THEME.colors.seafoam, fontSize: 16, fontWeight: '700' },
+  // Two lines are always reserved, so the photo stays still between taps.
+  step: { color: COASTAL_THEME.colors.seafoam, fontSize: 16, lineHeight: 21, minHeight: 42, fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   photo: { height: 400, backgroundColor: '#000', borderRadius: 12, overflow: 'hidden' },
 });

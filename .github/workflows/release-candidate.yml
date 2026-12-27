@@ -1,0 +1,90 @@
+name: Release candidate
+
+# Builds the files the stores need, without store signing. Signing keys stay with the owner and
+# never enter this repository. Start it by pushing a "v*" tag or a "ci/release*" branch.
+on:
+  push:
+    tags: ["v*"]
+    branches: ["ci/release*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew bundleRelease --no-daemon --console=plain
+        working-directory: android
+      - name: Check the bundle and record its SHA-256
+        run: |
+          mkdir out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/SharkToothFinder-${GITHUB_SHA::10}-unsigned.aab"
+          cd out
+          unzip -l *.aab | grep -iE "tooth[-_]?detector.*onnx" || { echo "The detector is missing"; exit 1; }
+          unzip -l *.aab | grep -E "base/lib/arm64-v8a/libonnxruntime" || { echo "The detector runtime is missing"; exit 1; }
+          # The template signs with a public debug key, which Google Play refuses. Remove it so nobody uploads it by mistake.
+          zip -q -d *.aab "META-INF/*.RSA" "META-INF/*.SF" "META-INF/MANIFEST.MF" || true
+          sha256sum *.aab | tee SHA256SUMS
+          ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-store-bundle-unsigned
+          path: out
+          retention-days: 30
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Archive for real iPhones
+        working-directory: ios
+        run: |
+          set -o pipefail
+          ws=$(ls -d *.xcworkspace)
+          xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" CODE_SIGNING_ALLOWED=NO archive | tail -n 40
+      - name: Check the app and record its SHA-256
+        run: |
+          app=$(ls -d "$RUNNER_TEMP"/app.xcarchive/Products/Applications/*.app)
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion DTSDKName MinimumOSVersion NSCameraUsageDescription ITSAppUsesNonExemptEncryption; do
+            echo "$k: $(plutil -extract $k raw "$app/Info.plist")"
+          done
+          test -f "$app/PrivacyInfo.xcprivacy" || { echo "The privacy manifest is missing"; exit 1; }
+          plutil -p "$app/PrivacyInfo.xcprivacy"
+          find "$app" -name "*.onnx" | grep . || { echo "The detector is missing"; exit 1; }
+          mkdir out
+          ditto -c -k --keepParent "$RUNNER_TEMP/app.xcarchive" "out/SharkToothFinder-${GITHUB_SHA::10}-unsigned.xcarchive.zip"
+          cd out && shasum -a 256 *.zip | tee SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-archive-unsigned
+          path: out
+          retention-days: 30

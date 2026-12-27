@@ -8,33 +8,30 @@ import cv2
 import numpy as np
 import torch
 from torchvision.ops import nms
-from net import ToothNet, decode
+from net import ToothNet, decode, load
 from synth import CACHE, HERE, negatives
 
 SCALES = (320, 640, 1280)
 
 
 def sets():
-    out = {k: [] for k in ('val_finder', 'val_negative', 'test_beach', 'test_finder', 'test_museum', 'test_specimen_sheet',
-                           'test_negative', 'test_negative_benchmark', 'test_owner_beach_scene')}
+    """`val_` sets choose models and thresholds. `test_` sets are scored once per released model.
+    `seen_` sets were scored for model 2.1.0 and never trained on, so they show change over time, not a fresh result."""
+    out = {f'{s}_{k}': [] for s in ('val', 'test') for k in ('beach', 'finder')} | {'seen_museum': []}
     for r in json.loads((HERE / 'curation' / 'finder_labels.json').read_text(encoding='utf8')):
-        key = 'test_beach' if r['setting'] == 'beach' else f"{r['split']}_finder"
-        out[key].append((CACHE / r['folder'] / f"{r['id']}.jpg", r['teeth']))
+        if r['split'] != 'train':
+            out[f"{r['split']}_{r['setting']}"].append((CACHE / r['folder'] / f"{r['id']}.jpg", r['teeth']))
     for split in ('val', 'test'):
         out[f'{split}_negative'] = [(CACHE / 'negatives' / f'{i}.jpg', []) for i in negatives(split)]
     for p in json.loads((HERE.parent / 'benchmark' / 'photos.json').read_text(encoding='utf8'))['photos']:
-        out['test_museum' if p['teeth'] else 'test_negative_benchmark'].append(
-            (CACHE.parent / 'benchmark' / f"{p['id']}.jpg", [[t['x'], t['y'], t['width'], t['height']] for t in p['teeth']]))
-    rows = CACHE / 'rf100' / 'rows.json'
-    if rows.exists():
-        for r in json.loads(rows.read_text())[::4]:
-            out['test_specimen_sheet'].append((CACHE / 'rf100' / 'img' / f"{r['id']}.jpg", [[b[0] / r['w'], b[1] / r['h'], b[2] / r['w'], b[3] / r['h']] for b in r['boxes']]))
-    out['test_owner_beach_scene'] = [(p, []) for p in sorted((HERE.parent / 'datasets' / 'raw' / 'dec04_2026').glob('*.jpeg'))]
+        if p['teeth']:
+            out['seen_museum'].append((CACHE.parent / 'benchmark' / f"{p['id']}.jpg", [[t['x'], t['y'], t['width'], t['height']] for t in p['teeth']]))
+    out['seen_owner_beach'] = [(p, []) for p in sorted((HERE.parent / 'datasets' / 'raw' / 'dec04_2026').glob('*.jpeg'))]
     return {k: v for k, v in out.items() if v}
 
 
 @torch.inference_mode()
-def detect(net, path, score_min=0.08, scales=SCALES):
+def detect(net, path, score_min=0.15, scales=SCALES):
     im = cv2.imread(str(path))[..., ::-1]
     H, W = im.shape[:2]
     found, used = [], set()
@@ -103,7 +100,7 @@ if __name__ == '__main__':
     if os.name == 'nt':
         ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x00004000)
     torch.set_num_threads(3)
-    net = ToothNet(); net.load_state_dict(torch.load(a.ckpt, map_location='cpu')); net.eval()
+    net = ToothNet(); load(a.ckpt, net); net.eval()
     raw, t0, n = {}, time.time(), 0
     for name, items in sets().items():
         if a.sets and name not in a.sets.split(','):
