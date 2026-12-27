@@ -17,11 +17,10 @@ appId: com.dacameragirl.sharktoothfinder
     - "../ml/fixtures/tooth-on-sand.jpg"
 - tapOn: "Photo"
 - waitForAnimationToEnd
-- takeScreenshot: smoke/picker
 - tapOn:
-    text: "Photo, .*"
-    index: 0
-- tapOn: "Add"
+    # Only the photo added today is dated without a year.
+    text: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:.*"
+- tapOn: "Add|Done"
 - extendedWaitUntil:
     visible: ".*Likely tooth.*"
     timeout: 60000
