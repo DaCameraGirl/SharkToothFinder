@@ -97,12 +97,6 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
               {TIER_TEXT[t].name}
             </Text>
             <Text style={pageText.body}>{TIER_TEXT[t].line}</Text>
-            {COMPARISON.filter((c) => c.plus === (t === 'plus')).map((c) => (
-              <View key={c.label}>
-                <Text style={pageText.strong}>{c.label}</Text>
-                <Text style={pageText.small}>{c.detail}</Text>
-              </View>
-            ))}
             {!preview && change === 'same' ? <Text style={styles.yours}>This is your plan.</Text> : null}
             {!preview && offer && change !== 'same' ? (
               <View style={styles.buy}>
@@ -131,6 +125,29 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
           {message}
         </Text>
       ) : null}
+      <View>
+        <View style={styles.tableRow}>
+          <Text style={[pageText.heading, styles.feature]} accessibilityRole="header">
+            What you get
+          </Text>
+          <Text style={styles.tick}>Plus</Text>
+          <Text style={styles.tick}>Pro</Text>
+        </View>
+        {COMPARISON.map((c) => (
+          <View key={c.label} style={styles.tableRow} accessible accessibilityLabel={`${c.label}, in ${c.plus ? 'Plus and Pro' : 'Pro only'}. ${c.detail}`}>
+            <View style={styles.feature}>
+              <Text style={pageText.strong}>{c.label}</Text>
+              <Text style={pageText.small}>{c.detail}</Text>
+            </View>
+            <Text style={styles.tick}>{c.plus ? '✓' : ''}</Text>
+            <Text style={styles.tick}>✓</Text>
+          </View>
+        ))}
+        <Text style={[pageText.small, styles.always]}>
+          Always open, also without a membership: your saved finds, table and data export, backup, the plain map, the guide and help.
+        </Text>
+      </View>
+
       {!preview ? (
         <View style={styles.actions}>
           <Text style={pageText.small}>
@@ -163,4 +180,8 @@ const styles = StyleSheet.create({
   price: { color: C.textPrimary, fontSize: 20, fontWeight: '800' },
   message: { color: C.sand, fontSize: 16, lineHeight: 23, fontWeight: '600' },
   actions: { gap: 10 },
+  tableRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border },
+  feature: { flex: 1 },
+  tick: { width: 44, color: C.seafoam, fontSize: 17, fontWeight: '800', textAlign: 'center' },
+  always: { marginTop: 12 },
 });

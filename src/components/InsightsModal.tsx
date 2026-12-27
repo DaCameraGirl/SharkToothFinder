@@ -15,13 +15,12 @@ const Columns: React.FC<{ data: Count[]; unit?: string; table: boolean }> = ({ d
   const [picked, setPicked] = useState<number | null>(null);
   if (table) return <Table data={data} unit={unit} />;
   const top = Math.max(1, ...data.map((d) => d.count));
-  const shown = data[picked ?? data.findIndex((d) => d.count === top)]!;
+  const highest = data.filter((d) => d.count === top);
+  const shown = picked === null ? highest[0]! : data[picked]!;
   return (
     <View>
       <Text style={pageText.small}>
-        {picked === null ? 'Most: ' : ''}
-        {shown.label}
-        {unit}, {finds(shown.count)}
+        {picked === null && highest.length > 1 ? `Tap a bar to see its count. The highest is ${top}.` : `${picked === null ? 'Most: ' : ''}${shown.label}${unit}, ${finds(shown.count)}`}
       </Text>
       <View style={styles.columns}>
         {data.map((d, i) => (
@@ -71,7 +70,7 @@ const Bars: React.FC<{ data: Count[]; of?: number }> = ({ data, of }) => {
         <View key={d.label} accessible accessibilityLabel={`${d.label}, ${of ? `${d.count} of ${of}` : finds(d.count)}`}>
           <Text style={pageText.body}>{d.label}</Text>
           <View style={styles.barRow}>
-            <View style={[styles.bar, { width: `${Math.min(100, (d.count / top) * 100) * 0.86}%` }]} />
+            {d.count ? <View style={[styles.bar, { width: `${Math.min(100, (d.count / top) * 100) * 0.86}%` }]} /> : null}
             <Text style={pageText.strong}>{d.count}</Text>
           </View>
         </View>

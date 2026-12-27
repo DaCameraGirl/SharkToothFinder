@@ -76,7 +76,7 @@ describe('report', () => {
 
   it('states uncertainty, limits, ownership and the creator', () => {
     const html = buildReport([find('a', { specimen: full, photoUri: 'x' })], new Map([['a/', 'data:image/jpeg;base64,/9j/'], ['a/p1', 'data:image/jpeg;base64,/9k/']]), options);
-    for (const said of ['STF-0007', 'Not identified', 'Possible types: Lemon shark', 'at least 50 mm', 'Length, checked by hand', 'cannot settle the species',
+    for (const said of ['STF-0007', 'Not identified', 'Types to compare: Lemon shark', 'at least 50 mm', 'Length, checked by hand', 'cannot settle the species',
       'belong to the collector', 'Created by Angela Hudson Nelson, Founder &amp; Creator, DaCameraGirl Studios', '<svg', '/9k/', 'Back']) expect(html).toContain(said);
     expect(html).not.toMatch(/\d+ ?% (sure|likely|match)/);
     expect(buildReport([find('a', { notes: 'private', specimen: full })], new Map(), { ...options, includeNotes: false })).not.toMatch('private');

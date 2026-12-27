@@ -39,13 +39,16 @@ function marks(m: MeasurementRecord): string {
 
 const row = (label: string, value: string) => (value ? `<tr><th>${label}</th><td>${value}</td></tr>` : '');
 
-function identification(e: CollectionEntry, latest: IdentificationRecord | undefined): string {
+function identification(e: CollectionEntry, history: IdentificationRecord[]): string {
   const own = typeName(e);
   const basis = own === NOT_IDENTIFIED ? 'Not identified' : `${escapeHtml(own)}, confirmed by the collector`;
-  if (!latest) return basis;
-  const found =
-    latest.outcome === 'possible' ? `Possible types: ${escapeHtml(latest.types.join(', '))}` : latest.outcome === 'not_a_tooth' ? 'Probably not a shark tooth' : 'Inconclusive';
-  return `${basis}<br><span class="soft">${METHOD_LABELS[latest.method]}, ${latest.atIso.slice(0, 10)}. ${found}.${latest.note ? ` ${text(latest.note)}` : ''}</span>`;
+  // Newest first, and all of them, so a reader sees how the opinion came about.
+  const lines = [...history].reverse().map((i) => {
+    const types = escapeHtml(i.types.join(', '));
+    const found = i.outcome === 'not_a_tooth' ? 'Probably not a shark tooth' : !types || i.outcome === 'inconclusive' ? 'Inconclusive' : i.method === 'assistant' ? `Types to compare: ${types}` : types;
+    return `<br><span class="soft">${METHOD_LABELS[i.method]}, ${i.atIso.slice(0, 10)}. ${found}.${i.note ? ` ${text(i.note)}` : ''}</span>`;
+  });
+  return basis + lines.join('');
 }
 
 /** Key of a photo in the map given to `buildReport`. The first photo of a find has an empty id. */
@@ -75,7 +78,7 @@ function specimen(e: CollectionEntry, photos: ReadonlyMap<string, string>, o: Re
 <div class="photo">${figures[0] ?? '<p class="soft">No photo</p>'}</div>
 <table>
 ${row('Date found', findDay(e))}
-${row('Identification', identification(e, s.identifications?.at(-1)))}
+${row('Identification', identification(e, s.identifications ?? []))}
 ${lengths}
 ${row('Condition', s.condition ? CONDITION_LABELS[s.condition] : '')}
 ${row('Completeness', s.completeness ? COMPLETENESS_LABELS[s.completeness] : '')}

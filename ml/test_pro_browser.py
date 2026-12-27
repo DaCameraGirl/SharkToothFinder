@@ -51,6 +51,7 @@ def main() -> None:
         page.set_default_timeout(15000)
         page.on("pageerror", lambda e: errors.append(str(e)))
         button = lambda name: page.get_by_role("button", name=name, exact=True)
+        close = lambda: button("Close").last.click()  # the window on top
         stored = lambda: {f["id"]: f for f in json.loads(page.evaluate(f"() => localStorage.getItem('{KEY}')"))}
 
         def shot(name: str) -> None:
@@ -112,7 +113,7 @@ def main() -> None:
         button("Read about Megalodon").click()
         page.get_by_text("What to look for").wait_for()
         shot("library-type")
-        button("Close").click()
+        close()
         button("Keep in history").click()
 
         # Record with number, category, condition, one more photo and an expert opinion
@@ -150,7 +151,7 @@ def main() -> None:
         page.get_by_label("Collection number").fill("stf-0001")
         page.get_by_text("already has this number").wait_for()
         button("Cancel").click()
-        button("Close").click()
+        close()
 
         # Search and filters reach the record
         page.get_by_label("Search").fill("museum day")
@@ -171,7 +172,7 @@ def main() -> None:
         shot("insights-bars")
         button("Tables").click()
         page.get_by_text("2026-11").first.wait_for()
-        button("Close").click()
+        close()
 
         # Annotated comparison
         button("Compare two").click()
@@ -180,7 +181,7 @@ def main() -> None:
         page.get_by_text("Length, checked by hand: 44.5 mm").wait_for()
         button("Marks").wait_for()
         shot("compare-marks")
-        button("Close").click()
+        close()
         button("Compare two").click()
 
         # Exports: exact places on request, the protected one never
@@ -208,7 +209,7 @@ def main() -> None:
             report.set_viewport_size({"width": 816, "height": 1056})
             report.screenshot(path=str(shots / "report.png"), full_page=True)
         report.close()
-        button("Close").click()
+        close()
 
         # Map: the two near finds become one mark
         button("Map").click()
