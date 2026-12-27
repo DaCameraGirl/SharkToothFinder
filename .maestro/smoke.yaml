@@ -33,6 +33,7 @@ appId: com.dacameragirl.sharktoothfinder
           visible: "Save to my finds"
           timeout: 15000
       - waitForAnimationToEnd
+      - takeScreenshot: smoke/closer
       - tapOn: "Save to my finds"
       - extendedWaitUntil:
           visible: "Saved .*"

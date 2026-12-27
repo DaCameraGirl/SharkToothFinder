@@ -45,11 +45,13 @@ position" is tapped.
 
 ## Screenshots needed
 
-Take these on real devices or official simulators, not from the web version: scanning, a closer look, measuring with a
-coin, My finds, the map. Sizes: 6.9 inch iPhone, 13 inch iPad, Android phone.
+Sizes: iPhone 1320 x 2868, iPad 2064 x 2752 (needed because the app supports iPad), Android 1080 x 2400. Apple wants at least one
+per device, Google recommends at least four. Checked December 27, 2026.
+
+The phone tests save these screens at the right sizes. Use: a marked photo, a closer look, My finds, the guide. Do not use the
+measuring screen from the tests, because its photo has no coin. Replace the marked photo with a real beach picture after the phone test.
 
 Ready in `store/`: the Google feature graphic (1024 x 500) and the 512 px icon, both drawn by `scripts/make-icons.py`.
-The phone tests also save screens at 1080 x 2400 (Android) that can be used once the final detector is in.
 
 ## Open decisions for the owner
 

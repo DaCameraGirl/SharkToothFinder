@@ -6,7 +6,7 @@ on:
   push:
     branches: [main, "ci/**", "!ci/release*"]
   pull_request:
-    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
+    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "scripts/ios-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
 permissions:
   contents: read
@@ -108,28 +108,16 @@ jobs:
           curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
           echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c
           unzip -q maestro.zip -d "$RUNNER_TEMP"
-          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
-          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-          # Adding a photo sometimes hangs on a new simulator, so give each try two minutes.
-          for i in 1 2 3; do
-            perl -e 'alarm 120; exec @ARGV' xcrun simctl addmedia "$id" ml/fixtures/tooth-on-sand.jpg && break
-            [ "$i" = 3 ] && { echo "The simulator would not take the test photo"; exit 1; }
-            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-          done
-          xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/*.app
-          smoke() { "$RUNNER_TEMP/maestro/bin/maestro" --device "$id" test .maestro/smoke.yaml 2>&1 | tee maestro.txt; return "${PIPESTATUS[0]}"; }
-          # Tries again only when the test tool itself did not start. A failed step in the app fails the job at once.
-          smoke || {
-            grep -q "iOS driver not ready in time" maestro.txt && ! grep -q "COMPLETED" maestro.txt || exit 1
-            echo "The test tool did not start. Restarting the simulator for one more try."
-            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
-            smoke
-          }
+          pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; n=[(d['name'],d['udid']) for v in json.load(sys.stdin)['devices'].values() for d in v]; print(([u for k,u in n if k.startswith('$1') and '$2' in k] or [u for k,u in n if k.startswith('$1')])[-1])"; }
+          # These two have the screen sizes Apple asks for in store screenshots.
+          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPhone 'Pro Max')" .maestro/smoke.yaml
+          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPad 13-inch)" .maestro/tablet.yaml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ios-smoke
           path: |
             smoke
+            tablet
             ~/.maestro/tests
           retention-days: 7
