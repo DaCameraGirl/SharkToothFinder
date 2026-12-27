@@ -33,6 +33,12 @@ jobs:
       - run: npx expo prebuild --platform android --no-install
       - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain
         working-directory: android
+      - name: Check the permissions in the finished app
+        run: |
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$aapt2" dump permissions android/app/build/outputs/apk/release/app-release.apk | tee permissions.txt
+          # The privacy answers in docs/STORE_LISTING.md depend on none of these being there.
+          ! grep -E "AD_ID|RECORD_AUDIO|BACKGROUND_LOCATION|READ_CONTACTS|READ_EXTERNAL_STORAGE|READ_MEDIA|GET_ACCOUNTS" permissions.txt
       - name: Check native libraries support 16 KB pages
         run: |
           cd android/app/build/outputs/apk/release

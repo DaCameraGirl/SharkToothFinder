@@ -17,7 +17,8 @@ what was measured, and what is still untested.
 ## Limits
 
 A phone camera cannot see through sand, so only teeth on the surface or partly showing can be found. The detector
-misses teeth and sometimes marks shells or stones.
+misses teeth and sometimes marks shells, stones, glass or litter. What was measured is in
+[docs/DETECTOR_ACCEPTANCE.md](docs/DETECTOR_ACCEPTANCE.md).
 
 ## Develop
 
@@ -30,6 +31,7 @@ npm run web
 
 All checks are listed in [AGENTS.md](AGENTS.md). Training and measuring the detector is described in
 [ml/detector/README.md](ml/detector/README.md), and photo credits are in [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md).
-The website is in `site/`. `python site/build.py` builds it into `web-dist`, which CheetahCloud serves from `main`. The private CheetahCloud-CICD repository deploys it.
+The website is in `site/`. `python site/build.py` builds it into `web-dist`, which CheetahCloud serves from `main`. The private CheetahCloud-CICD repository deploys it to
+https://sharktoothfinder.compassultra.com. Releasing is described in [docs/RELEASE.md](docs/RELEASE.md).
 
 Never add beach photos, locations or signing keys to this repository. It is public.

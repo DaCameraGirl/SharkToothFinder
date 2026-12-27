@@ -66,6 +66,11 @@ tap_match() { # taps the first element whose text or description matches
   [ -n "$b" ] || return 1
   set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
+# Leaving the app must release the camera, and coming back must start it again. Five camera
+# failures in a row stop the scan, so Pause Scan is gone if the camera did not return.
+adb shell input keyevent KEYCODE_HOME; sleep 5
+adb shell am start -W -n "$PKG/.MainActivity" >/dev/null; sleep 20
+case "$(screen)" in *"Pause Scan"*) echo "Scanning went on after leaving the app and coming back";; *) shot missing; report "Scanning did not go on after coming back";; esac
 tap "Pause Scan"; sleep 2
 # A freshly started phone can take a minute to list new photos.
 listed=

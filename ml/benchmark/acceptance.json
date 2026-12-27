@@ -1,0 +1,1065 @@
+{
+ "description": "Fresh, openly licensed Wikimedia Commons photos for accepting detector 2.2.0, collected after it was trained. Boxes were drawn by eye before the detector ran. Never train on these. See docs/DETECTOR_ACCEPTANCE.md.",
+ "photos": [
+  {
+   "id": "wm_15100921",
+   "kind": "teeth on wet shingle",
+   "title": "Fossil Shark Tooth Lamniformes.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Dominik Vogt",
+   "page": "https://commons.wikimedia.org/wiki/File:Fossil_Shark_Tooth_Lamniformes.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Fossil_Shark_Tooth_Lamniformes.jpg/1280px-Fossil_Shark_Tooth_Lamniformes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.315,
+     "y": 0.28,
+     "width": 0.185,
+     "height": 0.465
+    }
+   ]
+  },
+  {
+   "id": "wm_24915829",
+   "kind": "teeth in collections",
+   "title": "Fossilized tooth of Tiger Shark 6214.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "dw_ross",
+   "page": "https://commons.wikimedia.org/wiki/File:Fossilized_tooth_of_Tiger_Shark_6214.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Fossilized_tooth_of_Tiger_Shark_6214.jpg/1280px-Fossilized_tooth_of_Tiger_Shark_6214.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.207,
+     "y": 0.16,
+     "width": 0.575,
+     "height": 0.66
+    }
+   ]
+  },
+  {
+   "id": "wm_33213438",
+   "kind": "teeth in collections",
+   "title": "Galeocerdo aduncus 323.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Ghedoghedo",
+   "page": "https://commons.wikimedia.org/wiki/File:Galeocerdo_aduncus_323.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/6/62/Galeocerdo_aduncus_323.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": [
+    {
+     "x": 0.093,
+     "y": 0.083,
+     "width": 0.332,
+     "height": 0.827
+    },
+    {
+     "x": 0.608,
+     "y": 0.175,
+     "width": 0.342,
+     "height": 0.771
+    }
+   ]
+  },
+  {
+   "id": "wm_2626421",
+   "kind": "teeth in collections",
+   "title": "Megalodon and Otodus obliquus teeth.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Brocken Inaglory",
+   "page": "https://commons.wikimedia.org/wiki/File:Megalodon_and_Otodus_obliquus_teeth.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Megalodon_and_Otodus_obliquus_teeth.jpg/1280px-Megalodon_and_Otodus_obliquus_teeth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.033,
+     "y": 0.02,
+     "width": 0.594,
+     "height": 0.933
+    },
+    {
+     "x": 0.647,
+     "y": 0.1,
+     "width": 0.34,
+     "height": 0.457
+    }
+   ]
+  },
+  {
+   "id": "wm_42394815",
+   "kind": "teeth in collections",
+   "title": "Haizähne SAM 0260.JPG",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Frank John-Lorenz",
+   "page": "https://commons.wikimedia.org/wiki/File:Haiz%C3%A4hne_SAM_0260.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Haiz%C3%A4hne_SAM_0260.JPG/1280px-Haiz%C3%A4hne_SAM_0260.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.047,
+     "y": 0.555,
+     "width": 0.111,
+     "height": 0.107
+    },
+    {
+     "x": 0.115,
+     "y": 0.421,
+     "width": 0.121,
+     "height": 0.147
+    },
+    {
+     "x": 0.216,
+     "y": 0.337,
+     "width": 0.105,
+     "height": 0.166
+    },
+    {
+     "x": 0.342,
+     "y": 0.28,
+     "width": 0.11,
+     "height": 0.193
+    },
+    {
+     "x": 0.479,
+     "y": 0.28,
+     "width": 0.118,
+     "height": 0.202
+    },
+    {
+     "x": 0.622,
+     "y": 0.288,
+     "width": 0.116,
+     "height": 0.207
+    },
+    {
+     "x": 0.733,
+     "y": 0.36,
+     "width": 0.117,
+     "height": 0.178
+    },
+    {
+     "x": 0.836,
+     "y": 0.501,
+     "width": 0.119,
+     "height": 0.141
+    },
+    {
+     "x": 0.186,
+     "y": 0.693,
+     "width": 0.041,
+     "height": 0.056
+    },
+    {
+     "x": 0.235,
+     "y": 0.651,
+     "width": 0.056,
+     "height": 0.08
+    },
+    {
+     "x": 0.31,
+     "y": 0.628,
+     "width": 0.031,
+     "height": 0.036
+    },
+    {
+     "x": 0.358,
+     "y": 0.616,
+     "width": 0.018,
+     "height": 0.024
+    },
+    {
+     "x": 0.43,
+     "y": 0.587,
+     "width": 0.051,
+     "height": 0.124
+    },
+    {
+     "x": 0.505,
+     "y": 0.588,
+     "width": 0.055,
+     "height": 0.128
+    },
+    {
+     "x": 0.593,
+     "y": 0.601,
+     "width": 0.049,
+     "height": 0.103
+    },
+    {
+     "x": 0.64,
+     "y": 0.684,
+     "width": 0.014,
+     "height": 0.025
+    },
+    {
+     "x": 0.672,
+     "y": 0.624,
+     "width": 0.045,
+     "height": 0.103
+    },
+    {
+     "x": 0.738,
+     "y": 0.679,
+     "width": 0.036,
+     "height": 0.064
+    },
+    {
+     "x": 0.792,
+     "y": 0.691,
+     "width": 0.047,
+     "height": 0.087
+    },
+    {
+     "x": 0.851,
+     "y": 0.726,
+     "width": 0.024,
+     "height": 0.046
+    }
+   ]
+  },
+  {
+   "id": "wm_85736557",
+   "kind": "teeth in collections",
+   "title": "Carcharocles megalodon teeth 3434.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Ghedo",
+   "page": "https://commons.wikimedia.org/wiki/File:Carcharocles_megalodon_teeth_3434.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Carcharocles_megalodon_teeth_3434.jpg/1280px-Carcharocles_megalodon_teeth_3434.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": [
+    {
+     "x": 0.156,
+     "y": 0.027,
+     "width": 0.136,
+     "height": 0.2
+    },
+    {
+     "x": 0.351,
+     "y": 0.059,
+     "width": 0.115,
+     "height": 0.199
+    },
+    {
+     "x": 0.552,
+     "y": 0.073,
+     "width": 0.115,
+     "height": 0.202
+    },
+    {
+     "x": 0.729,
+     "y": 0.051,
+     "width": 0.108,
+     "height": 0.179
+    },
+    {
+     "x": 0.144,
+     "y": 0.33,
+     "width": 0.102,
+     "height": 0.138
+    },
+    {
+     "x": 0.284,
+     "y": 0.32,
+     "width": 0.085,
+     "height": 0.156
+    },
+    {
+     "x": 0.469,
+     "y": 0.336,
+     "width": 0.088,
+     "height": 0.141
+    },
+    {
+     "x": 0.708,
+     "y": 0.301,
+     "width": 0.117,
+     "height": 0.139
+    },
+    {
+     "x": 0.578,
+     "y": 0.453,
+     "width": 0.118,
+     "height": 0.175
+    },
+    {
+     "x": 0.104,
+     "y": 0.512,
+     "width": 0.132,
+     "height": 0.166
+    },
+    {
+     "x": 0.348,
+     "y": 0.504,
+     "width": 0.125,
+     "height": 0.171
+    },
+    {
+     "x": 0.795,
+     "y": 0.59,
+     "width": 0.147,
+     "height": 0.246
+    },
+    {
+     "x": 0.551,
+     "y": 0.703,
+     "width": 0.159,
+     "height": 0.24
+    },
+    {
+     "x": 0.346,
+     "y": 0.712,
+     "width": 0.139,
+     "height": 0.218
+    }
+   ]
+  },
+  {
+   "id": "wm_129869493",
+   "kind": "sea glass",
+   "title": "White and green sea glass.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Paul VanDerWerf",
+   "page": "https://commons.wikimedia.org/wiki/File:White_and_green_sea_glass.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/White_and_green_sea_glass.jpg/1280px-White_and_green_sea_glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_146399430",
+   "kind": "sea glass",
+   "title": "Green sea glass at Año Nuevo.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Grendelkhan",
+   "page": "https://commons.wikimedia.org/wiki/File:Green_sea_glass_at_A%C3%B1o_Nuevo.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Green_sea_glass_at_A%C3%B1o_Nuevo.jpg/1280px-Green_sea_glass_at_A%C3%B1o_Nuevo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_148465832",
+   "kind": "sea glass",
+   "title": "Sea glass - 01.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Quercus acuta",
+   "page": "https://commons.wikimedia.org/wiki/File:Sea_glass_-_01.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Sea_glass_-_01.jpg/1280px-Sea_glass_-_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_18002872",
+   "kind": "sea glass",
+   "title": "Piece of red sea glass.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Swampyank at English Wikipedia",
+   "page": "https://commons.wikimedia.org/wiki/File:Piece_of_red_sea_glass.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Piece_of_red_sea_glass.jpg/1280px-Piece_of_red_sea_glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_20433910",
+   "kind": "sea glass",
+   "title": "Piece of cobalt blue sea glass.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Swampyank at English Wikipedia",
+   "page": "https://commons.wikimedia.org/wiki/File:Piece_of_cobalt_blue_sea_glass.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Piece_of_cobalt_blue_sea_glass.jpg/1280px-Piece_of_cobalt_blue_sea_glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_28721232",
+   "kind": "sea glass",
+   "title": "IMG 5097Blackglassseaglass.JPG",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Tomcat Ranger",
+   "page": "https://commons.wikimedia.org/wiki/File:IMG_5097Blackglassseaglass.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/IMG_5097Blackglassseaglass.JPG/960px-IMG_5097Blackglassseaglass.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_28875117",
+   "kind": "sea glass",
+   "title": "Old sea glass from Jamaica.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Tomcat Ranger",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_sea_glass_from_Jamaica.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Old_sea_glass_from_Jamaica.jpg/1280px-Old_sea_glass_from_Jamaica.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_32503410",
+   "kind": "sea glass",
+   "title": "Platja de Sant Adrià P1420741.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Pere López",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Adri%C3%A0_P1420741.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Platja_de_Sant_Adri%C3%A0_P1420741.JPG/1280px-Platja_de_Sant_Adri%C3%A0_P1420741.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_32503571",
+   "kind": "sea glass",
+   "title": "Platja de Sant Adrià P1420743.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Pere López",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Adri%C3%A0_P1420743.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Platja_de_Sant_Adri%C3%A0_P1420743.JPG/1280px-Platja_de_Sant_Adri%C3%A0_P1420743.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_32504521",
+   "kind": "sea glass",
+   "title": "Platja de Sant Adrià P1420758.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Pere López",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Adri%C3%A0_P1420758.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Platja_de_Sant_Adri%C3%A0_P1420758.JPG/1280px-Platja_de_Sant_Adri%C3%A0_P1420758.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_32504693",
+   "kind": "sea glass",
+   "title": "Platja de Sant Adrià P1420764.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Pere López",
+   "page": "https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Adri%C3%A0_P1420764.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Platja_de_Sant_Adri%C3%A0_P1420764.JPG/1280px-Platja_de_Sant_Adri%C3%A0_P1420764.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_54556306",
+   "kind": "sea glass",
+   "title": "Sea Glass on Glass Beach near Fort Bragg.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Ryanx7",
+   "page": "https://commons.wikimedia.org/wiki/File:Sea_Glass_on_Glass_Beach_near_Fort_Bragg.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Sea_Glass_on_Glass_Beach_near_Fort_Bragg.jpg/1280px-Sea_Glass_on_Glass_Beach_near_Fort_Bragg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_75097106",
+   "kind": "sea glass",
+   "title": "Seaglass Bead at Fairy Cove, Paignton.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "JLParton",
+   "page": "https://commons.wikimedia.org/wiki/File:Seaglass_Bead_at_Fairy_Cove,_Paignton.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Seaglass_Bead_at_Fairy_Cove%2C_Paignton.jpg/1280px-Seaglass_Bead_at_Fairy_Cove%2C_Paignton.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_88851970",
+   "kind": "sea glass",
+   "title": "Light Blue Sea Glass.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Balachander Palaniappa",
+   "page": "https://commons.wikimedia.org/wiki/File:Light_Blue_Sea_Glass.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Light_Blue_Sea_Glass.jpg/1280px-Light_Blue_Sea_Glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_88851971",
+   "kind": "sea glass",
+   "title": "Light Green Sea Glass.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Balachander Palaniappa",
+   "page": "https://commons.wikimedia.org/wiki/File:Light_Green_Sea_Glass.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Light_Green_Sea_Glass.jpg/1280px-Light_Green_Sea_Glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_968606",
+   "kind": "sea glass",
+   "title": "Rounded Glass On Beach.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "Chris Howells (= Chowells)",
+   "page": "https://commons.wikimedia.org/wiki/File:Rounded_Glass_On_Beach.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Rounded_Glass_On_Beach.jpg/1280px-Rounded_Glass_On_Beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_18718632",
+   "kind": "driftwood",
+   "title": "Bois flotté.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "http://bois-flotte.net/bois_flotté.html",
+   "page": "https://commons.wikimedia.org/wiki/File:Bois_flott%C3%A9.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Bois_flott%C3%A9.jpg/1280px-Bois_flott%C3%A9.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_24663462",
+   "kind": "driftwood",
+   "title": "Another driftwood shot from Bandon, OR (5909624435).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "John Fowler from Placitas, NM, USA",
+   "page": "https://commons.wikimedia.org/wiki/File:Another_driftwood_shot_from_Bandon,_OR_(5909624435).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Another_driftwood_shot_from_Bandon%2C_OR_%285909624435%29.jpg/1280px-Another_driftwood_shot_from_Bandon%2C_OR_%285909624435%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_73434555",
+   "kind": "driftwood",
+   "title": "Beach Driftwood -01+ (140206242).jpg",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "artist": "Sheba_Also 43,000 photos",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_Driftwood_-01%2B_(140206242).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Beach_Driftwood_-01%2B_%28140206242%29.jpg/1280px-Beach_Driftwood_-01%2B_%28140206242%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_71325931",
+   "kind": "driftwood",
+   "title": "500px photo (249338149).jpeg",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "artist": "Karo Karo",
+   "page": "https://commons.wikimedia.org/wiki/File:500px_photo_(249338149).jpeg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/500px_photo_%28249338149%29.jpeg/1280px-500px_photo_%28249338149%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_154576471",
+   "kind": "driftwood",
+   "title": "Bregenz-Mehrerau-Driftwood-01ASD.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Asurnipal",
+   "page": "https://commons.wikimedia.org/wiki/File:Bregenz-Mehrerau-Driftwood-01ASD.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Bregenz-Mehrerau-Driftwood-01ASD.jpg/1280px-Bregenz-Mehrerau-Driftwood-01ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_112733677",
+   "kind": "litter",
+   "title": "Caribbean Jetsam.jpg",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "artist": "rey perezoso",
+   "page": "https://commons.wikimedia.org/wiki/File:Caribbean_Jetsam.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Caribbean_Jetsam.jpg/1280px-Caribbean_Jetsam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_121851096",
+   "kind": "litter",
+   "title": "Beach plastic pollution.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "David Abrahams",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_plastic_pollution.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Beach_plastic_pollution.jpg/1280px-Beach_plastic_pollution.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_128881327",
+   "kind": "litter",
+   "title": "Marine debris and plastic waste on beach.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "VariousPhotography",
+   "page": "https://commons.wikimedia.org/wiki/File:Marine_debris_and_plastic_waste_on_beach.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Marine_debris_and_plastic_waste_on_beach.jpg/1280px-Marine_debris_and_plastic_waste_on_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_131188800",
+   "kind": "litter",
+   "title": "Beach pollution (1).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Myousry6666",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_pollution_(1).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Beach_pollution_%281%29.jpg/1280px-Beach_pollution_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_131188802",
+   "kind": "litter",
+   "title": "Beach pollution (3).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Myousry6666",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_pollution_(3).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Beach_pollution_%283%29.jpg/1280px-Beach_pollution_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_131188803",
+   "kind": "litter",
+   "title": "Beach pollution (2).jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Myousry6666",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_pollution_(2).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Beach_pollution_%282%29.jpg/1280px-Beach_pollution_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_132819196",
+   "kind": "litter",
+   "title": "Beach Shovel.jpg",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "artist": "magnoid",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach_Shovel.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Beach_Shovel.jpg/1280px-Beach_Shovel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_38582148",
+   "kind": "litter",
+   "title": "Trash on beach (6408224371).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Gerry &amp; Bonni",
+   "page": "https://commons.wikimedia.org/wiki/File:Trash_on_beach_(6408224371).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Trash_on_beach_%286408224371%29.jpg/1280px-Trash_on_beach_%286408224371%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_45277905",
+   "kind": "litter",
+   "title": "Glass bottle on the beach.JPG",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Revital Salomon",
+   "page": "https://commons.wikimedia.org/wiki/File:Glass_bottle_on_the_beach.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Glass_bottle_on_the_beach.JPG/1280px-Glass_bottle_on_the_beach.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_63770875",
+   "kind": "litter",
+   "title": "BCA Beach waste 3.jpg",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "artist": "Sarang",
+   "page": "https://commons.wikimedia.org/wiki/File:BCA_Beach_waste_3.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/BCA_Beach_waste_3.jpg/1280px-BCA_Beach_waste_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_92765262",
+   "kind": "litter",
+   "title": "آلودگی ساحلی.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "ShayanSheydaei",
+   "page": "https://commons.wikimedia.org/wiki/File:%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C_%D8%B3%D8%A7%D8%AD%D9%84%DB%8C.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C_%D8%B3%D8%A7%D8%AD%D9%84%DB%8C.jpg/1280px-%D8%A2%D9%84%D9%88%D8%AF%DA%AF%DB%8C_%D8%B3%D8%A7%D8%AD%D9%84%DB%8C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_106604358",
+   "kind": "stones",
+   "title": "Ciottoli e conchiglie.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Albarubescens",
+   "page": "https://commons.wikimedia.org/wiki/File:Ciottoli_e_conchiglie.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Ciottoli_e_conchiglie.jpg/1280px-Ciottoli_e_conchiglie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_117745041",
+   "kind": "stones",
+   "title": "Gravel on beach Cape Poge Martha's Vineyard 2020.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Jstuby",
+   "page": "https://commons.wikimedia.org/wiki/File:Gravel_on_beach_Cape_Poge_Martha%27s_Vineyard_2020.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Gravel_on_beach_Cape_Poge_Martha%27s_Vineyard_2020.jpg/1280px-Gravel_on_beach_Cape_Poge_Martha%27s_Vineyard_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_119460965",
+   "kind": "stones",
+   "title": "Gravel-4077, Dingle Peninsula, Co. Kerry, Ireland.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Maoileann",
+   "page": "https://commons.wikimedia.org/wiki/File:Gravel-4077,_Dingle_Peninsula,_Co._Kerry,_Ireland.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Gravel-4077%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.jpg/1280px-Gravel-4077%2C_Dingle_Peninsula%2C_Co._Kerry%2C_Ireland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_21631187",
+   "kind": "stones",
+   "title": "Beautiful stones.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Shweta singh",
+   "page": "https://commons.wikimedia.org/wiki/File:Beautiful_stones.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Beautiful_stones.jpg/1280px-Beautiful_stones.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_30002259",
+   "kind": "stones",
+   "title": "Arena de Cala Gamba 2013-12-04 16-55.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "User:Chixoy",
+   "page": "https://commons.wikimedia.org/wiki/File:Arena_de_Cala_Gamba_2013-12-04_16-55.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Arena_de_Cala_Gamba_2013-12-04_16-55.jpg/1280px-Arena_de_Cala_Gamba_2013-12-04_16-55.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_31803236",
+   "kind": "stones",
+   "title": "411 River pebbles.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Daniel Ventura",
+   "page": "https://commons.wikimedia.org/wiki/File:411_River_pebbles.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/411_River_pebbles.JPG/1280px-411_River_pebbles.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_41225932",
+   "kind": "stones",
+   "title": "Cobbles on the beach at Carboneras, Andalucia (6394577933).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Roy Luck",
+   "page": "https://commons.wikimedia.org/wiki/File:Cobbles_on_the_beach_at_Carboneras,_Andalucia_(6394577933).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Cobbles_on_the_beach_at_Carboneras%2C_Andalucia_%286394577933%29.jpg/1280px-Cobbles_on_the_beach_at_Carboneras%2C_Andalucia_%286394577933%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_51439324",
+   "kind": "stones",
+   "title": "Beach-sand-stones-pebbles (23959011919).jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "www.Pixel.la Free Stock Photos",
+   "page": "https://commons.wikimedia.org/wiki/File:Beach-sand-stones-pebbles_(23959011919).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Beach-sand-stones-pebbles_%2823959011919%29.jpg/1280px-Beach-sand-stones-pebbles_%2823959011919%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_57004530",
+   "kind": "stones",
+   "title": "Birling Gap March 2017 03.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Arild Vågen",
+   "page": "https://commons.wikimedia.org/wiki/File:Birling_Gap_March_2017_03.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Birling_Gap_March_2017_03.jpg/1280px-Birling_Gap_March_2017_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_71367065",
+   "kind": "stones",
+   "title": "Among The Rocks (50670918).jpeg",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "artist": "Mommy Lesmana",
+   "page": "https://commons.wikimedia.org/wiki/File:Among_The_Rocks_(50670918).jpeg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/1/12/Among_The_Rocks_%2850670918%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "wm_80069853",
+   "kind": "stones",
+   "title": "Beautiful pebbles.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Annatsach",
+   "page": "https://commons.wikimedia.org/wiki/File:Beautiful_pebbles.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Beautiful_pebbles.jpg/1280px-Beautiful_pebbles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_110870657",
+   "kind": "sand",
+   "title": "2021-10-09 16 56 23 Close-up view of black sand on Punaluʻu Black Sand Beach in Punaluʻu, Hawaii County, Hawaii.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Famartin",
+   "page": "https://commons.wikimedia.org/wiki/File:2021-10-09_16_56_23_Close-up_view_of_black_sand_on_Punalu%CA%BBu_Black_Sand_Beach_in_Punalu%CA%BBu,_Hawaii_County,_Hawaii.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/2021-10-09_16_56_23_Close-up_view_of_black_sand_on_Punalu%CA%BBu_Black_Sand_Beach_in_Punalu%CA%BBu%2C_Hawaii_County%2C_Hawaii.jpg/1280px-2021-10-09_16_56_23_Close-up_view_of_black_sand_on_Punalu%CA%BBu_Black_Sand_Beach_in_Punalu%CA%BBu%2C_Hawaii_County%2C_Hawaii.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_11703879",
+   "kind": "sand",
+   "title": "Muster Wattoberfläche.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "4028mdk09",
+   "page": "https://commons.wikimedia.org/wiki/File:Muster_Wattoberfl%C3%A4che.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Muster_Wattoberfl%C3%A4che.JPG/1280px-Muster_Wattoberfl%C3%A4che.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_126711616",
+   "kind": "sand",
+   "title": "Coastal sand Shichirinagahama Syariki Jp P3020140.JPG",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "あおもりくま",
+   "page": "https://commons.wikimedia.org/wiki/File:Coastal_sand_Shichirinagahama_Syariki_Jp_P3020140.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Coastal_sand_Shichirinagahama_Syariki_Jp_P3020140.JPG/1280px-Coastal_sand_Shichirinagahama_Syariki_Jp_P3020140.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_136167634",
+   "kind": "sand",
+   "title": "Wet sand (2604439248).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Ruth Hartnup from Vancouver, Canada",
+   "page": "https://commons.wikimedia.org/wiki/File:Wet_sand_(2604439248).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Wet_sand_%282604439248%29.jpg/1280px-Wet_sand_%282604439248%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_2287620",
+   "kind": "sand",
+   "title": "Bird tracks in sand.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+   "artist": "TomCatX",
+   "page": "https://commons.wikimedia.org/wiki/File:Bird_tracks_in_sand.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Bird_tracks_in_sand.jpg/1280px-Bird_tracks_in_sand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_25451471",
+   "kind": "sand",
+   "title": "Feral Cat Tracks on a beach in New Hampshire.jpg",
+   "license": "Public domain",
+   "licenseUrl": "",
+   "artist": "Susi von Oettingen via U.S. Fish and Wildlife Service Northeast Region",
+   "page": "https://commons.wikimedia.org/wiki/File:Feral_Cat_Tracks_on_a_beach_in_New_Hampshire.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Feral_Cat_Tracks_on_a_beach_in_New_Hampshire.jpg/500px-Feral_Cat_Tracks_on_a_beach_in_New_Hampshire.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_31872318",
+   "kind": "sand",
+   "title": "Feiner Sandstrand (10581490916).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Dirk Vorderstraße",
+   "page": "https://commons.wikimedia.org/wiki/File:Feiner_Sandstrand_(10581490916).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Feiner_Sandstrand_%2810581490916%29.jpg/1280px-Feiner_Sandstrand_%2810581490916%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_44900283",
+   "kind": "sand",
+   "title": "Close-up zand foto 1.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Alf van Beem",
+   "page": "https://commons.wikimedia.org/wiki/File:Close-up_zand_foto_1.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Close-up_zand_foto_1.JPG/1280px-Close-up_zand_foto_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_44900286",
+   "kind": "sand",
+   "title": "Close-up zand foto 2.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Alf van Beem",
+   "page": "https://commons.wikimedia.org/wiki/File:Close-up_zand_foto_2.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Close-up_zand_foto_2.JPG/1280px-Close-up_zand_foto_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_48514825",
+   "kind": "sand",
+   "title": "Cromer beach sand 2016 01.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Annajohepworth",
+   "page": "https://commons.wikimedia.org/wiki/File:Cromer_beach_sand_2016_01.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Cromer_beach_sand_2016_01.JPG/1280px-Cromer_beach_sand_2016_01.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_48514826",
+   "kind": "sand",
+   "title": "Cromer beach sand 2016 02.JPG",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Annajohepworth",
+   "page": "https://commons.wikimedia.org/wiki/File:Cromer_beach_sand_2016_02.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Cromer_beach_sand_2016_02.JPG/1280px-Cromer_beach_sand_2016_02.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_64716087",
+   "kind": "sand",
+   "title": "Closeup of sand.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Ypiyush22",
+   "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_sand.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Closeup_of_sand.jpg/1280px-Closeup_of_sand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_83062420",
+   "kind": "sand",
+   "title": "Backbeach asymmetrical wind ripples on aragonite sand (San Salvador Island, Bahamas) 1 (15806839338).jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "James St. John",
+   "page": "https://commons.wikimedia.org/wiki/File:Backbeach_asymmetrical_wind_ripples_on_aragonite_sand_(San_Salvador_Island,_Bahamas)_1_(15806839338).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Backbeach_asymmetrical_wind_ripples_on_aragonite_sand_%28San_Salvador_Island%2C_Bahamas%29_1_%2815806839338%29.jpg/1280px-Backbeach_asymmetrical_wind_ripples_on_aragonite_sand_%28San_Salvador_Island%2C_Bahamas%29_1_%2815806839338%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_107476254",
+   "kind": "shells",
+   "title": "Mare solitario.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Beatrice Marelli",
+   "page": "https://commons.wikimedia.org/wiki/File:Mare_solitario.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Mare_solitario.jpg/1280px-Mare_solitario.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_62104021",
+   "kind": "shells",
+   "title": "Aaron Burden 2015-10-21 (Unsplash LMlVa3QDEXs).jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Aaron Burden aaronburden",
+   "page": "https://commons.wikimedia.org/wiki/File:Aaron_Burden_2015-10-21_(Unsplash_LMlVa3QDEXs).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Aaron_Burden_2015-10-21_%28Unsplash_LMlVa3QDEXs%29.jpg/1280px-Aaron_Burden_2015-10-21_%28Unsplash_LMlVa3QDEXs%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_62169781",
+   "kind": "shells",
+   "title": "Aaron Burden 2015-06-01 (Unsplash).jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "Aaron Burden aaronburden",
+   "page": "https://commons.wikimedia.org/wiki/File:Aaron_Burden_2015-06-01_(Unsplash).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Aaron_Burden_2015-06-01_%28Unsplash%29.jpg/1280px-Aaron_Burden_2015-06-01_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_1316764",
+   "kind": "seaweed and wrack",
+   "title": "Laisse de mer Posidonie.jpg",
+   "license": "CC BY-SA 1.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0",
+   "artist": "User Lamiot on fr.wikipedia",
+   "page": "https://commons.wikimedia.org/wiki/File:Laisse_de_mer_Posidonie.jpg",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/9/96/Laisse_de_mer_Posidonie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "teeth": []
+  },
+  {
+   "id": "wm_137790399",
+   "kind": "seaweed and wrack",
+   "title": "Slaughter Beach wrack line.jpg",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "artist": "Kyle Hartshorn",
+   "page": "https://commons.wikimedia.org/wiki/File:Slaughter_Beach_wrack_line.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Slaughter_Beach_wrack_line.jpg/1280px-Slaughter_Beach_wrack_line.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_144216322",
+   "kind": "seaweed and wrack",
+   "title": "Costa Rica Langosta Beach wrack 7981.jpg",
+   "license": "CC0",
+   "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+   "artist": "ImagePerson",
+   "page": "https://commons.wikimedia.org/wiki/File:Costa_Rica_Langosta_Beach_wrack_7981.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Costa_Rica_Langosta_Beach_wrack_7981.jpg/1280px-Costa_Rica_Langosta_Beach_wrack_7981.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_149482362",
+   "kind": "seaweed and wrack",
+   "title": "B1.1 - Laisses de mer des plages sableuses.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "AugustinSoulard",
+   "page": "https://commons.wikimedia.org/wiki/File:B1.1_-_Laisses_de_mer_des_plages_sableuses.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/B1.1_-_Laisses_de_mer_des_plages_sableuses.jpg/1280px-B1.1_-_Laisses_de_mer_des_plages_sableuses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_153480626",
+   "kind": "seaweed and wrack",
+   "title": "Half Moon Cay Bahamas Sargassum on beach 6990 01.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "ImagePerson",
+   "page": "https://commons.wikimedia.org/wiki/File:Half_Moon_Cay_Bahamas_Sargassum_on_beach_6990_01.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Half_Moon_Cay_Bahamas_Sargassum_on_beach_6990_01.jpg/1280px-Half_Moon_Cay_Bahamas_Sargassum_on_beach_6990_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_63403697",
+   "kind": "seaweed and wrack",
+   "title": "Wrack line (2895030282).jpg",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "artist": "Beth Knittle",
+   "page": "https://commons.wikimedia.org/wiki/File:Wrack_line_(2895030282).jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Wrack_line_%282895030282%29.jpg/1280px-Wrack_line_%282895030282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_8130000",
+   "kind": "seaweed and wrack",
+   "title": "Teek.jpg",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "artist": "Tola69",
+   "page": "https://commons.wikimedia.org/wiki/File:Teek.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Teek.jpg/1280px-Teek.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_86792861",
+   "kind": "seaweed and wrack",
+   "title": "Plage de Kakovatos - laisse de mer en mai.jpg",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Patrice78500",
+   "page": "https://commons.wikimedia.org/wiki/File:Plage_de_Kakovatos_-_laisse_de_mer_en_mai.jpg",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Plage_de_Kakovatos_-_laisse_de_mer_en_mai.jpg/1280px-Plage_de_Kakovatos_-_laisse_de_mer_en_mai.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  },
+  {
+   "id": "wm_47140708",
+   "kind": "seaweed and wrack",
+   "title": "West Beach wrack.JPG",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "artist": "Bahudhara",
+   "page": "https://commons.wikimedia.org/wiki/File:West_Beach_wrack.JPG",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/West_Beach_wrack.JPG/1280px-West_Beach_wrack.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "teeth": []
+  }
+ ]
+}

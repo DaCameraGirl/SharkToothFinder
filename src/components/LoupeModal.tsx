@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { DetectionCandidate } from '@/types/domain';
@@ -18,6 +19,8 @@ interface LoupeModalProps {
   zoomLevel: number;
   onChangeZoom: (next: number) => void;
   onClose: () => void;
+  /** Saving can take a few seconds while the phone looks for its position. */
+  saving: boolean;
   onSaveToCollection: (candidate: DetectionCandidate) => void;
 }
 
@@ -28,8 +31,10 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
   zoomLevel,
   onChangeZoom,
   onClose,
+  saving,
   onSaveToCollection,
 }) => {
+  const { height } = useWindowDimensions();
   if (!candidate) return null;
   const f = candidate.morphometrics;
   const displayUri = magnifiedCropUri ?? sourceImageUri;
@@ -59,7 +64,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
 
           <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
             {/* Magnified Loupe Viewport */}
-            <View style={styles.loupeBox}>
+            <View style={[styles.loupeBox, { height: Math.max(180, Math.round(height * 0.3)) }]}>
               {displayUri ? (
                 <Image
                   source={{ uri: displayUri }}
@@ -133,10 +138,13 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           </ScrollView>
 
           <Pressable
-            style={styles.saveBtn}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: saving }}
+            disabled={saving}
+            style={[styles.saveBtn, saving && styles.saveBtnBusy]}
             onPress={() => onSaveToCollection(candidate)}
           >
-            <Text style={styles.saveBtnText}>Save to my finds</Text>
+            <Text style={styles.saveBtnText}>{saving ? 'Saving...' : 'Save to my finds'}</Text>
           </Pressable>
         </View>
       </View>
@@ -201,7 +209,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   loupeBox: {
-    height: 180,
     borderRadius: 16,
     backgroundColor: COASTAL_THEME.colors.slate,
     overflow: 'hidden',
@@ -317,6 +324,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     alignItems: 'center',
   },
+  saveBtnBusy: { opacity: 0.55 },
   saveBtnText: {
     color: COASTAL_THEME.colors.abyss,
     fontWeight: '800',

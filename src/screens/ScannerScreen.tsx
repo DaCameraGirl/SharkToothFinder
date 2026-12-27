@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import * as Location from 'expo-location';
 import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
@@ -24,6 +23,7 @@ import { ENHANCEMENT_PRESETS, enhanceFrame } from '@/cv/visualEnhancement';
 import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
 import { deletePhoto, persistPhoto } from '@/services/photoStore';
+import { findPosition } from '@/services/position';
 import { SaveLimitError } from '@/services/saveLimit';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
 import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
@@ -122,21 +122,14 @@ function errorText(error: unknown, fallback: string): string {
 }
 
 async function readLocation(): Promise<GpsCoordinate | null> {
-  try {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') return null;
-    const pos = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
-    });
-    return {
-      latitude: pos.coords.latitude,
-      longitude: pos.coords.longitude,
-      accuracyMeters: pos.coords.accuracy ?? null,
-      capturedAtIso: new Date().toISOString(),
-    };
-  } catch {
-    return null;
-  }
+  const position = await findPosition();
+  if (typeof position === 'string') return null;
+  return {
+    latitude: position.latitude,
+    longitude: position.longitude,
+    accuracyMeters: position.accuracy ?? null,
+    capturedAtIso: new Date().toISOString(),
+  };
 }
 
 export const ScannerScreen: React.FC<ScannerScreenProps> = ({
@@ -170,6 +163,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
   const [selectedCandidate, setSelectedCandidate] =
     useState<DetectionCandidate | null>(null);
+  const [saving, setSaving] = useState(false);
+  /** Set at once, because a second tap can arrive before the button is redrawn. */
+  const savingRef = useRef(false);
   const [magnifiedCropUri, setMagnifiedCropUri] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
@@ -472,6 +468,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   };
 
   const handleSaveToCollection = async (cand: DetectionCandidate) => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    // Another find may have been opened while this one was being saved.
+    const closeSaved = () => setSelectedCandidate((open) => (open === cand ? null : open));
     const id = `find_${Date.now()}`;
     let savedPhoto: string | null = null;
     try {
@@ -499,18 +500,21 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         verifiedByUser: false,
       };
       await onAddCollectionEntry(entry);
-      setSelectedCandidate(null);
+      closeSaved();
       setStatusMessage(
         `Saved "${entry.title}" to your finds.${
           gpsEnabled && !location ? ' Location was not available.' : ''
         }`
       );
     } catch (error) {
-      setSelectedCandidate(null);
+      closeSaved();
       if (error instanceof SaveLimitError && savedPhoto) deletePhoto(savedPhoto);
       setStatusMessage(
         error instanceof SaveLimitError ? error.message : 'This find could not be saved. Check free storage and try again.'
       );
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
   };
 
@@ -601,6 +605,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
             }}
             fit={staticPhotoUri ? 'contain' : 'cover'}
             mirrored={!staticPhotoUri && previewMirrored}
+            showAim={!staticPhotoUri}
           />
         ) : null}
 
@@ -788,6 +793,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           setSelectedCandidate(null);
           setMagnifiedCropUri(null);
         }}
+        saving={saving}
         onSaveToCollection={handleSaveToCollection}
       />
     </View>

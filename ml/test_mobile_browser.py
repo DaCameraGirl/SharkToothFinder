@@ -59,6 +59,8 @@ def run_tests() -> None:
         "batchFilmstripAndOverlays": False,
         "loupeMagnification": False,
         "collectionWorkflow": False,
+        "damagedPhotoExplained": False,
+        "privacyLink": False,
         "consoleErrors": [],
     }
 
@@ -130,7 +132,8 @@ def run_tests() -> None:
                     page.locator("text=4x").click()
                 results["loupeMagnification"] = True
 
-                page.locator("text=Save to my finds").click()
+                # A quick second tap must not save the find twice.
+                page.locator("text=Save to my finds").dblclick()
                 page.wait_for_timeout(500)
 
                 # 5. Navigate to Collection tab and verify saved entry
@@ -138,6 +141,21 @@ def run_tests() -> None:
                 page.wait_for_timeout(600)
                 body_text = page.locator("body").inner_text()
                 results["collectionWorkflow"] = "1 find on 1 day" in body_text and "Find from" in body_text
+
+                # 6. The privacy policy can be reached inside the app
+                page.get_by_role("button", name="Guide").click()
+                results["privacyLink"] = page.get_by_role("link", name="Privacy policy").count() == 1
+
+                # 7. A damaged photo is explained, and the next photo still works
+                page.get_by_role("button", name="Scanner").click()
+                broken = Path(tmp) / "broken.jpg"
+                broken.write_bytes(b"\xff\xd8\xff\xe0 this is not a picture")
+                for photo, answer in ((broken, "No photo could be analyzed"), (p1, "1 possible tooth")):
+                    with page.expect_file_chooser(timeout=10000) as fc_info:
+                        page.get_by_text("Photo", exact=True).click()
+                    fc_info.value.set_files([str(photo)])
+                    page.get_by_text(answer).wait_for(timeout=90000)
+                results["damagedPhotoExplained"] = True
 
                 browser.close()
     finally:
@@ -152,6 +170,8 @@ def run_tests() -> None:
             results["batchFilmstripAndOverlays"],
             results["loupeMagnification"],
             results["collectionWorkflow"],
+            results["damagedPhotoExplained"],
+            results["privacyLink"],
         ]
     )
     if not all_ok:

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import * as Location from 'expo-location';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { Button, Chip } from '@/components/ui';
 import { DEFAULT_QUERY, findDay, localDay, queryCollection } from '@/services/collectionQuery';
 import { layoutMap, roughPlace } from '@/services/mapProjection';
+import { findPosition } from '@/services/position';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
 
@@ -42,17 +42,15 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
   const selected = shown.find((e) => e.id === selectedId) ?? null;
 
   const locate = async () => {
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setMessage('Location access is off. You can turn it on in the settings of your device.');
-        return;
-      }
-      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setHere({ latitude: coords.latitude, longitude: coords.longitude });
-      setMessage('Your position is the blue green dot. It is not saved.');
-    } catch {
+    setMessage('Looking for your position...');
+    const position = await findPosition();
+    if (position === 'denied') {
+      setMessage('Location access is off. You can turn it on in the settings of your device.');
+    } else if (position === 'unavailable') {
       setMessage('Your position is not available right now.');
+    } else {
+      setHere({ latitude: position.latitude, longitude: position.longitude });
+      setMessage('Your position is the blue green dot. It is not saved.');
     }
   };
 
@@ -130,7 +128,7 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
 const C = COASTAL_THEME.colors;
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.abyss },
-  content: { padding: 14, gap: 12, paddingBottom: 28 },
+  content: { ...COASTAL_THEME.column, padding: 14, gap: 12, paddingBottom: 28 },
   title: { color: C.textPrimary, fontSize: 22, fontWeight: '800' },
   body: { color: C.sand, fontSize: 14, lineHeight: 20 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

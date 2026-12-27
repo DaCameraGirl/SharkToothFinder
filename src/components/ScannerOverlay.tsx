@@ -15,6 +15,8 @@ interface ScannerOverlayProps {
   imageSize: Size;
   fit: FitMode;
   mirrored: boolean;
+  /** Marks the middle of the live view. Over a photo it would only cover the picture. */
+  showAim: boolean;
 }
 
 export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
@@ -26,6 +28,7 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
   imageSize,
   fit,
   mirrored,
+  showAim,
 }) => {
   if (containerWidth <= 0 || containerHeight <= 0) return null;
   const view = { width: containerWidth, height: containerHeight };
@@ -44,23 +47,26 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
       >
-        {/* Center alignment reticle for 15-30cm beach scanning */}
-        <Line
-          x1={containerWidth * 0.5 - 14}
-          y1={containerHeight * 0.5}
-          x2={containerWidth * 0.5 + 14}
-          y2={containerHeight * 0.5}
-          stroke="rgba(248, 250, 252, 0.35)"
-          strokeWidth={1.5}
-        />
-        <Line
-          x1={containerWidth * 0.5}
-          y1={containerHeight * 0.5 - 14}
-          x2={containerWidth * 0.5}
-          y2={containerHeight * 0.5 + 14}
-          stroke="rgba(248, 250, 252, 0.35)"
-          strokeWidth={1.5}
-        />
+        {showAim ? (
+          <>
+            <Line
+              x1={containerWidth * 0.5 - 14}
+              y1={containerHeight * 0.5}
+              x2={containerWidth * 0.5 + 14}
+              y2={containerHeight * 0.5}
+              stroke="rgba(248, 250, 252, 0.35)"
+              strokeWidth={1.5}
+            />
+            <Line
+              x1={containerWidth * 0.5}
+              y1={containerHeight * 0.5 - 14}
+              x2={containerWidth * 0.5}
+              y2={containerHeight * 0.5 + 14}
+              stroke="rgba(248, 250, 252, 0.35)"
+              strokeWidth={1.5}
+            />
+          </>
+        ) : null}
 
         {placed.map(({ cand, box }) => {
           const { x, y } = box;

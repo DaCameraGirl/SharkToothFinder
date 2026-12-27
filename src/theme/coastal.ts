@@ -20,6 +20,8 @@ export const COASTAL_THEME = {
     md: 16,
     lg: 22,
   },
+  /** Keeps lines readable on an iPad. Phones are narrower than this. */
+  column: { width: '100%', maxWidth: 760, alignSelf: 'center' },
   radius: {
     sm: 10,
     md: 16,

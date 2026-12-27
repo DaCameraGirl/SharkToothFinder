@@ -17,9 +17,22 @@ appId: com.dacameragirl.sharktoothfinder
 - tapOn: "Photo"
 - waitForAnimationToEnd
 - tapOn:
-    # Only the photo added today is dated without a year.
-    text: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:.*"
+    # Only the photo added today is dated without a year. The end matters: the whole grid is labeled
+    # with every photo in a row, and a tap on the grid lands between the photos.
+    text: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
 - tapOn: "Add|Done"
+# If the tap was still missed, the picker stays open with nothing chosen, so choose again. This never repeats once the app has the photo.
+- waitForAnimationToEnd
+- repeat:
+    times: 4
+    while:
+      visible: "Select Photos"
+    commands:
+      - tapOn:
+          text: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+      - waitForAnimationToEnd
+      - tapOn: "Add|Done"
+      - waitForAnimationToEnd
 - extendedWaitUntil:
     visible: ".*Likely tooth.*"
     timeout: 120000
@@ -42,3 +55,7 @@ appId: com.dacameragirl.sharktoothfinder
 - takeScreenshot: tablet/map
 - tapOn: "Guide"
 - takeScreenshot: tablet/guide
+- scrollUntilVisible:
+    element: "Privacy policy"
+    timeout: 60000
+- takeScreenshot: tablet/help
