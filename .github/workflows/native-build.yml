@@ -69,8 +69,7 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
-          pre-emulator-launch-script: $ANDROID_HOME/emulator/emulator -help-camera-back || true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/ml/fixtures/tooth-on-sand.jpg
           script: bash scripts/android-smoke.sh app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()

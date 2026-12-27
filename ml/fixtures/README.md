@@ -7,3 +7,5 @@ The browser tests paste it on a sand colored background to prove that the app ru
 places boxes correctly. The detector also trained on this tooth, so these tests say nothing about accuracy.
 
 `tooth-on-sand.jpg` is that tooth pasted on drawn sand, for the phone tests. It is not evidence of accuracy.
+
+`one-find.stfbackup` is a backup with one made-up find at a made-up place, for testing restore in the phone apps.

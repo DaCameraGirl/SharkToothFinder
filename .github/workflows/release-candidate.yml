@@ -38,7 +38,7 @@ jobs:
           mkdir out
           cp android/app/build/outputs/bundle/release/app-release.aab "out/SharkToothFinder-${GITHUB_SHA::10}-unsigned.aab"
           cd out
-          unzip -l *.aab | grep -E "tooth-detector|tooth_detector" || { echo "The detector is missing"; exit 1; }
+          unzip -l *.aab | grep -iE "tooth[-_]?detector.*onnx" || { echo "The detector is missing"; exit 1; }
           unzip -l *.aab | grep -E "base/lib/arm64-v8a/libonnxruntime" || { echo "The detector runtime is missing"; exit 1; }
           # The template signs with a public debug key, which Google Play refuses. Remove it so nobody uploads it by mistake.
           zip -q -d *.aab "META-INF/*.RSA" "META-INF/*.SF" "META-INF/MANIFEST.MF" || true

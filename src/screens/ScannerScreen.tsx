@@ -23,7 +23,8 @@ import { LIVE_FRAME_SIDE } from '@/cv/neuralGeometry';
 import { ENHANCEMENT_PRESETS, enhanceFrame } from '@/cv/visualEnhancement';
 import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
-import { persistPhoto } from '@/services/photoStore';
+import { deletePhoto, persistPhoto } from '@/services/photoStore';
+import { SaveLimitError } from '@/services/saveLimit';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
 import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
 import { loadToothModel } from '@/services/toothModel';
@@ -470,9 +471,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
   const handleSaveToCollection = async (cand: DetectionCandidate) => {
     const id = `find_${Date.now()}`;
+    let savedPhoto: string | null = null;
     try {
       const location = gpsEnabled ? await readLocation() : null;
       const photoUri = staticPhotoUri ? await persistPhoto(staticPhotoUri, id) : null;
+      savedPhoto = photoUri;
       const topSpecies = cand.speciesCandidates[0];
       const now = new Date().toISOString();
       const entry: CollectionEntry = {
@@ -500,9 +503,12 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           gpsEnabled && !location ? ' Location was not available.' : ''
         }`
       );
-    } catch {
+    } catch (error) {
       setSelectedCandidate(null);
-      setStatusMessage('This find could not be saved. Check free storage and try again.');
+      if (error instanceof SaveLimitError && savedPhoto) deletePhoto(savedPhoto);
+      setStatusMessage(
+        error instanceof SaveLimitError ? error.message : 'This find could not be saved. Check free storage and try again.'
+      );
     }
   };
 
