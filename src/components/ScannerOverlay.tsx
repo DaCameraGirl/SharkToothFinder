@@ -104,7 +104,8 @@ export const ScannerOverlay: React.FC<ScannerOverlayProps> = ({
             key={`${cand.trackId}_tap`}
             onPress={() => onSelectCandidate(cand)}
             accessibilityRole="button"
-            accessibilityLabel={`Inspect candidate ${cand.trackId}, ${label}`}
+            testID={`mark-${cand.trackId}`}
+            accessibilityLabel={`Look closer. ${label}`}
             style={[
               styles.hitTarget,
               {

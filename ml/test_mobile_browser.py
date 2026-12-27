@@ -119,7 +119,7 @@ def run_tests() -> None:
                 results["multiPhotoUpload"] = True
 
                 # 3. Verify batch filmstrip & detection overlay badge (T-01)
-                overlay_badge = page.get_by_label("Inspect candidate T-01").first
+                overlay_badge = page.get_by_test_id("mark-T-01").first
                 overlay_badge.wait_for(timeout=10000)
                 results["batchFilmstripAndOverlays"] = overlay_badge.is_visible()
 
