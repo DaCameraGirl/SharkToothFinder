@@ -58,6 +58,15 @@ describe('asking the store', () => {
     expect(await checkMembership(async () => [], saved(), now)).toBeNull();
   });
 
+  it('keeps the days of grace when an iPhone without a signal lists nothing after the end date', async () => {
+    const over = saved({ expiresMs: now - day });
+    expect(await checkMembership(async () => [], over, now)).toEqual(over);
+    expect(await checkMembership(async () => [], saved({ expiresMs: now - 7 * day }), now)).toBeNull();
+    expect(await checkMembership(async () => [], { ...over, renews: false }, now)).toBeNull();
+    expect(await checkMembership(async () => [bought('pro', { productId: over.productId, expiresMs: now - day })], over, now)).toBeNull();
+    expect(await checkMembership(async () => [bought('plus', { revoked: true })], over, now)).toBeNull();
+  });
+
   it('keeps the last answer when the store cannot be reached', async () => {
     expect(await checkMembership(offline, saved(), now)).toEqual(saved());
     expect(await checkMembership(offline, null, now)).toBeNull();

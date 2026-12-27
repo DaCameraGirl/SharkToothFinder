@@ -20,12 +20,34 @@ const current = () => new File(folder(), 'finds.json');
 const spare = () => new File(folder(), 'finds.previous.json');
 const incoming = () => new File(folder(), 'finds.new.json');
 
-export async function readCollectionText(): Promise<string | null> {
-  for (const file of [current(), spare()]) {
-    if (file.exists) return file.text();
+/** Power lost at the wrong moment can leave a file that exists but is empty or cut off. */
+function isCollection(text: string | null): text is string {
+  try {
+    return Array.isArray(JSON.parse(text ?? ''));
+  } catch {
+    return false;
   }
-  // First start after an update from 1.0. The old entry is left alone as one more copy.
-  return AsyncStorage.getItem(OLD_KEY);
+}
+
+export async function readCollectionText(): Promise<string | null> {
+  let damaged: string | null = null;
+  for (const file of [current(), spare()]) {
+    if (!file.exists) continue;
+    const text = await file.text();
+    if (isCollection(text)) return text;
+    damaged ||= text;
+  }
+  // First start after an update from 1.0, or nothing better is left.
+  const old = await AsyncStorage.getItem(OLD_KEY);
+  return isCollection(old) ? old : damaged || old;
+}
+
+let oldRemoved = false;
+/** The entry of version 1.0 would otherwise keep finds, with their places, that were deleted since. */
+async function removeOld(saved: string): Promise<void> {
+  if (oldRemoved || (await current().text()) !== saved) return;
+  await AsyncStorage.removeItem(OLD_KEY);
+  oldRemoved = true;
 }
 
 export async function writeCollectionText(text: string): Promise<void> {
@@ -35,11 +57,20 @@ export async function writeCollectionText(text: string): Promise<void> {
   await next.write(text);
   const now = current();
   if (now.exists) {
-    const old = spare();
-    if (old.exists) old.delete();
-    await now.move(spare());
+    const before = await now.text();
+    if (isCollection(before)) {
+      const old = spare();
+      if (old.exists) old.delete();
+      await now.move(spare());
+    } else {
+      // A damaged file must not take the place of a good spare.
+      if (before) await setAsideCollectionText(before);
+      now.delete();
+    }
   }
   await incoming().move(current());
+  // The find is saved already, so a failure here is tried again with the next save.
+  await removeOld(text).catch(() => undefined);
 }
 
 export async function setAsideCollectionText(text: string): Promise<void> {

@@ -1,10 +1,20 @@
 import { createSign, generateKeyPairSync, createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { appleTrialDays, periodDays, planChange, readGoogleOffers, replacementMode } from '@/services/storeRules';
+import { appleTrialDays, periodDays, planChange, readGoogleOffers, renews, replacementMode } from '@/services/storeRules';
 import { isGenuinePlayPurchase, isSignedBy, sha1 } from '@/services/playSignature';
 
 const id = (plan: string) => `com.dacameragirl.sharktoothfinder.${plan}`;
 const phase = (formattedPrice: string, micros: number, billingPeriod: string) => ({ formattedPrice, priceAmountMicros: String(micros), billingPeriod });
+
+describe('renewal', () => {
+  it('is unknown when the store did not tell, never "does not renew"', () => {
+    const silent = { isAutoRenewing: false };
+    expect(renews(silent as object)).toBeNull();
+    expect(renews({ renewalInfoIOS: null, autoRenewingAndroid: null })).toBeNull();
+    expect(renews({ renewalInfoIOS: { willAutoRenew: false } })).toBe(false);
+    expect(renews({ autoRenewingAndroid: true })).toBe(true);
+  });
+});
 
 describe('changing plans', () => {
   it('knows an upgrade from a downgrade', () => {

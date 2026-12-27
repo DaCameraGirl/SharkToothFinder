@@ -51,6 +51,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
   };
   /** Leaves without saving, so photos added since then are not kept. */
   const leave = () => {
+    // A running save still needs these files.
+    if (busy) return;
     dropPhotos(specimen, entry.specimen);
     onClose();
   };
@@ -67,28 +69,37 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
     }
   };
 
+  const recorded = Object.values(specimen).some((v) => v !== undefined && v !== false && !(Array.isArray(v) && v.length === 0));
+  const species = TOOTH_TYPES.find((s) => s.id === speciesId);
+  /** The find as it stands on this screen, saved or not. */
+  const edited: CollectionEntry = {
+    ...entry,
+    title: title.trim() || 'Untitled find',
+    discoveredOn: day,
+    notes: notes.trim(),
+    tags: parseTags(tags),
+    beachZone: zone,
+    speciesId: species?.id ?? null,
+    speciesName: species?.name ?? (entry.verifiedByUser ? 'Not identified' : entry.speciesName),
+    verifiedByUser: Boolean(species),
+    estimatedLengthMm: mm,
+    lengthSource: mm === null ? undefined : (lengthSource ?? 'entered'),
+    location,
+    specimen: recorded ? specimen : undefined,
+  };
+  const checked = (): boolean => {
+    const wrong = !isValidDay(day)
+      ? 'Enter the date as year-month-day, for example 2026-12-04, and not in the future.'
+      : mm !== null && !(mm > 0 && mm <= 300)
+        ? 'Enter a length between 0 and 300 mm, or leave it empty.'
+        : '';
+    setProblem(wrong);
+    return !wrong;
+  };
   const save = () => {
-    if (!isValidDay(day)) return setProblem('Enter the date as year-month-day, for example 2026-12-04, and not in the future.');
-    if (mm !== null && !(mm > 0 && mm <= 300)) return setProblem('Enter a length between 0 and 300 mm, or leave it empty.');
-    const species = TOOTH_TYPES.find((s) => s.id === speciesId);
-    const recorded = Object.values(specimen).some((v) => v !== undefined && v !== false && !(Array.isArray(v) && v.length === 0));
+    if (!checked()) return;
     void run(async () => {
-      await onSave({
-        ...entry,
-        title: title.trim() || 'Untitled find',
-        discoveredOn: day,
-        notes: notes.trim(),
-        tags: parseTags(tags),
-        beachZone: zone,
-        speciesId: species?.id ?? null,
-        speciesName: species?.name ?? (entry.verifiedByUser ? 'Not identified' : entry.speciesName),
-        verifiedByUser: Boolean(species),
-        estimatedLengthMm: mm,
-        lengthSource: mm === null ? undefined : (lengthSource ?? 'entered'),
-        location,
-        specimen: recorded ? specimen : undefined,
-        updatedAtIso: new Date().toISOString(),
-      });
+      await onSave({ ...edited, updatedAtIso: new Date().toISOString() });
       dropPhotos(entry.specimen, specimen);
       dropPhotos(specimen, recorded ? specimen : undefined);
     });
@@ -101,7 +112,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           <Text style={styles.title} accessibilityRole="header">
             Edit find
           </Text>
-          <Button label="Close" onPress={leave} />
+          <Button label="Close" disabled={busy} onPress={leave} />
         </View>
         {photo ? <Image source={{ uri: photo }} style={styles.photo} resizeMode="contain" accessibilityLabel="Photo of this find" /> : null}
         <Field label="Name" value={title} onChangeText={setTitle} maxLength={200} />
@@ -184,7 +195,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           </Text>
         ) : null}
         <Button label="Save changes" kind="primary" disabled={busy} onPress={save} />
-        <Button label="Report or export this find" onPress={() => setTool('export')} />
+        <Button label="Report or export this find" disabled={busy} onPress={() => checked() && setTool('export')} />
         {confirmDelete ? (
           <View style={styles.confirm}>
             <Text style={styles.confirmText}>Delete this find and its photo? This cannot be undone.</Text>
@@ -247,7 +258,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           }}
         />
       ) : null}
-      {tool === 'export' ? <ExportModal entries={[entry]} onClose={() => setTool(null)} /> : null}
+      {tool === 'export' ? <ExportModal entries={[edited]} onClose={() => setTool(null)} /> : null}
     </Modal>
   );
 };

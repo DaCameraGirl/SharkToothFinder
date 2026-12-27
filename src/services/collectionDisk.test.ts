@@ -7,7 +7,7 @@ const change = () => {
   if (disk.changes === disk.failAt) throw new Error('power lost');
 };
 
-vi.mock('@react-native-async-storage/async-storage', () => ({ default: { getItem: async () => disk.old } }));
+vi.mock('@react-native-async-storage/async-storage', () => ({ default: { getItem: async () => disk.old, removeItem: async () => void (disk.old = null) } }));
 vi.mock('expo-file-system', () => {
   class File {
     uri: string;
@@ -43,21 +43,42 @@ describe('collection file on phones', () => {
     expect(await readCollectionText()).toBe('[1]');
     await writeCollectionText('[1,2]');
     expect(await readCollectionText()).toBe('[1,2]');
+    expect(disk.old).toBeNull(); // deleted finds must not live on there
+  });
+
+  it('opens the spare when the file is empty or cut off, and never replaces the spare with it', async () => {
+    for (const damaged of ['', '[1,', '{}']) {
+      disk.files.clear();
+      await writeCollectionText('[1]');
+      await writeCollectionText('[1,2]');
+      const [main] = [...disk.files.keys()].filter((k) => k.endsWith('finds.json'));
+      disk.files.set(main!, damaged);
+      expect(await readCollectionText()).toBe('[1]');
+      await writeCollectionText('[1,3]');
+      expect(await readCollectionText()).toBe('[1,3]');
+      disk.files.delete(main!);
+      expect(await readCollectionText()).toBe('[1]');
+    }
+  });
+
+  it('still hands over damaged text when nothing better is left, so it can be set aside', async () => {
+    await writeCollectionText('[1,');
+    expect(await readCollectionText()).toBe('[1,');
   });
 
   it('loses at most the last change, wherever the power goes', async () => {
     for (let failAt = 1; failAt <= 7; failAt++) {
       disk.files.clear();
       disk.failAt = 0;
-      await writeCollectionText('one');
-      await writeCollectionText('two');
+      await writeCollectionText('[1]');
+      await writeCollectionText('[2]');
       Object.assign(disk, { changes: 0, failAt });
-      const done = await writeCollectionText('three').then(() => true, () => false);
-      expect(['two', 'three'], `stopped at change ${failAt}`).toContain(await readCollectionText());
-      if (done) expect(await readCollectionText()).toBe('three');
+      const done = await writeCollectionText('[3]').then(() => true, () => false);
+      expect(['[2]', '[3]'], `stopped at change ${failAt}`).toContain(await readCollectionText());
+      if (done) expect(await readCollectionText()).toBe('[3]');
       disk.failAt = 0;
-      await writeCollectionText('four');
-      expect(await readCollectionText()).toBe('four');
+      await writeCollectionText('[4]');
+      expect(await readCollectionText()).toBe('[4]');
     }
   });
 });

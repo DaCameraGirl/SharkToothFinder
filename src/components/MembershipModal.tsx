@@ -8,7 +8,7 @@ import { HELP_LINKS } from '@/data/links';
 import { Membership, Period, Plan, planFor, PLANS } from '@/services/entitlement';
 import { useMembership } from '@/services/membership';
 import { store } from '@/services/store';
-import { planChange } from '@/services/storeRules';
+import { planChange, StoreError } from '@/services/storeRules';
 import { Offer } from '@/services/storeTypes';
 import { COASTAL_THEME } from '@/theme/coastal';
 
@@ -46,8 +46,8 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
     setMessage('');
     try {
       setMessage(await action());
-    } catch {
-      setMessage('The store did not respond, so nothing changed. Check your signal and try again.');
+    } catch (error) {
+      setMessage(error instanceof StoreError ? error.message : 'The store did not respond. Check your signal, and look at your purchases in the store before you try again.');
     } finally {
       setBusy(false);
     }

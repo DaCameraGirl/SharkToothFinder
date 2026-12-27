@@ -2,7 +2,7 @@ import type { Product, ProductSubscription, Purchase } from 'expo-iap';
 import { APP_ID, BILLING, PLAY_LICENSE_KEY } from '@/data/billing';
 import { OwnedPurchase, planFor, PLANS } from '@/services/entitlement';
 import { isGenuinePlayPurchase } from '@/services/playSignature';
-import { appleTrialDays, planChange, readGoogleOffers, replacementMode } from '@/services/storeRules';
+import { appleTrialDays, planChange, readGoogleOffers, renews, replacementMode, StoreError } from '@/services/storeRules';
 import { BuyResult, Offer, StoreClient } from '@/services/storeTypes';
 
 /** How long to wait for the store to report a plan change that starts later. */
@@ -34,7 +34,7 @@ function connect(): StoreClient {
   /** A purchase the store is never told about is refunded by Google after three days. */
   const settle = async (purchase: Purchase): Promise<BuyResult> => {
     if (purchase.purchaseState === 'pending') return 'pending';
-    if (!(await isVerified(purchase))) throw new Error('This purchase could not be verified. Tap Restore purchases to try again.');
+    if (!(await isVerified(purchase))) throw new StoreError('This purchase could not be verified. Tap Restore purchases to try again.');
     await iap.finishTransaction({ purchase, isConsumable: false });
     return 'bought';
   };
@@ -68,17 +68,17 @@ function connect(): StoreClient {
     },
 
     buy: async (productId, current) => {
-      if (buying) throw new Error('Another purchase is still open.');
+      if (buying) throw new StoreError('Another purchase is still open.');
       const change = planChange(current, productId);
-      if (change === 'same') throw new Error('You already have this plan.');
+      if (change === 'same') throw new StoreError('You already have this plan.');
       buying = true;
       try {
         const product = (await products()).find((p) => p.id === productId);
-        if (!product) throw new Error('The store does not offer this right now.');
+        if (!product) throw new StoreError('The store does not offer this right now.');
         const google = product.platform === 'android' ? readGoogleOffers(productId, product.subscriptionOffers) : null;
         // Without the old purchase, Google would start a second subscription beside the first.
         const old = google && change !== 'new' ? (await list()).find((p) => p.productId === current) : null;
-        if (google && change !== 'new' && !old?.purchaseToken) throw new Error('Your current plan could not be read from the store. Try again with a signal.');
+        if (google && change !== 'new' && !old?.purchaseToken) throw new StoreError('Your current plan could not be read from the store. Try again with a signal.');
         const offerToken = google && ((change === 'new' ? google.trialToken : null) ?? google.regularToken);
 
         return await new Promise<BuyResult>((resolve, reject) => {
@@ -96,7 +96,7 @@ function connect(): StoreClient {
           const failed = iap.purchaseErrorListener((error) => {
             done();
             if (error.code === iap.ErrorCode.UserCancelled) resolve('cancelled');
-            else reject(new Error('The store could not complete this. Check your purchases in the store before trying again.'));
+            else reject(new StoreError('The store could not complete this. Check your purchases in the store before trying again.'));
           });
           iap
             .requestPurchase({
@@ -121,7 +121,7 @@ function connect(): StoreClient {
             })
             .catch((error: unknown) => {
               done();
-              reject(error instanceof Error ? error : new Error('The store did not respond.'));
+              reject(error);
             });
         });
       } finally {
@@ -148,7 +148,7 @@ function connect(): StoreClient {
           verified,
           revoked,
           expiresMs: ('expirationDateIOS' in p && p.expirationDateIOS) || null,
-          renews: typeof p.isAutoRenewing === 'boolean' ? p.isAutoRenewing : null,
+          renews: renews(p),
         });
       }
       return result;

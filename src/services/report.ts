@@ -1,6 +1,6 @@
 import { findDay } from '@/services/collectionQuery';
 import { CREATOR, PlaceChoice, sharedPlace } from '@/services/exportData';
-import { categoryName, COMPLETENESS_LABELS, CONDITION_LABELS, latestMeasurement, measurementCautions, measurementLines, METHOD_LABELS, NO_CATEGORY, NOT_IDENTIFIED, photosOf, typeName, ZONE_LABELS } from '@/services/specimen';
+import { categoryName, COMPLETENESS_LABELS, computeRecord, CONDITION_LABELS, latestMeasurement, measurementCautions, measurementLines, METHOD_LABELS, NO_CATEGORY, NOT_IDENTIFIED, photosOf, typeName, ZONE_LABELS } from '@/services/specimen';
 import { insights } from '@/services/analytics';
 import { CollectionEntry, IdentificationRecord, MeasurementRecord } from '@/types/domain';
 
@@ -39,20 +39,30 @@ function marks(m: MeasurementRecord): string {
 
 const row = (label: string, value: string) => (value ? `<tr><th>${label}</th><td>${value}</td></tr>` : '');
 
-function identification(e: CollectionEntry, history: IdentificationRecord[]): string {
+function identification(e: CollectionEntry, history: IdentificationRecord[], withNotes: boolean): string {
   const own = typeName(e);
   const basis = own === NOT_IDENTIFIED ? 'Not identified' : `${escapeHtml(own)}, confirmed by the collector`;
   // Newest first, and all of them, so a reader sees how the opinion came about.
   const lines = [...history].reverse().map((i) => {
     const types = escapeHtml(i.types.join(', '));
     const found = i.outcome === 'not_a_tooth' ? 'Probably not a shark tooth' : !types || i.outcome === 'inconclusive' ? 'Inconclusive' : i.method === 'assistant' ? `Types to compare: ${types}` : types;
-    return `<br><span class="soft">${METHOD_LABELS[i.method]}, ${i.atIso.slice(0, 10)}. ${found}.${i.note ? ` ${text(i.note)}` : ''}</span>`;
+    return `<br><span class="soft">${METHOD_LABELS[i.method]}, ${i.atIso.slice(0, 10)}. ${found}.${i.note && withNotes ? ` ${text(i.note)}` : ''}</span>`;
   });
   return basis + lines.join('');
 }
 
 /** Key of a photo in the map given to `buildReport`. The first photo of a find has an empty id. */
 export const photoKey = (entryId: string, photoId: string) => `${entryId}/${photoId}`;
+
+/** A phone builds the whole PDF in memory. */
+export const MOST_PHOTOS_IN_PDF = 150;
+/** Every photo, or only the first of each find when there are too many. */
+export function reportPhotos(entries: CollectionEntry[]): { photos: Array<{ key: string; uri: string }>; firstOnly: boolean } {
+  const of = (e: CollectionEntry) => photosOf(e).map((p) => ({ key: photoKey(e.id, p.id), uri: p.uri }));
+  const all = entries.flatMap(of);
+  const firstOnly = all.length > MOST_PHOTOS_IN_PDF;
+  return { photos: firstOnly ? entries.flatMap((e) => of(e).slice(0, 1)) : all, firstOnly };
+}
 
 function specimen(e: CollectionEntry, photos: ReadonlyMap<string, string>, o: ReportOptions): string {
   const s = e.specimen ?? {};
@@ -63,9 +73,12 @@ function specimen(e: CollectionEntry, photos: ReadonlyMap<string, string>, o: Re
     : e.location && o.places !== 'none'
       ? 'Withheld by the collector'
       : '';
-  const lengths = m
-    ? measurementLines(m).map((l) => row(l.label, escapeHtml(l.text))).join('')
+  // The length in the collection counts. It gets its own line unless the analysis below says the same.
+  const analyzed = m ? (m.correctedLengthMm ?? computeRecord(m)?.length.value ?? null) : null;
+  const own = m && (e.estimatedLengthMm === null || e.estimatedLengthMm === analyzed)
+    ? ''
     : row('Length', e.estimatedLengthMm === null ? 'Not measured' : `${e.estimatedLengthMm} mm, ${e.lengthSource === 'photo_scale' ? 'estimated from a coin in the photo' : 'entered by the collector'}`);
+  const lengths = own + (m ? measurementLines(m).map((l) => row(l.label, escapeHtml(l.text))).join('') : '');
   const figures = photosOf(e).flatMap((p) => {
     const src = photos.get(photoKey(e.id, p.id));
     if (!src) return [];
@@ -78,7 +91,7 @@ function specimen(e: CollectionEntry, photos: ReadonlyMap<string, string>, o: Re
 <div class="photo">${figures[0] ?? '<p class="soft">No photo</p>'}</div>
 <table>
 ${row('Date found', findDay(e))}
-${row('Identification', identification(e, s.identifications ?? []))}
+${row('Identification', identification(e, s.identifications ?? [], o.includeNotes))}
 ${lengths}
 ${row('Condition', s.condition ? CONDITION_LABELS[s.condition] : '')}
 ${row('Completeness', s.completeness ? COMPLETENESS_LABELS[s.completeness] : '')}

@@ -36,14 +36,14 @@ export const LibraryModal: React.FC<{ startId?: string; onClose: () => void }> =
 
   if (open) {
     return (
-      <Page key={open.id} title={open.name} onClose={onClose}>
+      <Page scrollKey={open.id} title={open.name} onClose={onClose}>
         <Button label="All tooth types" onPress={() => setOpenId(null)} />
         <TypePage type={open} onOpen={setOpenId} />
       </Page>
     );
   }
   return (
-    <Page title="Reference library" onClose={onClose}>
+    <Page scrollKey="all" title="Reference library" onClose={onClose}>
       <Text style={pageText.body}>Works without a signal. Every fact names its source.</Text>
       <Field label="Search the library" placeholder="Name, period, place or feature" value={search} onChangeText={setSearch} autoCorrect={false} />
       {shown.map((t) => (

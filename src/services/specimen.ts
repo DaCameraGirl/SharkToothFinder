@@ -78,6 +78,13 @@ export const leanText = (percent: number) => (percent <= 12 ? 'about even on bot
 
 export const latestMeasurement = (e: CollectionEntry): MeasurementRecord | null => e.specimen?.measurements?.at(-1) ?? null;
 
+/** The photo to show for a find, and its measurement only if it was made on that photo. */
+export function measuredPhoto(e: CollectionEntry): { uri: string | null; marks: MeasurementRecord | null } {
+  const m = latestMeasurement(e);
+  const photo = m && photosOf(e).find((p) => p.id === (m.photoId ?? ''));
+  return { uri: photo ? photo.uri : (photosOf(e)[0]?.uri ?? null), marks: photo ? m : null };
+}
+
 /** The parts of a record that say how far to trust it. */
 export function measurementCautions(r: MeasurementRecord): string[] {
   const m = computeRecord(r);

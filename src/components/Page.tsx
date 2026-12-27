@@ -4,12 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui';
 import { COASTAL_THEME } from '@/theme/coastal';
 
-/** A full screen that slides over the app, with a title and a way out. `top` stays in place while the rest scrolls. */
-export const Page: React.FC<{ title: string; onClose: () => void; closeLabel?: string; top?: React.ReactNode; children: React.ReactNode }> = ({
+/** A full screen that slides over the app, with a title and a way out. `top` stays in place while the rest scrolls.
+ * A new `scrollKey` starts at the top again. Do not give a Page itself a key: an iPhone can lose a window that is replaced by another. */
+export const Page: React.FC<{ title: string; onClose: () => void; closeLabel?: string; top?: React.ReactNode; scrollKey?: string; children: React.ReactNode }> = ({
   title,
   onClose,
   closeLabel = 'Close',
   top,
+  scrollKey,
   children,
 }) => (
   <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -21,7 +23,7 @@ export const Page: React.FC<{ title: string; onClose: () => void; closeLabel?: s
         <Button label={closeLabel} onPress={onClose} />
       </View>
       {top}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView key={scrollKey} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {children}
       </ScrollView>
     </SafeAreaView>

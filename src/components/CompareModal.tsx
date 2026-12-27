@@ -7,7 +7,7 @@ import { findDay } from '@/services/collectionQuery';
 import { Landmarks } from '@/services/geometry';
 import { useMembership } from '@/services/membership';
 import { resolvePhotoUri } from '@/services/photoStore';
-import { latestMeasurement, measurementLines, typeName } from '@/services/specimen';
+import { latestMeasurement, measuredPhoto, measurementLines, typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry, MeasurementRecord } from '@/types/domain';
 
@@ -81,11 +81,11 @@ export const CompareModal: React.FC<{ pair: [CollectionEntry, CollectionEntry]; 
         <ScrollView contentContainerStyle={[styles.pair, wide && styles.wide]}>
           {pair.map((entry) => {
             const m = can('analyze') ? latestMeasurement(entry) : null;
-            const photo = m?.photoId ? entry.specimen?.photos?.find((p) => p.id === m.photoId) : null;
-            const uri = resolvePhotoUri(photo?.uri ?? entry.photoUri);
+            const shown = m ? measuredPhoto(entry) : { uri: entry.photoUri, marks: null };
+            const uri = resolvePhotoUri(shown.uri);
             return (
               <View key={entry.id} style={styles.item}>
-                <ZoomPhoto key={zoom} uri={uri} label={`Photo of ${entry.title}`} box={box} zoom={zoom} marks={marked ? m : null} />
+                <ZoomPhoto key={zoom} uri={uri} label={`Photo of ${entry.title}`} box={box} zoom={zoom} marks={marked ? shown.marks : null} />
                 <Text style={styles.name}>{entry.title}</Text>
                 <Text style={styles.meta}>
                   {findDay(entry)}

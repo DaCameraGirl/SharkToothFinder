@@ -4,7 +4,7 @@ import { MarkLines } from '@/components/MarkLines';
 import { Page, pageText } from '@/components/Page';
 import { Button, Chip, Field } from '@/components/ui';
 import { guessInArea } from '@/services/firstGuess';
-import { LandmarkKey, Landmarks, LANDMARKS, MissingPart } from '@/services/geometry';
+import { LandmarkKey, Landmarks, LANDMARKS, MissingPart, touchedPoint } from '@/services/geometry';
 import { SCALE_OBJECTS } from '@/services/measure';
 import { resolvePhotoUri } from '@/services/photoStore';
 import { readImageFrame } from '@/services/pixelReader';
@@ -21,7 +21,6 @@ interface Props {
 }
 
 const OWN = 'own';
-const ORDER = LANDMARKS.map((l) => l.key);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const LENS = 96;
 const LENS_ZOOM = 3;
@@ -86,12 +85,8 @@ export const AnalyzeModal: React.FC<Props> = ({ photos, previous, onDone, onClos
   const grab = (e: GestureResponderEvent) => {
     const p = at(e);
     if (area) return;
-    // A touch near an existing point takes hold of it. Anywhere else places the active one.
-    const near = ORDER.flatMap((key) => {
-      const q = points[key];
-      return q ? [{ key, d: Math.hypot((q.x - p.x) * width, (q.y - p.y) * height) }] : [];
-    }).sort((a, b) => a.d - b.d)[0];
-    if (near && near.d < 22) return setActive(near.key);
+    const near = touchedPoint(points, active, p, width, height);
+    if (near) return setActive(near);
     setPoints((now) => ({ ...now, [active]: p }));
   };
   const drag = (e: GestureResponderEvent) => {

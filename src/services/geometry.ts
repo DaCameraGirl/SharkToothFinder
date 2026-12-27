@@ -16,6 +16,19 @@ export const LANDMARKS = [
 export type LandmarkKey = (typeof LANDMARKS)[number]['key'];
 export type Landmarks = Partial<Record<LandmarkKey, Point2D>>;
 
+/** The point a touch takes hold of, or null to place the active one. A point that is still to be placed always comes first. */
+export function touchedPoint(points: Landmarks, active: LandmarkKey, touch: Point2D, width: number, height: number, reach = 22): LandmarkKey | null {
+  if (!points[active]) return null;
+  let best: LandmarkKey | null = null;
+  let least = reach;
+  for (const { key } of LANDMARKS) {
+    const q = points[key];
+    const d = q ? Math.hypot((q.x - touch.x) * width, (q.y - touch.y) * height) : Infinity;
+    if (d < least) [best, least] = [key, d];
+  }
+  return best;
+}
+
 export type MissingPart = 'tip' | 'root' | 'side';
 
 interface Raw {

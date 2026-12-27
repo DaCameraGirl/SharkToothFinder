@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeValue, guessLandmarks, Landmarks, measureTooth } from '@/services/geometry';
+import { describeValue, guessLandmarks, Landmarks, measureTooth, touchedPoint } from '@/services/geometry';
 
 /** A photo 1000 by 500 units. The coin is 100 units wide, so with a 25 mm coin one unit is 0.25 mm. */
 const at = (x: number, y: number) => ({ x: x / 1000, y: y / 500 });
@@ -8,6 +8,19 @@ const marks: Landmarks = {
   tip: at(500, 100), crownA: at(440, 220), crownB: at(560, 220), rootA: at(430, 300), rootB: at(570, 300), notch: at(500, 280),
 };
 const E = 0.004;
+
+describe('touching the photo', () => {
+  const near = at(432, 302); // 2 units from rootA
+  it('places the active point even right beside another one', () => {
+    const { crownA, ...open } = marks;
+    expect(crownA).toBeDefined();
+    expect(touchedPoint(open, 'crownA', near, 1000, 500)).toBeNull();
+  });
+  it('takes hold of the nearest point once the active one is placed', () => {
+    expect(touchedPoint(marks, 'tip', near, 1000, 500)).toBe('rootA');
+    expect(touchedPoint(marks, 'tip', at(800, 400), 1000, 500)).toBeNull();
+  });
+});
 
 describe('measuring from marked points', () => {
   it('gets every size right for a known drawing', () => {

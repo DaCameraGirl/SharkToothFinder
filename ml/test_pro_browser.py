@@ -65,6 +65,18 @@ def main() -> None:
         button("Got it").click()
         button("My finds").click()
 
+        # A place protected on the screen but not saved yet must stay out as well
+        page.get_by_label("Open Pier tooth").click()
+        page.get_by_label("Protect this place").click()
+        button("Report or export this find").click()
+        button("Exact places").click()
+        page.get_by_text("One protected place stays out of the file.").wait_for()
+        with page.expect_download() as got:
+            button("Save a table (CSV)").click()
+        assert "27.07" not in Path(got.value.path()).read_text(encoding="utf8"), "an unsaved protected place was exported"
+        close()
+        close()
+
         # Analyze: place the points, move one, correct the result
         page.get_by_label("Open Pier tooth").click()
         button("Analyze").click()

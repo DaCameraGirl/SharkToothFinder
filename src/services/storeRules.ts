@@ -3,6 +3,14 @@ import { Offer } from '@/services/storeTypes';
 
 /** Decisions about store data, kept apart from the store itself so they can be tested. */
 
+/** Something the person needs to know. The message is shown as it is. */
+export class StoreError extends Error {}
+
+/** Whether a plan renews. The library's plain yes or no says no when the store did not tell, so it is not used. */
+export function renews(p: { renewalInfoIOS?: { willAutoRenew: boolean } | null; autoRenewingAndroid?: boolean | null }): boolean | null {
+  return p.renewalInfoIOS?.willAutoRenew ?? p.autoRenewingAndroid ?? null;
+}
+
 export type PlanChange = 'new' | 'same' | 'upgrade' | 'downgrade' | 'period';
 
 export function planChange(current: string | null, next: string): PlanChange {

@@ -7,9 +7,8 @@ import { Button, Chip, Field } from '@/components/ui';
 import { PlaceChoice, sharedPlace, toCsv, toJson } from '@/services/exportData';
 import { useMembership } from '@/services/membership';
 import { reportPhoto } from '@/services/photoStore';
-import { buildReport, photoKey } from '@/services/report';
+import { buildReport, reportPhotos } from '@/services/report';
 import { savePdf, saveTextFile } from '@/services/shareFiles';
-import { photosOf } from '@/services/specimen';
 import { CollectionEntry } from '@/types/domain';
 
 const NAME_KEY = '@sharktoothfinder/collector_name';
@@ -52,16 +51,15 @@ export const ExportModal: React.FC<{ entries: CollectionEntry[]; onClose: () => 
       void AsyncStorage.setItem(NAME_KEY, collector.trim()).catch(() => undefined);
       const photos = new Map<string, string>();
       let unread = 0;
-      for (const e of entries) {
-        for (const p of photosOf(e)) {
-          const small = await reportPhoto(p.uri).catch(() => null);
-          if (small) photos.set(photoKey(e.id, p.id), small);
-          else unread++;
-        }
+      const chosen = reportPhotos(entries);
+      for (const p of chosen.photos) {
+        const small = await reportPhoto(p.uri).catch(() => null);
+        if (small) photos.set(p.key, small);
+        else unread++;
       }
       const html = buildReport(entries, photos, { title: title.trim() || 'My shark tooth collection', collector: collector.trim(), places, includeNotes: notes, nowIso: new Date().toISOString() });
       await savePdf(`shark-tooth-report-${day}`, html);
-      return `The report is ready.${unread ? ` ${unread} of the photos could not be read and are not in it.` : ''}`;
+      return `The report is ready.${chosen.firstOnly ? ' It has only the first photo of each find, because there are many. Filter My finds first to get them all.' : ''}${unread ? ` ${unread} of the photos could not be read and are not in it.` : ''}`;
     });
 
   return (

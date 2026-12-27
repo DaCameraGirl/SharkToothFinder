@@ -91,7 +91,7 @@ describe('backup', () => {
   it('leaves locations out unless asked', () => {
     const file = headerLine(1, 'now') + recordLine(entry('a'), null, false);
     expect(file).not.toContain('30.1');
-    expect(read(file, 50).out[0]!.entry.location).toBeNull();
+    expect(read(file, 50).out[0]).toMatchObject({ entry: { location: null } });
   });
 
   it('rejects ids that could escape the photo folder and photos that are not JPEG', () => {
@@ -102,7 +102,7 @@ describe('backup', () => {
       '{"broken\n';
     const { out, skipped } = read(file, 64);
     expect(out).toHaveLength(1);
-    expect(out[0]!.photo).toBeNull();
+    expect(out[0]).toMatchObject({ entry: { id: 'ok' }, photo: null });
     expect(skipped).toBe(2);
   });
 

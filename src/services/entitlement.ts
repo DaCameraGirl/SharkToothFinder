@@ -92,7 +92,13 @@ export async function checkMembership(
   } catch {
     return known;
   }
-  return membershipFrom(list, nowMs);
+  const found = membershipFrom(list, nowMs);
+  if (found || !known) return found;
+  // An iPhone without a signal answers from its own records, and leaves out a plan whose renewal it has not seen.
+  // So a plan that was going to renew keeps its days of grace, unless the store has a record that it is over.
+  const ended = known.expiresMs !== null && nowMs >= known.expiresMs && known.renews !== false;
+  const unsure = ended && !list.some((p) => p.revoked || p.productId === known.productId);
+  return unsure && activeTier(known, nowMs) !== 'none' ? known : null;
 }
 
 export function activeTier(m: Membership | null, nowMs: number): Tier {

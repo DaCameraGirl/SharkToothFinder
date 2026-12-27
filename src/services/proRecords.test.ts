@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { insights, months, sizes, trips } from '@/services/analytics';
-import { BackupError, BackupReader, headerLine, recordLine, versionFor } from '@/services/backupFormat';
+import { BackupError, BackupReader, headerLine, photoLine, recordLine, versionFor } from '@/services/backupFormat';
 import { sharedPlace, toCsv, toJson } from '@/services/exportData';
 import { clusterFinds, metersBetween } from '@/services/mapClusters';
-import { buildReport } from '@/services/report';
-import { cleanSpecimen, nextCatalogNumber, sameCatalogNumber } from '@/services/specimen';
+import { buildReport, MOST_PHOTOS_IN_PDF, reportPhotos } from '@/services/report';
+import { cleanSpecimen, measuredPhoto, nextCatalogNumber, sameCatalogNumber } from '@/services/specimen';
 import { CollectionEntry, SpecimenRecord } from '@/types/domain';
 
 const now = '2027-03-01T12:00:00.000Z';
@@ -80,6 +80,29 @@ describe('report', () => {
       'belong to the collector', 'Created by Angela Hudson Nelson, Founder &amp; Creator, DaCameraGirl Studios', '<svg', '/9k/', 'Back']) expect(html).toContain(said);
     expect(html).not.toMatch(/\d+ ?% (sure|likely|match)/);
     expect(buildReport([find('a', { notes: 'private', specimen: full })], new Map(), { ...options, includeNotes: false })).not.toMatch('private');
+    const noted: SpecimenRecord = { identifications: [{ ...full.identifications![0]!, note: 'from J. Smith' }] };
+    expect(buildReport([find('a', { specimen: noted })], new Map(), options)).toContain('from J. Smith');
+    expect(buildReport([find('a', { specimen: noted })], new Map(), { ...options, includeNotes: false })).not.toContain('J. Smith');
+  });
+
+  it('gives the current length when it was changed after the analysis', () => {
+    const report = (mm: number | null) => buildReport([find('a', { specimen: full, estimatedLengthMm: mm, lengthSource: 'entered' })], new Map(), options);
+    expect(report(35)).toContain('35 mm, entered by the collector');
+    expect(report(52)).not.toContain('entered by the collector');
+    expect(report(null)).not.toContain('Not measured');
+  });
+
+  it('takes only first photos when there are too many for a phone', () => {
+    const many = Array.from({ length: 100 }, (_, i) => find(`f${i}`, { photoUri: 'a', specimen: full }));
+    expect(reportPhotos(many.slice(0, 75))).toMatchObject({ firstOnly: false, photos: { length: MOST_PHOTOS_IN_PDF } });
+    expect(reportPhotos(many)).toMatchObject({ firstOnly: true, photos: { length: 100 } });
+  });
+
+  it('never puts marks on a photo they were not made on', () => {
+    const on = (photoId: string | null) => find('a', { photoUri: 'first', specimen: { ...full, measurements: [{ ...full.measurements![0]!, photoId }] } });
+    expect(measuredPhoto(on('p1'))).toMatchObject({ uri: 'photo:x.jpg', marks: { photoId: 'p1' } });
+    expect(measuredPhoto(on(null))).toMatchObject({ uri: 'first', marks: { photoId: null } });
+    expect(measuredPhoto(on('gone'))).toEqual({ uri: 'first', marks: null });
   });
 });
 
@@ -88,12 +111,13 @@ describe('records', () => {
     const entry = find('a', { specimen: full, photoUri: 'photo:a.jpg' });
     expect(versionFor([entry])).toBe(2);
     expect(versionFor([find('b')])).toBe(1);
-    const file = headerLine(1, now, 2) + recordLine(entry, '/9j/AAAA', true, [{ id: 'p1', data: '/9j/BBBB' }]);
+    const file = headerLine(1, now, 2) + recordLine(entry, '/9j/AAAA', true) + photoLine({ photoOf: 'a', id: 'p1', data: '/9j/BBBB' });
     const reader = new BackupReader();
-    const [back] = reader.push(file);
+    const [back, more] = file.match(/[^]{1,7}/g)!.flatMap((piece) => reader.push(piece));
     expect(reader.finish()).toBe(0);
-    expect(back!.extra).toEqual([{ id: 'p1', data: '/9j/BBBB' }]);
-    expect(back!.entry.specimen).toEqual({ ...full, photos: [{ id: 'p1', uri: '', caption: 'Back' }] });
+    expect(more).toEqual({ photoOf: 'a', id: 'p1', data: '/9j/BBBB' });
+    expect(back).toMatchObject({ photo: '/9j/AAAA' });
+    expect((back as { entry: CollectionEntry }).entry.specimen).toEqual({ ...full, photos: [{ id: 'p1', uri: '', caption: 'Back' }] });
     expect(() => new BackupReader().push(headerLine(1, now, 3))).toThrow(BackupError);
   });
 
@@ -107,8 +131,11 @@ describe('records', () => {
     expect(c.photos).toEqual([{ id: 'ok', uri: '', caption: '' }]);
     expect(c.identifications).toBeUndefined();
     expect(c.measurements![0]).toMatchObject({ points: {}, missing: ['tip'] });
-    const extra = JSON.stringify({ entry: find('a', { specimen: full }), photo: null, extra: [null, { id: 'p1', data: 'PHNjcmlwdD4=' }, { id: 'zz', data: '/9j/' }] });
-    expect(new BackupReader().push(`${headerLine(1, now, 2)}${extra}\n`)[0]!.extra).toBeUndefined();
+    // Not a JPEG, not a photo of this find, another find, and the same photo twice.
+    const wrong = [{ photoOf: 'a', id: 'p1', data: 'PHNjcmlwdD4=' }, { photoOf: 'a', id: 'zz', data: '/9j/' }, { photoOf: '../b', id: 'p1', data: '/9j/' }, { photoOf: 'a', id: 'p1', data: '/9j/' }];
+    const lines = headerLine(1, now, 2) + recordLine(find('a', { specimen: full }), null, true) + wrong.map(photoLine).join('');
+    expect(new BackupReader().push(lines)).toHaveLength(1);
+    expect(new BackupReader().push(headerLine(1, now, 2) + photoLine({ photoOf: 'a', id: 'p1', data: '/9j/' }))).toEqual([]);
   });
 
   it('never give a collection number twice', () => {

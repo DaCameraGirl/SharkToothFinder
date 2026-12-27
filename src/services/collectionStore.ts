@@ -49,7 +49,10 @@ export async function upsertCollectionEntry(
 }
 
 export async function deleteCollectionEntry(id: string): Promise<CollectionEntry[]> {
-  return updateCollection((existing) => existing.filter((item) => item.id !== id));
+  const left = await updateCollection((existing) => existing.filter((item) => item.id !== id));
+  // Phones keep the version before the last save as a spare. Saving once more takes the deleted find out of it too.
+  await updateCollection((existing) => existing).catch(() => undefined);
+  return left;
 }
 
 /** Adds finds that are not here yet. Existing finds always win. */

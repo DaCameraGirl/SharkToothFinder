@@ -211,6 +211,16 @@ appId: com.dacameragirl.sharktoothfinder
     visible: "Works without a signal.*"
     timeout: 15000
 - takeScreenshot: smoke/library
+# Opening a type and going back must stay in the same window.
+- tapOn: "Megalodon\\. .*"
+- extendedWaitUntil:
+    visible: "What to look for"
+    timeout: 15000
+- takeScreenshot: smoke/library-type
+- tapOn: "All tooth types"
+- extendedWaitUntil:
+    visible: "Works without a signal.*"
+    timeout: 15000
 - tapOn: "Close"
 - scrollUntilVisible:
     element: "Privacy policy"
