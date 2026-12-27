@@ -61,6 +61,7 @@ def main() -> None:
 
         def shot(page, name: str) -> None:
             if shots:
+                page.wait_for_timeout(500)  # screens slide in
                 page.screenshot(path=str(shots / f"{name}.png"))
 
         count = lambda page: len(json.loads(page.evaluate(f"() => localStorage.getItem('{KEY}')")))
@@ -81,7 +82,7 @@ def main() -> None:
 
         # Without a membership: plans, terms and saved finds are open before anything is bought. New scans are not.
         page = start(billing)
-        page.get_by_text("Scanning needs a membership").wait_for()
+        page.get_by_text("Scanning needs a membership. Plus:").wait_for()
         shot(page, "intro-test-store")
         button(page, "Compare Plus and Pro").click()
         page.get_by_text("TEST 39.99 per year").first.wait_for()
@@ -96,7 +97,7 @@ def main() -> None:
         assert page.get_by_text("days free, then").count() == 0, "a trial is shown on a monthly plan"
         button(page, "Close").click()
         button(page, "Got it").click()
-        page.get_by_text("Scanning needs a membership").wait_for()
+        page.get_by_text("Scanning needs a membership", exact=True).wait_for()
         assert page.get_by_text("Photo", exact=True).count() == 0
         shot(page, "scan-locked")
 
@@ -179,7 +180,7 @@ def main() -> None:
         mode(page, "ok")
         page.evaluate("() => localStorage.setItem('pretend-store', '[]')")
         page.reload()
-        page.get_by_text("Scanning needs a membership").wait_for()
+        page.get_by_text("Scanning needs a membership", exact=True).wait_for()
         shot(page, "refunded")
         assert count(page) == 5
         old_finds_open(page)

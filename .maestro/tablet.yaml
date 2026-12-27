@@ -37,6 +37,24 @@ appId: com.dacameragirl.sharktoothfinder
     visible: ".*Likely tooth.*"
     timeout: 120000
 - takeScreenshot: tablet/photo
+# In run 52171753098 one slow tap (0.63 seconds) on the mark did nothing. A press of this length must work, and so must every one of six taps.
+- longPressOn: ".*Likely tooth.*"
+- extendedWaitUntil:
+    visible: "Save to my finds"
+    timeout: 15000
+- tapOn: "Close"
+- waitForAnimationToEnd
+- repeat:
+    times: 6
+    commands:
+      - tapOn: ".*Likely tooth.*"
+      - extendedWaitUntil:
+          visible: "Save to my finds"
+          timeout: 15000
+      - tapOn: "Close"
+      - extendedWaitUntil:
+          notVisible: "Save to my finds"
+          timeout: 15000
 - tapOn: ".*Likely tooth.*"
 - extendedWaitUntil:
     visible: "Save to my finds"

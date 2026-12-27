@@ -55,6 +55,7 @@ def main() -> None:
 
         def shot(name: str) -> None:
             if shots:
+                page.wait_for_timeout(500)  # screens slide in
                 page.screenshot(path=str(shots / f"{name}.png"))
 
         page.goto(url)

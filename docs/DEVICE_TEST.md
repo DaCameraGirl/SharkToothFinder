@@ -47,6 +47,11 @@ Write pass, fail or not tried beside each line, with the phone model and system 
 | 10 | Turn on Save location with finds, then save, with airplane mode off and then on | Location is asked for only now. Saving always finishes within about 15 seconds |
 | 11 | During a scan, lock the phone, then unlock it. Do it again with a phone call | Scanning goes on, or can be started again |
 | 12 | Photograph a tooth beside a US coin, save it, and measure it | The length is close to a ruler. Write both numbers down |
+| 12a | Open the find, Analyze. Drag every point, use the arrows, then compare height and width with a ruler or calipers | Dragging does not scroll the page. Write all numbers down |
+| 12b | Identify a tooth you already know | The right type is among those named, or the app says it cannot tell. Write down which |
+| 12c | Collector record: add a number, category and two photos. Save, close the app fully, open it | Everything is still there |
+| 12d | Report and export, Make the PDF, Exact places on, with one protected find | The PDF opens, is easy to read, and the protected place is missing |
+| 12e | Airplane mode: open the library and a find's record | Both work |
 | 13 | My finds, Backup, Make a backup. Restore it, on another phone if possible | All finds and photos come back |
 | 14 | Set the phone to its largest text | All buttons can still be read and reached |
 | 15 | Try the screen reader (TalkBack or VoiceOver) on the Scanner and My finds | Buttons are read out with names that make sense |

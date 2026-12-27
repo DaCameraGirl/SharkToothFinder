@@ -1,41 +1,77 @@
-# Billing setup
+# Memberships and billing
 
-**No purchases exist in the app, and none can be made.** This is the plan to follow after Angela approves `PRICING_PROPOSAL.md`.
-Prices below are proposals.
+**Nothing is for sale, and no build can make a real sale.** Prices were set by Angela on December 27, 2026. Products do not exist in either
+store yet. Creating them, and switching sales on, each need her approval.
 
 ## Products
 
-| Product id | Type | Proposed price |
+| Product id | Apple level in the group | US price | Trial |
+|---|---|---|---|
+| `com.dacameragirl.sharktoothfinder.plus.monthly` | 2 | $4.99 | None |
+| `com.dacameragirl.sharktoothfinder.plus.yearly` | 2 | $39.99 | 7 days, new subscribers |
+| `com.dacameragirl.sharktoothfinder.pro.monthly` | 1 | $9.99 | None |
+| `com.dacameragirl.sharktoothfinder.pro.yearly` | 1 | $79.99 | 7 days, new subscribers |
+
+All four belong to **one Apple subscription group**, so nobody can pay for two at once and Apple gives one trial per person. In Google Play
+each id is its own subscription with one auto-renewing base plan, and the yearly ones have an offer for new customers. Product ids can
+never be reused after deletion.
+
+There is no lifetime purchase and no permanent free scanning.
+
+## Who can do what
+
+| | No membership | Plus | Pro |
+|---|---|---|---|
+| Open, edit, export (table and data file), back up, restore and delete saved finds | Yes | Yes | Yes |
+| Read records, measurements and history made with Pro | Yes | Yes | Yes |
+| Guide, plans, terms, privacy, help, plain map | Yes | Yes | Yes |
+| Scan, save new finds, measure with a coin, compare | | Yes | Yes |
+| Identify, analyze, records, library, map tools, insights, PDF | | | Yes |
+
+The rules are in `src/services/entitlement.ts`.
+
+## Build modes
+
+| `EXPO_PUBLIC_BILLING` | Store | Access |
 |---|---|---|
-| `com.dacameragirl.sharktoothfinder.plus.monthly` (not in the app yet) | Subscription, one month, group "Plus" | $2.99 |
-| `com.dacameragirl.sharktoothfinder.plus.yearly` | Subscription, one year, group "Plus" | $14.99 |
-| `com.dacameragirl.sharktoothfinder.plus.lifetime` | One-time, non-consumable | $29.99 |
+| not set or `preview` | None | Everything is open, and the app says that nothing is for sale |
+| `test` | Web: a pretend store. Phones: the store's sandbox | Enforced |
 
-Product ids can never be reused after deletion in either store, so create them only after approval.
+**Decision needed before a public release:** a preview build gives every feature away. 1.1 should not go to a store publicly until sales can be
+switched on, or Angela decides to give it away for a time.
 
-## Rules the app must keep
+## How it behaves
 
-- Scanning, backup, restore and export stay free.
-- The free limit stops new saves only. Finds already saved can always be opened, edited, exported and deleted.
-- With no signal, the last known purchase still counts. A store outage never locks anyone out.
-- Price, length and renewal terms come from the store and are shown next to the button, with links to the terms and privacy pages.
-- Restore Purchases is always visible. Managing a subscription opens the store's own page.
-- No account and no server. The store is the only record of a purchase.
+- Prices, trial length and eligibility always come from the store. Renewal terms stand beside each button.
+- A purchase counts only when verified: by Apple's signed transactions on iPhone, by Google's signature on Android. Android needs
+  `EXPO_PUBLIC_PLAY_LICENSE_KEY` from the Play Console. Without it, no Google purchase is trusted.
+- Refunded, revoked, pending, expired and repeated transactions do not count.
+- Upgrade: at once, with credit for unused time. Downgrade: at the end of the paid time. Month to year and back: at once.
+- No signal: the last answer counts up to 7 days past the end date. Google gives the app no end date, so there it counts 30 days.
+- A clock set back by more than a day ends the offline allowance.
+- The store account decides, not the phone. Signing in with another store account shows that account's membership. Finds belong to the phone.
 
-## Steps
+**Known limit.** Checks run on the phone, because there is no server. A person who modifies the app can get around them. Apple and Google both
+recommend a server for this. It costs money and holds purchase data, so it is Angela's decision. The app works correctly without one.
 
-1. Owner: in the existing Apple and Google accounts (`STORE_ACCOUNTS.md`), check that the paid app agreements, tax and bank details are complete.
-2. Owner: create the approved products and enter the approved prices.
-3. Add store billing to the app, switched off by default.
-4. Test in Apple's sandbox and with Google license testers. No real money moves in either.
-5. Owner approves switching it on.
+## Before switching on
 
-## Sandbox checklist
+1. Owner: paid app agreements, tax and bank details complete in both existing accounts (`STORE_ACCOUNTS.md`).
+2. Owner approves creating the four products.
+3. Build with `EXPO_PUBLIC_BILLING=test`, signed, and work through the list below in TestFlight and Google's internal testing. No money moves.
+4. Update the store privacy answers, terms and privacy page.
+5. Owner approves switching sales on. That is a separate code change with its own review.
 
-- [ ] Buy each approved product, cancel halfway, card declined
-- [ ] Restore on a second device and after reinstalling
-- [ ] Renewal, expiry, grace period, refund
-- [ ] Start with no signal, both before and after buying
-- [ ] Pending purchase that is approved later (Ask to Buy, slow cards)
-- [ ] At the free limit: saving is stopped with a clear message, and everything else still works
-- [ ] After expiry with more finds than the limit: all are readable and exportable
+## Sandbox list, not run
+
+Not possible until signed builds and products exist. Do on iPhone and on Android.
+
+- [ ] Each of the four products: buy, cancel halfway, card declined
+- [ ] Trial on a yearly plan, cancelled before it ends, and turning into a paid year. Not offered a second time
+- [ ] Plus to Pro, Pro to Plus, month to year, year to month. Never two at once
+- [ ] Renewal, end after cancelling, failed payment, refund
+- [ ] Restore after reinstalling and on a second device. Another store account gets nothing
+- [ ] Start without a signal before and after buying
+- [ ] Approval by a parent (Ask to Buy) and slow cards
+- [ ] After the end: finds, records and photos open, change and export. New scans stop
+- [ ] Manage or cancel opens the right store page

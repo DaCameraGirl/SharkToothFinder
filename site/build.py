@@ -79,14 +79,18 @@ HOME = '''
 PRIVACY = '''
 <div class="doc"><div class="wrap">
 <h1>Privacy</h1>
-<p>Last changed December 26, 2026.</p>
+<p>Last changed December 27, 2026.</p>
 <p>Shark Tooth Finder has no account, no ads and no tracking. We do not receive your photos, your finds or your location.</p>
 <h2>Camera and photos</h2>
 <p>Pictures are examined on your device. When you save a find, its photo is stored on your device. The app opens only the photos you choose.</p>
 <h2>Location</h2>
 <p>Location is off until you turn it on in the scanner. When it is on, the place is saved with each find on your device. You can remove it from any find. The map shows rough places unless you ask for exact ones.</p>
+<h2>Reports and exports</h2>
+<p>Reports, tables and data files are made on your device and go only where you send them. Places are left out unless you add them, and a place you protect is never included.</p>
+<h2>Memberships</h2>
+<p>Memberships are not on sale yet. When they are, Apple or Google handles the payment. The app learns from them only which membership is active. We do not receive your payment details.</p>
 <h2>Backups</h2>
-<p>A backup is a file you create and keep wherever you like. It includes exact locations only if you turn that on. Anyone who has the file can read it.</p>
+<p>A backup is a file you create and keep wherever you like. It includes exact locations, also protected ones, only if you turn that on. Anyone who has the file can read it.</p>
 <h2>Your phone's own backup</h2>
 <p>Apple or Google may include app data in the backup of your phone, depending on your settings with them.</p>
 <h2>Deleting your data</h2>
@@ -102,15 +106,22 @@ PRIVACY = '''
 TERMS = '''
 <div class="doc"><div class="wrap">
 <h1>Terms of use</h1>
-<p>Last changed December 26, 2026.</p>
+<p>Last changed December 27, 2026.</p>
 <h2>Results are suggestions</h2>
-<p>The app marks things that look like shark teeth. It misses teeth and it makes mistakes. Species suggestions are for comparison only. Do not rely on them to buy, sell, date or value a fossil.</p>
+<p>The app marks things that look like shark teeth. It misses teeth and it makes mistakes. Suggested types, sizes and ages are for comparison only. Do not rely on them to buy, sell, date or value a fossil.</p>
 <h2>Your safety</h2>
 <p>Watch the water, the tide and where you walk. Do not use the scanner where looking at a screen puts you at risk.</p>
 <h2>Collecting rules</h2>
 <p>Some beaches, parks and countries do not allow fossil collecting, or require a permit. Knowing and following those rules is up to you.</p>
 <h2>Your finds and backups</h2>
 <p>Your photos and notes belong to you. They are stored on your device, and we have no copy. Make backups if they matter to you.</p>
+<h2>Plus and Pro</h2>
+<p>Memberships are not on sale yet. These terms apply once they are.</p>
+<p>Plus costs $4.99 a month or $39.99 a year. Pro costs $9.99 a month or $79.99 a year. These are prices in the United States. The app shows the price in your store before you buy.</p>
+<p>A membership renews at the same price every month or year until you cancel. Cancel in your App Store or Google Play account at least a day before it renews. You keep it until the end of the time you paid for.</p>
+<p>New subscribers can try a yearly plan free for seven days. The store decides who can have a trial and charges the yearly price when it ends, unless you cancel before.</p>
+<p>Apple and Google handle refunds under their own rules.</p>
+<p>If a membership ends, everything you saved stays on your device. You can still open, edit, export and back it up. New scans and the paid tools stop.</p>
 <h2>No warranty</h2>
 <p>The app is provided as it is, without a promise that it will be free of errors, as far as the law allows. Nothing here takes away rights that the law gives you as a consumer.</p>
 <h2>Changes</h2>
@@ -124,6 +135,8 @@ SUPPORT = f'''
 <p>In the scanner, tap Tune and set Boxes shown to Fewer.</p>
 <h2>It misses teeth</h2>
 <p>Hold the phone closer and keep it still for a moment. Very small, deeply buried and same-colored teeth are the hardest. A photo is examined in more detail than the live camera.</p>
+<h2>A measurement looks wrong</h2>
+<p>Lay the coin flat, as high as the tooth, and point the camera straight down. In Analyze, check every point and drag the ones that are off. If you have calipers, enter what they say.</p>
 <h2>I am getting a new phone</h2>
 <p>On the old phone, open My finds, tap Backup, then Make a backup. Save the file somewhere you can reach from the new phone, then tap Restore a backup there.</p>
 <h2>The camera stays black</h2>

@@ -144,6 +144,39 @@ screen | grep -q "stfbackup" || report "The backup was not offered for saving"
 echo "A backup was offered for saving"
 adb shell input keyevent KEYCODE_BACK; sleep 2
 wait_for "Backup made with 3 finds"
+# Pro tools: points on a photo, identification and a record, which must all survive a restart.
+adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+wait_for "My finds"; tap "My finds"; wait_for "3 finds"
+tap_match "Open Find from"; wait_for "Edit find"
+scroll_to "Analyze"; tap "Analyze"; wait_for "Tap: Coin, one edge"; sleep 2
+box=$(screen | tr '>' '\n' | grep 'content-desc="Photo to analyze"' | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   ')
+[ -n "$box" ] || report "The photo to analyze was not on the screen"
+read -r x1 y1 x2 y2 <<< "$box"
+for at in "15 88" "45 88" "50 15" "30 45" "70 45" "28 68" "72 68"; do
+  read -r px py <<< "$at"
+  adb shell input tap $((x1 + (x2 - x1) * px / 100)) $((y1 + (y2 - y1) * py / 100)); sleep 1
+done
+shot analyze
+scroll_to "Keep this measurement"; shot analyze-result; tap "Keep this measurement"; wait_for "Edit find"
+scroll_to "Identify"; tap "Identify"; wait_for "Is there a glossy crown"; shot identify
+scroll_to "Keep in history"; tap "Keep in history"; wait_for "Edit find"
+scroll_to "Collector record"; tap "Collector record"; wait_for "Use STF-0001"; tap "Use STF-0001"; shot record
+scroll_to "Keep this record"; tap "Keep this record"; wait_for "Edit find"
+scroll_to "Save changes"; tap "Save changes"; wait_for "Insights"
+adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
+wait_for "My finds"; tap "My finds"; wait_for "3 finds"
+tap_match "Open Find from"; wait_for "Edit find"
+scroll_to "STF-0001"; shot record-after-restart
+adb shell input keyevent KEYCODE_BACK; sleep 2
+echo "Analysis, identification and record were still there after a restart"
+tap "Insights"; wait_for "Finds per month"; shot insights; tap "Close"; sleep 1
+tap "Report and export"; wait_for "PDF report"; scroll_to "Make the PDF"; tap "Make the PDF"
+made=
+for i in $(seq 1 20); do case "$(screen)" in *shark-tooth-report*) made=1; break;; esac; sleep 3; done
+shot pdf; [ -n "$made" ] || report "The PDF was not offered for saving"
+echo "A PDF report was made on the phone and offered for saving"
+adb shell input keyevent KEYCODE_BACK; sleep 2; tap "Close"; sleep 1
+tap "Guide"; sleep 1; scroll_to "Open the library"; tap "Open the library"; wait_for "Works without a signal"; shot library; tap "Close"; sleep 1
 # Without camera permission the app must explain itself and stay open.
 tap "Map"; wait_for "Where I found them"; shot Map
 adb shell pm revoke "$PKG" android.permission.CAMERA; sleep 2

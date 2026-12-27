@@ -26,6 +26,12 @@ describe('first guess of the points', () => {
     expect(g.rootA!.y).toBeGreaterThan(0.65);
   });
 
+  it('also works when the area is drawn loosely', () => {
+    const g = guessInArea(photo(), { x: 0.1, y: 0.05 }, { x: 0.9, y: 0.95 })!;
+    expect(Math.abs(g.tip!.x - 0.5)).toBeLessThan(0.03);
+    expect(Math.abs(g.tip!.y - 0.25)).toBeLessThan(0.03);
+  });
+
   it('gives no guess on plain sand or for a tiny area', () => {
     expect(guessInArea(photo(false), { x: 0.3, y: 0.2 }, { x: 0.7, y: 0.8 })).toBeNull();
     expect(guessInArea(photo(), { x: 0.5, y: 0.5 }, { x: 0.501, y: 0.501 })).toBeNull();

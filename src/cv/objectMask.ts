@@ -14,9 +14,10 @@ const MAX_CROP = 160;
 
 /**
  * Separates a found object from the sand around it, so its shape can be
- * measured. Returns null when the object does not stand out clearly enough.
+ * measured. Returns null when the object does not stand out clearly enough, or fills less than
+ * `leastShare` of the box.
  */
-export function isolateObject(frame: ImageFrame, box: BoundingBox): CropRegion | null {
+export function isolateObject(frame: ImageFrame, box: BoundingBox, leastShare = 0.25): CropRegion | null {
   const pad = Math.max(3, Math.max(box.width, box.height) * 0.2);
   const x0 = Math.max(0, Math.floor(box.x - pad));
   const y0 = Math.max(0, Math.floor(box.y - pad));
@@ -86,7 +87,7 @@ export function isolateObject(frame: ImageFrame, box: BoundingBox): CropRegion |
     }
     if (region.length > best.length) best = region;
   }
-  if (best.length < (bx1 - bx0) * (by1 - by0) * 0.25) return null;
+  if (best.length < (bx1 - bx0) * (by1 - by0) * leastShare) return null;
 
   const mask = new Uint8Array(w * h);
   let [minX, minY, maxX, maxY] = [w, h, 0, 0];

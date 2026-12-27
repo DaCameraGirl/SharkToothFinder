@@ -47,6 +47,15 @@ jobs:
           mkdir -p shots
           EXPO_PUBLIC_BILLING=test WEB_OUT=dist-billing WEB_CLEAR=1 npm run build:web
           python ml/test_membership_browser.py dist dist-billing shots
+      - name: Keep both web builds, to repeat a failed journey elsewhere
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-builds
+          path: |
+            dist
+            dist-billing
+          retention-days: 3
       - name: Keep the pictures of both journeys
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -13,7 +13,7 @@ export function guessInArea(frame: ImageFrame, a: Point2D, b: Point2D): Landmark
     width: Math.abs(a.x - b.x) * frame.width,
     height: Math.abs(a.y - b.y) * frame.height,
   };
-  const found = isolateObject(frame, box);
+  const found = isolateObject(frame, box, 0.05); // People draw a loose area, unlike the detector's tight boxes.
   const guess = found && guessLandmarks(found.mask, found.crop.width, found.crop.height);
   if (!guess) return null;
   const place = (p: Point2D): Point2D => ({

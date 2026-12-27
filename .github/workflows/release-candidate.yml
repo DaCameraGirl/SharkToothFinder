@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  EXPO_PUBLIC_BILLING: preview # Nothing is for sale. Real sales have no setting and need Angela's approval.
+
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: true

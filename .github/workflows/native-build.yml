@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  EXPO_PUBLIC_BILLING: preview
+
 concurrency:
   group: native-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }} # a result on main is never thrown away
