@@ -2,15 +2,15 @@
 
 Usage: compare.py <old.pt> <new.pt> [--split val] [--old 0.5] [--new 0.5] [--live] [--out report.json]
 Teeth are grouped by size and by how light they are, tooth-free photos by what they show. --live reads each photo
-the way live scanning does: once at 320 pixels, and for the new detector also the middle at double detail.
+the way live scanning does: once whole at 320 pixels, and once the middle at double detail.
 """
 import argparse, json, pathlib, time
 import cv2
 import numpy as np
 import torch
-from torchvision.ops import nms
 from evaluate import detect, iou, sets
-from net import ToothNet, decode, load
+from live import live
+from net import ToothNet, load
 from synth import CACHE
 
 ap = argparse.ArgumentParser()
@@ -39,28 +39,6 @@ def groups(path, t):
             'shade: ' + ('dark' if light < 80 else 'light' if light > 150 else 'between')]
 
 
-@torch.inference_mode()
-def live(net, path, close):
-    im = cv2.imread(str(path))[..., ::-1]
-    k = min(1, 640 / max(im.shape[:2]))
-    im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-    H, W = im.shape[:2]
-    out = []
-    for x0, y0, w, h in [(0, 0, W, H)] + ([(W // 4, H // 4, W // 2, H // 2)] if close and min(W, H) >= 240 else []):
-        s = min(1, 320 / max(w, h))
-        q = np.full((320, 320, 3), 128, np.uint8)
-        r = cv2.resize(im[y0:y0 + h, x0:x0 + w], (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA)
-        q[:r.shape[0], :r.shape[1]] = r
-        heat, box = net(torch.from_numpy(q).permute(2, 0, 1)[None].float() / 255)
-        d = decode(heat[0, 0], box[0], 0.15)
-        if x0:  # the app drops boxes cut by the edge of the close-up
-            m = 5
-            d = d[(d[:, 0] > m) & (d[:, 1] > m) & (d[:, 2] < r.shape[1] - m) & (d[:, 3] < r.shape[0] - m)]
-        out.append(torch.cat([(d[:, :4] / s + torch.tensor([x0, y0, x0, y0])) / torch.tensor([W, H, W, H]), d[:, 4:]], 1))
-    d = torch.cat(out)
-    return d[nms(d[:, :4], d[:, 4], 0.4)].tolist()
-
-
 nets = {n: load(p, ToothNet()).eval() for n, p in (('old', a.old), ('new', a.new))}
 at = {'old': a.old_at, 'new': a.new_at}
 items = [(k, p, t) for k, v in sets().items() if k.startswith(a.split + '_') or k == 'seen_owner_beach' for p, t in v if p.exists()]
@@ -70,7 +48,7 @@ for k, p, truth in items:
     hit = {}
     for n, net in nets.items():
         t0 = time.perf_counter()
-        d = [b for b in (live(net, p, n == 'new') if a.live else detect(net, p)) if b[4] >= at[n]]
+        d = [b for b in (live(net, p, True) if a.live else detect(net, p)) if b[4] >= at[n]]
         ms[n].append((time.perf_counter() - t0) * 1000)
         hit[n] = [any(iou(b, t) >= 0.4 for b in d) for t in truth]
         extra = sum(all(iou(b, t) < 0.4 for t in truth) for b in d)
