@@ -33,6 +33,7 @@ appId: com.dacameragirl.sharktoothfinder
           visible: "Save to my finds"
           timeout: 15000
       - waitForAnimationToEnd
+      - takeScreenshot: smoke/closer
       - tapOn: "Save to my finds"
       - extendedWaitUntil:
           visible: "Saved .*"
@@ -60,14 +61,15 @@ appId: com.dacameragirl.sharktoothfinder
     visible: "Tap one edge of the coin."
     timeout: 15000
 - waitForAnimationToEnd
+# The photo sits higher on large phones, so these points stay between 45% and 62% of the height.
 - tapOn:
     point: "30%,60%"
 - tapOn:
     point: "55%,60%"
 - tapOn:
-    point: "42%,55%"
+    point: "42%,45%"
 - tapOn:
-    point: "42%,72%"
+    point: "42%,62%"
 - assertVisible: "About .* mm.*"
 - takeScreenshot: smoke/measure
 - scrollUntilVisible:

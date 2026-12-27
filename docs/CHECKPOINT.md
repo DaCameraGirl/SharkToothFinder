@@ -33,14 +33,14 @@ Release builds, run by the "Native test builds" workflow. None of this is a real
 | Memory after live scanning | 170 to 226 MB | Not measured |
 | Purchases | Not possible without store accounts | Same |
 
-Last full pass on `main`: run 52132813288 at 3302176, both phones.
+Last full pass on `main`: run 52142676405 at 89ab7d7 with detector 2.2.0, both phones.
 
-Unsigned store packages from 92dfb53 (run 52131955676, kept by GitHub until January 26). They cannot be installed or uploaded until signed:
+Unsigned store packages from 89ab7d7 with detector 2.2.0 (run 52142682348, kept by GitHub for 30 days). They cannot be installed or uploaded until signed:
 
 | Package | SHA-256 |
 |---|---|
-| iPhone archive | `45ae2135c89c055f8501c1877a44d5be50d606cb592648ffbb92c3ebd4ada4e2` |
-| Android bundle | `994ba0285c350d16a59f04f06a198638c7df04412415717a2715eafae4446d44` |
+| iPhone archive | `e6ce5e5d0d80271e8a709864b4604d17a9baf5357dcf564ff2c5e36413457f8c` |
+| Android bundle | `3992f76aa5b83e352d73cf48aa6b92a3139e1b26b0b2b357404e96ba3d7336af` |
 
 Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
 The purchase screens and rules were tested in a browser against a pretend store only.
