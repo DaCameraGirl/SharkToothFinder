@@ -39,10 +39,21 @@ jobs:
         run: python ml/test_collection_browser.py
       - name: Installed web app without a network
         run: python ml/test_offline_browser.py
-      - name: Purchase journey with a pretend store
+      - name: Pro tools journey
+        run: mkdir -p shots && python ml/test_pro_browser.py shots
+      - name: Membership journey with a pretend store
+        if: ${{ !cancelled() }}
         run: |
+          mkdir -p shots
           EXPO_PUBLIC_BILLING=test WEB_OUT=dist-billing WEB_CLEAR=1 npm run build:web
-          python ml/test_billing_browser.py dist dist-billing
+          python ml/test_membership_browser.py dist dist-billing shots
+      - name: Keep the pictures of both journeys
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-pictures
+          path: shots
+          if-no-files-found: ignore
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

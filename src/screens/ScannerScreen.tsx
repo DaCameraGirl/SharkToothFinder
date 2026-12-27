@@ -24,7 +24,7 @@ import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
 import { deletePhoto, persistPhoto } from '@/services/photoStore';
 import { findPosition } from '@/services/position';
-import { SaveLimitError } from '@/services/saveLimit';
+import { MembershipError } from '@/services/entitlement';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
 import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
 import { loadToothModel } from '@/services/toothModel';
@@ -508,9 +508,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       );
     } catch (error) {
       closeSaved();
-      if (error instanceof SaveLimitError && savedPhoto) deletePhoto(savedPhoto);
+      if (error instanceof MembershipError && savedPhoto) deletePhoto(savedPhoto);
       setStatusMessage(
-        error instanceof SaveLimitError ? error.message : 'This find could not be saved. Check free storage and try again.'
+        error instanceof MembershipError ? error.message : 'This find could not be saved. Check free storage and try again.'
       );
     } finally {
       savingRef.current = false;

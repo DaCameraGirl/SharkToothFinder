@@ -21,7 +21,7 @@ the private CheetahCloud-CICD register (record HP-10).
 - Never train or tune on `ml/benchmark/acceptance.json`. Its photos have been looked at, so the next detector needs new ones.
 - `patches/` fixes the detector runtime for both phones and raises the priority of iPhone photo loading. If either version changes, redo the patch and rerun the native builds. Expo modules are precompiled on iOS, so a patched one must be listed under `expo.autolinking.ios.buildFromSource` in `package.json`.
 - The web address prefix is set only by `npm run build:web`. In a phone build it breaks iOS.
-- Purchases stay off. `BILLING_ON` is true only in test builds, and turning it on for everyone needs Angela's approval.
+- Purchases stay off. `EXPO_PUBLIC_BILLING` is `test` only in test builds. No setting for real sales exists, and adding one needs Angela's approval.
 - Use Angela's existing Apple and Google developer accounts, never new ones. Keep this app's identifiers, keys and records separate from Marisela's Market, and never revoke the shared Apple certificate. See `docs/STORE_ACCOUNTS.md`.
 - Physical-device steps and results go in `docs/DEVICE_TEST.md`. A home test, emulator or simulator is never proof of beach reliability.
 - Creator credit, everywhere it appears: "Created by Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios". Never "DaCameraGirl Software Studios", Inc or LLC.
@@ -41,7 +41,8 @@ the private CheetahCloud-CICD register (record HP-10).
 | `python ml/test_collection_browser.py` | Edit, measure, search, back up, delete, restore |
 | `python site/build.py`, `python ml/test_site.py` | Builds the website into `web-dist` (commit it with the source), then checks pages, links and layout |
 | `python ml/test_offline_browser.py` | Installed web version with the server gone |
-| `python ml/test_billing_browser.py dist dist-billing` | Purchase journey with a pretend store. Runs in CI |
+| `python ml/test_membership_browser.py dist dist-billing` | Membership journey with a pretend store. Runs in CI |
+| `python ml/test_pro_browser.py` | Analyze, identify, record, filters, insights, map, library, exports and report. Runs in CI |
 | `python ml/detector/compare.py <old.pt> <new.pt>` | Two detectors on the same photos, by size, shade and subject. Needs the private photo cache |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
 | `npm run benchmark -- --photos ml/benchmark/acceptance.json` | The same on 74 newer photos, by kind of object. Takes about 6 minutes |

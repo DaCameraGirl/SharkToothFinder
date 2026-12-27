@@ -3,8 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Intro } from '@/components/Intro';
-import { Button } from '@/components/ui';
-import { PlusModal } from '@/components/PlusModal';
+import { Locked, PlansButton } from '@/components/Locked';
 import { CollectionScreen } from '@/screens/CollectionScreen';
 import { DiscoveryMapScreen } from '@/screens/DiscoveryMapScreen';
 import { GuideScreen } from '@/screens/GuideScreen';
@@ -14,10 +13,9 @@ import {
   loadCollection,
   upsertCollectionEntry,
 } from '@/services/collectionStore';
-import { BILLING_ON } from '@/data/billing';
-import { FREE_FINDS, maySaveNew, StoredPlus } from '@/services/entitlement';
-import { loadPlus, plusIsActive, refreshPlus } from '@/services/plusStore';
-import { SaveLimitError } from '@/services/saveLimit';
+import { FEATURE_TEXT } from '@/data/plans';
+import { MembershipError } from '@/services/entitlement';
+import { MembershipProvider, useMembership } from '@/services/membership';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, ScannerSettings } from '@/services/scannerSettings';
 import { deletePhoto } from '@/services/photoStore';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -33,11 +31,20 @@ const TABS: Array<{ key: TabKey; label: string }> = [
 ];
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <MembershipProvider>
+        <Main />
+      </MembershipProvider>
+    </SafeAreaProvider>
+  );
+}
+
+const Main: React.FC = () => {
+  const { can, ready } = useMembership();
   const [activeTab, setActiveTab] = useState<TabKey>('scan');
   const [collection, setCollection] = useState<CollectionEntry[]>([]);
 
-  const [plus, setPlus] = useState<StoredPlus | null>(null);
-  const [plusOpen, setPlusOpen] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   /** Null until read from storage, so the first screen does not flash. */
   const [prefs, setPrefs] = useState<ScannerSettings | null>(null);
@@ -47,12 +54,6 @@ export default function App() {
       .then(setCollection)
       .catch(() => setLoadFailed(true));
     void loadSettings().then(setPrefs);
-    if (BILLING_ON) {
-      void loadPlus().then(async (known) => {
-        setPlus(known);
-        setPlus(await refreshPlus(known));
-      });
-    }
   }, []);
 
   const changePrefs = (change: Partial<ScannerSettings>) => {
@@ -63,9 +64,7 @@ export default function App() {
 
   const handleAddEntry = async (entry: CollectionEntry) => {
     const isNew = !collection.some((c) => c.id === entry.id);
-    if (isNew && !maySaveNew({ billingOn: BILLING_ON, plus: plusIsActive(plus), finds: collection.length })) {
-      throw new SaveLimitError(`You have ${FREE_FINDS} finds, the most without Plus. This one was not saved. Tap Plus at the top to keep more.`);
-    }
+    if (isNew && !can('saveNew')) throw new MembershipError(`${FEATURE_TEXT.saveNew.title}. This one was not saved. Tap Plans at the top.`);
     const next = await upsertCollectionEntry(entry);
     setCollection(next);
   };
@@ -75,15 +74,15 @@ export default function App() {
     const next = await deleteCollectionEntry(id);
     setCollection(next);
     deletePhoto(removed?.photoUri ?? null);
+    for (const p of removed?.specimen?.photos ?? []) deletePhoto(p.uri);
   };
 
   return (
-    <SafeAreaProvider>
       <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
         <StatusBar style="light" />
         <View style={styles.header}>
           <Text style={styles.brand}>Shark Tooth Finder</Text>
-          {BILLING_ON ? <Button label="Plus" onPress={() => setPlusOpen(true)} /> : null}
+          <PlansButton label="Plans" />
         </View>
 
         {loadFailed ? (
@@ -94,8 +93,14 @@ export default function App() {
         ) : null}
 
         <View style={styles.content}>
-          {activeTab === 'scan' && prefs ? (
-            <ScannerScreen onAddCollectionEntry={handleAddEntry} prefs={prefs} onChangePrefs={changePrefs} />
+          {activeTab === 'scan' && prefs && ready ? (
+            can('scan') ? (
+              <ScannerScreen onAddCollectionEntry={handleAddEntry} prefs={prefs} onChangePrefs={changePrefs} />
+            ) : (
+              <View style={styles.locked}>
+                <Locked feature="scan" />
+              </View>
+            )
           ) : null}
           {activeTab === 'collection' ? (
             <CollectionScreen
@@ -112,18 +117,6 @@ export default function App() {
         </View>
 
         {prefs && !prefs.introSeen ? <Intro onDone={() => changePrefs({ introSeen: true })} /> : null}
-
-        {plusOpen ? (
-          <PlusModal
-            plus={plus}
-            onRefresh={async () => {
-              const next = await refreshPlus(plus);
-              setPlus(next);
-              return next;
-            }}
-            onClose={() => setPlusOpen(false)}
-          />
-        ) : null}
 
         {/* One-handed bottom navigation bar */}
         <View style={styles.tabBar}>
@@ -145,9 +138,8 @@ export default function App() {
           })}
         </View>
       </SafeAreaView>
-    </SafeAreaProvider>
   );
-}
+};
 
 const styles = StyleSheet.create({
   root: {
@@ -171,6 +163,10 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  locked: {
+    ...COASTAL_THEME.column,
+    padding: 16,
   },
   loadError: {
     color: COASTAL_THEME.colors.coral,

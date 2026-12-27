@@ -186,6 +186,61 @@ export type BeachZone =
   | 'dune_scarp'
   | 'creek_gravel';
 
+export type Condition = 'excellent' | 'good' | 'worn' | 'damaged';
+export type Completeness = 'complete' | 'nearly' | 'partial' | 'fragment';
+
+/** Another photo of the same find. The first photo stays in `photoUri`. */
+export interface SpecimenPhoto {
+  id: string;
+  uri: string;
+  caption: string;
+}
+
+/** One answer to "what is it?", kept so later ones do not erase earlier ones. */
+export interface IdentificationRecord {
+  id: string;
+  atIso: string;
+  method: 'assistant' | 'own' | 'expert';
+  outcome: 'possible' | 'inconclusive' | 'not_a_tooth';
+  /** Names of the types that were still possible, best first. */
+  types: string[];
+  reasons: string[];
+  note: string;
+}
+
+/** Points are fractions of the photo's width and height, so they fit the photo at any size. */
+export interface MeasurementRecord {
+  id: string;
+  atIso: string;
+  /** Null for the find's first photo. */
+  photoId: string | null;
+  /** Photo width divided by its height. */
+  aspect: number;
+  scaleLabel: string;
+  scaleMm: number;
+  points: Record<string, Point2D>;
+  /** Parts that are missing, so sizes that depend on them are minimums. */
+  missing: string[];
+  /** Size the collector typed in after checking, for example with calipers. */
+  correctedLengthMm: number | null;
+}
+
+/** Records for collectors. Everything is optional. */
+export interface SpecimenRecord {
+  catalogNumber?: string;
+  category?: string;
+  condition?: Condition;
+  completeness?: Completeness;
+  formation?: string;
+  geologicAge?: string;
+  geologyNotes?: string;
+  photos?: SpecimenPhoto[];
+  identifications?: IdentificationRecord[];
+  measurements?: MeasurementRecord[];
+  /** The place is left out of every report and export. */
+  placeProtected?: boolean;
+}
+
 export interface CollectionEntry {
   id: string;
   createdAtIso: string;
@@ -212,5 +267,6 @@ export interface CollectionEntry {
   lengthSource?: 'photo_scale' | 'entered';
   tags?: string[];
   favorite?: boolean;
+  specimen?: SpecimenRecord;
 }
 

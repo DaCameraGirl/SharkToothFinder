@@ -1,8 +1,5 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readCollectionText, setAsideCollectionText, writeCollectionText } from '@/services/collectionDisk';
 import { CollectionEntry } from '@/types/domain';
-
-const COLLECTION_KEY = '@sharktoothfinder/collection_v1';
-const RECOVERY_KEY = '@sharktoothfinder/collection_v1_unreadable';
 
 /**
  * Reads the collection. A storage failure throws, so a caller can never mistake
@@ -10,7 +7,7 @@ const RECOVERY_KEY = '@sharktoothfinder/collection_v1_unreadable';
  * set aside under a recovery key before an empty collection is returned.
  */
 export async function loadCollection(): Promise<CollectionEntry[]> {
-  const raw = await AsyncStorage.getItem(COLLECTION_KEY);
+  const raw = await readCollectionText();
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw) as unknown;
@@ -18,12 +15,12 @@ export async function loadCollection(): Promise<CollectionEntry[]> {
   } catch {
     // Handled below together with valid JSON of the wrong shape.
   }
-  await AsyncStorage.setItem(RECOVERY_KEY, raw);
+  await setAsideCollectionText(raw);
   return [];
 }
 
 export async function saveCollection(entries: CollectionEntry[]): Promise<void> {
-  await AsyncStorage.setItem(COLLECTION_KEY, JSON.stringify(entries));
+  await writeCollectionText(JSON.stringify(entries));
 }
 
 let pending: Promise<unknown> = Promise.resolve();

@@ -1,3 +1,4 @@
+import { cleanSpecimen } from '@/services/specimen';
 import { CollectionEntry } from '@/types/domain';
 
 /**
@@ -6,12 +7,20 @@ import { CollectionEntry } from '@/types/domain';
  * time. Only ASCII is used, so a chunk of bytes never splits a character.
  */
 const FORMAT = 'shark-tooth-finder-backup';
-const VERSION = 1;
+/** Version 2 adds specimen records and more photos per find. Version 1.0 of the app reads only version 1. */
+const VERSIONS = [1, 2];
+
+export interface ExtraPhoto {
+  id: string;
+  data: string;
+}
 
 export interface BackupRecord {
   entry: CollectionEntry;
   /** JPEG as base64, or null when the find has no photo. */
   photo: string | null;
+  /** The other photos of the find, if it has any. */
+  extra?: ExtraPhoto[];
 }
 
 export class BackupError extends Error {}
@@ -23,14 +32,24 @@ function asciiJson(value: unknown): string {
   )}\n`;
 }
 
-export function headerLine(count: number, nowIso: string): string {
-  return asciiJson({ format: FORMAT, version: VERSION, count, createdAtIso: nowIso });
+/** The older format is used whenever nothing would be lost, so the older app can read the file. */
+export const versionFor = (entries: CollectionEntry[]) => (entries.some((e) => e.specimen) ? 2 : 1);
+
+export function headerLine(count: number, nowIso: string, version = 1): string {
+  return asciiJson({ format: FORMAT, version, count, createdAtIso: nowIso });
 }
 
-export function recordLine(entry: CollectionEntry, photo: string | null, includeLocation: boolean): string {
+export function recordLine(entry: CollectionEntry, photo: string | null, includeLocation: boolean, extra: ExtraPhoto[] = []): string {
+  const { specimen } = entry;
   return asciiJson({
-    entry: { ...entry, photoUri: null, location: includeLocation ? entry.location : null },
+    entry: {
+      ...entry,
+      photoUri: null,
+      location: includeLocation ? entry.location : null,
+      ...(specimen?.photos ? { specimen: { ...specimen, photos: specimen.photos.map((p) => ({ ...p, uri: '' })) } } : {}),
+    },
     photo,
+    ...(extra.length ? { extra } : {}),
   });
 }
 
@@ -39,6 +58,8 @@ const number = (v: unknown, low: number, high: number) =>
   typeof v === 'number' && Number.isFinite(v) && v >= low && v <= high ? v : null;
 const isDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
 const ZONES = ['swash_line', 'shell_hash', 'high_tide_wrack', 'dune_scarp', 'creek_gravel'];
+
+const isJpeg = (v: unknown): v is string => typeof v === 'string' && /^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(v);
 
 /** Rebuilds a find from known fields only. A backup file is not trusted. */
 function cleanEntry(raw: unknown): CollectionEntry | null {
@@ -50,6 +71,7 @@ function cleanEntry(raw: unknown): CollectionEntry | null {
   const latitude = number(l.latitude, -90, 90);
   const longitude = number(l.longitude, -180, 180);
   const m = r.morphometrics;
+  const specimen = cleanSpecimen(r.specimen);
   return {
     id: r.id,
     createdAtIso: r.createdAtIso,
@@ -86,6 +108,7 @@ function cleanEntry(raw: unknown): CollectionEntry | null {
       ? { tags: r.tags.filter((t): t is string => typeof t === 'string').map((t) => t.slice(0, 40)).slice(0, 20) }
       : {}),
     ...(r.favorite === true ? { favorite: true } : {}),
+    ...(specimen ? { specimen } : {}),
   };
 }
 
@@ -117,7 +140,7 @@ export class BackupReader {
       h = {}; // Reported below.
     }
     if (h.format !== FORMAT) throw new BackupError('This is not a Shark Tooth Finder backup.');
-    if (h.version !== VERSION) throw new BackupError('This backup needs a newer version of the app.');
+    if (!VERSIONS.includes(h.version as number)) throw new BackupError('This backup needs a newer version of the app.');
     this.expected = typeof h.count === 'number' ? h.count : 0;
   }
 
@@ -129,11 +152,14 @@ export class BackupReader {
     }
     this.seen++;
     try {
-      const raw = JSON.parse(line) as { entry?: unknown; photo?: unknown };
+      const raw = JSON.parse(line) as { entry?: unknown; photo?: unknown; extra?: unknown };
       const entry = cleanEntry(raw.entry);
       if (entry) {
-        const photo = typeof raw.photo === 'string' && /^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(raw.photo) ? raw.photo : null;
-        return [{ entry, photo }];
+        const known = new Set(entry.specimen?.photos?.map((p) => p.id));
+        const extra = (Array.isArray(raw.extra) ? raw.extra : []).filter(
+          (p): p is ExtraPhoto => known.has((p as ExtraPhoto | null)?.id ?? '') && isJpeg((p as ExtraPhoto).data)
+        );
+        return [{ entry, photo: isJpeg(raw.photo) ? raw.photo : null, ...(extra.length ? { extra } : {}) }];
       }
     } catch {
       // Counted below. One damaged find must not block the others.

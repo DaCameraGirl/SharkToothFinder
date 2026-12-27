@@ -1,16 +1,23 @@
 import React, { useRef, useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { MarkLines } from '@/components/MarkLines';
 import { Button, Chip } from '@/components/ui';
 import { findDay } from '@/services/collectionQuery';
+import { Landmarks } from '@/services/geometry';
+import { useMembership } from '@/services/membership';
 import { resolvePhotoUri } from '@/services/photoStore';
+import { latestMeasurement, measurementLines, typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
-import { CollectionEntry } from '@/types/domain';
+import { CollectionEntry, MeasurementRecord } from '@/types/domain';
 
 /** Starts in the middle of the photo. Drag to look around. */
-const ZoomPhoto: React.FC<{ uri: string | null; label: string; box: number; zoom: number }> = ({ uri, label, box, zoom }) => {
+const ZoomPhoto: React.FC<{ uri: string | null; label: string; box: number; zoom: number; marks: MeasurementRecord | null }> = ({ uri, label, box, zoom, marks }) => {
   const across = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const down = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const side = box * zoom;
+  // The photo is fitted into a square, so the marks need the same fit.
+  const [w, h] = marks && marks.aspect >= 1 ? [side, side / marks.aspect] : [side * (marks?.aspect ?? 1), side];
   const middle = (box * (zoom - 1)) / 2;
   return (
     <ScrollView
@@ -27,7 +34,14 @@ const ZoomPhoto: React.FC<{ uri: string | null; label: string; box: number; zoom
         onContentSizeChange={() => down.current?.scrollTo({ y: middle, animated: false })}
       >
         {uri ? (
-          <Image source={{ uri }} style={{ width: box * zoom, height: box * zoom }} resizeMode="contain" accessibilityLabel={label} />
+          <View>
+            <Image source={{ uri }} style={{ width: side, height: side }} resizeMode="contain" accessibilityLabel={label} />
+            {marks ? (
+              <View style={{ position: 'absolute', left: (side - w) / 2, top: (side - h) / 2 }} pointerEvents="none">
+                <MarkLines points={marks.points as Landmarks} width={w} height={h} />
+              </View>
+            ) : null}
+          </View>
         ) : (
           <Text style={styles.meta}>No photo</Text>
         )}
@@ -39,6 +53,9 @@ const ZoomPhoto: React.FC<{ uri: string | null; label: string; box: number; zoom
 /** Two finds next to each other. Both photos always have the same zoom, so shapes can be compared. */
 export const CompareModal: React.FC<{ pair: [CollectionEntry, CollectionEntry]; onClose: () => void }> = ({ pair, onClose }) => {
   const [zoom, setZoom] = useState(1);
+  const [marked, setMarked] = useState(true);
+  const { can } = useMembership();
+  const measured = can('analyze') && pair.some(latestMeasurement);
   const { width, height } = useWindowDimensions();
   const wide = width > height;
   const box = wide ? Math.min((width - 44) / 2, height * 0.6) : Math.min(width - 32, height * 0.32);
@@ -58,19 +75,30 @@ export const CompareModal: React.FC<{ pair: [CollectionEntry, CollectionEntry]; 
             {[1, 2, 4].map((z) => (
               <Chip key={z} label={`${z}x`} selected={zoom === z} onPress={() => setZoom(z)} />
             ))}
+            {measured ? <Chip label="Marks" selected={marked} onPress={() => setMarked(!marked)} /> : null}
           </View>
         </View>
         <ScrollView contentContainerStyle={[styles.pair, wide && styles.wide]}>
           {pair.map((entry) => {
-            const uri = resolvePhotoUri(entry.photoUri);
+            const m = can('analyze') ? latestMeasurement(entry) : null;
+            const photo = m?.photoId ? entry.specimen?.photos?.find((p) => p.id === m.photoId) : null;
+            const uri = resolvePhotoUri(photo?.uri ?? entry.photoUri);
             return (
               <View key={entry.id} style={styles.item}>
-                <ZoomPhoto key={zoom} uri={uri} label={`Photo of ${entry.title}`} box={box} zoom={zoom} />
+                <ZoomPhoto key={zoom} uri={uri} label={`Photo of ${entry.title}`} box={box} zoom={zoom} marks={marked ? m : null} />
                 <Text style={styles.name}>{entry.title}</Text>
                 <Text style={styles.meta}>
                   {findDay(entry)}
                   {entry.estimatedLengthMm === null ? ', not measured' : `, ${entry.estimatedLengthMm} mm`}
                 </Text>
+                {m ? <Text style={styles.meta}>{typeName(entry)}</Text> : null}
+                {m
+                  ? measurementLines(m).map((l) => (
+                      <Text key={l.label} style={[styles.meta, { maxWidth: box }]}>
+                        {l.label}: {l.text}
+                      </Text>
+                    ))
+                  : null}
               </View>
             );
           })}

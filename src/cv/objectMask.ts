@@ -5,6 +5,9 @@ export interface CropRegion {
   /** The found object inside the crop. */
   bbox: BoundingBox;
   mask: Uint8Array;
+  /** Where the crop starts in the frame, and how many frame pixels one crop pixel covers. */
+  origin: { x: number; y: number };
+  shrink: number;
 }
 
 const MAX_CROP = 160;
@@ -96,5 +99,5 @@ export function isolateObject(frame: ImageFrame, box: BoundingBox): CropRegion |
     minY = Math.min(minY, y);
     maxY = Math.max(maxY, y);
   }
-  return { crop, mask, bbox: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 } };
+  return { crop, mask, origin: { x: x0, y: y0 }, shrink, bbox: { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 } };
 }
