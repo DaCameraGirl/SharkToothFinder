@@ -181,19 +181,23 @@ const FindCard: React.FC<{ entry: CollectionEntry; picked?: boolean; onOpen: () 
   onToggleFavorite,
 }) => {
   const photo = resolvePhotoUri(entry.photoUri);
+  const facts =
+    findDay(entry) +
+    (entry.estimatedLengthMm === null
+      ? ''
+      : `, ${entry.lengthSource === 'photo_scale' ? 'about ' : ''}${entry.estimatedLengthMm} mm`);
+  // A screen reader reads only this label, not the text inside the card.
+  const spoken = `${picked === undefined ? 'Open' : 'Pick'} ${entry.title}, ${facts}. ${speciesLine(entry)}`;
   return (
     <View style={[styles.card, picked && styles.picked]}>
-      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${picked === undefined ? 'Open' : 'Pick'} ${entry.title}`} accessibilityState={{ selected: Boolean(picked) }}>
+      <Pressable style={styles.cardMain} onPress={onOpen} accessibilityRole="button" accessibilityLabel={spoken} accessibilityState={{ selected: Boolean(picked) }}>
         {photo ? <Image source={{ uri: photo }} style={styles.thumb} /> : <View style={styles.thumb} />}
         <View style={styles.cardText}>
           <Text style={styles.cardTitle} numberOfLines={2}>
             {entry.title}
           </Text>
           <Text style={styles.meta}>
-            {findDay(entry)}
-            {entry.estimatedLengthMm === null
-              ? ''
-              : `, ${entry.lengthSource === 'photo_scale' ? 'about ' : ''}${entry.estimatedLengthMm} mm`}
+            {facts}
           </Text>
           <Text style={[styles.meta, entry.verifiedByUser && styles.confirmed]} numberOfLines={2}>
             {speciesLine(entry)}

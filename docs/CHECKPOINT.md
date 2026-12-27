@@ -25,12 +25,12 @@ Release builds, run by the "Native test builds" workflow. None of this is a real
 | Photo import, box on the tooth | Yes | Yes |
 | Save, restart, find still there | Yes | Yes |
 | Repeats and side by side | Yes | Yes |
-| Measure with a coin | Added to the test, result pending | A bug cleared the points. Fixed, result pending |
+| Measure with a coin | Yes | Yes |
 | Restore a backup from a file | Yes | Not tested |
 | Offer a backup for saving | Yes | Not tested |
 | Map shows a restored find | Yes | Opens |
 | Camera permission refused | Explains, stays open | Not tested |
-| Memory after live scanning | 226 MB | Not measured |
+| Memory after live scanning | 170 to 226 MB | Not measured |
 | Purchases | Not possible without store accounts | Same |
 
 Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
