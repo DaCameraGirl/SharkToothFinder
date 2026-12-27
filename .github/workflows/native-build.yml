@@ -110,8 +110,9 @@ jobs:
           unzip -q maestro.zip -d "$RUNNER_TEMP"
           pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; n=[(d['name'],d['udid']) for v in json.load(sys.stdin)['devices'].values() for d in v]; print(([u for k,u in n if k.startswith('$1') and '$2' in k] or [u for k,u in n if k.startswith('$1')])[-1])"; }
           # These two have the screen sizes Apple asks for in store screenshots.
-          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPhone 'Pro Max')" .maestro/smoke.yaml
+          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPhone 'Pro Max')" .maestro/smoke.yaml || phone=failed
           MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPad 13-inch)" .maestro/tablet.yaml
+          [ -z "$phone" ] || { echo "The iPhone test failed, see above"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
