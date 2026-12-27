@@ -1,7 +1,7 @@
 # Shark Tooth Finder: agent guide
 
 Expo SDK 58, React Native, TypeScript. One codebase for iOS, Android and web.
-Current state and next steps are in `docs/CHECKPOINT.md`. Ownership is recorded in
+Current state and next steps are in `docs/CHECKPOINT.md`. Website deployment, phone testing, store files and rollback are in `docs/RELEASE.md`. Ownership is recorded in
 the private CheetahCloud-CICD register (record HP-10).
 
 ## Rules
@@ -16,7 +16,8 @@ the private CheetahCloud-CICD register (record HP-10).
 - The HP has little free memory. Run one build at a time.
 - The detector is `src/cv/neuralDetector.ts` with the model in `assets/model/`. `hybridDetector.ts` is the old one, kept for comparison only.
 - Choose models and thresholds on the `val_` photo sets. Look at the `test_` sets once, for a finished model.
-- Training scenes are composites. Never report a score from them.
+- Training scenes and the pictures made by `conditions.py` are composites. Never report them as accuracy.
+- Never train or tune on `ml/benchmark/acceptance.json`. Its photos have been looked at, so the next detector needs new ones.
 - `patches/` fixes the detector runtime for both phones and raises the priority of iPhone photo loading. If either version changes, redo the patch and rerun the native builds. Expo modules are precompiled on iOS, so a patched one must be listed under `expo.autolinking.ios.buildFromSource` in `package.json`.
 - The web address prefix is set only by `npm run build:web`. In a phone build it breaks iOS.
 - Purchases stay off. `BILLING_ON` is true only in test builds, and turning it on for everyone needs Angela's approval.
@@ -38,6 +39,9 @@ the private CheetahCloud-CICD register (record HP-10).
 | `python ml/test_billing_browser.py dist dist-billing` | Purchase journey with a pretend store. Runs in CI |
 | `python ml/detector/compare.py <old.pt> <new.pt>` | Two detectors on the same photos, by size, shade and subject. Needs the private photo cache |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |
+| `npm run benchmark -- --photos ml/benchmark/acceptance.json` | The same on 74 newer photos, by kind of object. Takes about 6 minutes |
+| `python ml/detector/conditions.py <model.pt>` | Which size, light, angle, cover and wetness weaken the detector. Needs the private photo cache |
+| `python ml/check_live_site.py` | The public website matches `web-dist`, with HTTPS and security headers. Run after every deployment |
 | `npm run build:bundles` | iOS and Android JavaScript bundles |
 | `python -m pytest ml/test_evaluate_photos.py` | Evaluation script, run from the repository root |
 

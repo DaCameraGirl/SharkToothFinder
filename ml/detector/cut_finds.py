@@ -1,14 +1,16 @@
-"""Cut teeth out of labeled training photos with GrabCut, for pasting onto real sand. Usage: cut_finds.py <review-sheet.jpg>
-Look at the sheet, then list the good ones in curation/find_teeth.json."""
+"""Cut teeth out of labeled training photos with GrabCut, for pasting onto real sand. Usage: cut_finds.py <review-sheet.jpg> [--held-out]
+Look at the sheet, then list the good ones in curation/find_teeth.json.
+--held-out cuts from the photographers never used in training instead, only for conditions.py (curation/held_out_teeth.json)."""
 import json, sys
 import cv2
 import numpy as np
 from synth import CACHE, HERE
 
-out = CACHE / 'cut_finds'; out.mkdir(exist_ok=True)
+held_out = '--held-out' in sys.argv
+out = CACHE / ('cut_held_out' if held_out else 'cut_finds'); out.mkdir(exist_ok=True)
 tiles = []
 for r in json.loads((HERE / 'curation' / 'finder_labels.json').read_text(encoding='utf8')):
-    if r['split'] != 'train':
+    if (r['split'] == 'train') == held_out:
         continue
     im = cv2.imread(str(CACHE / r['folder'] / f"{r['id']}.jpg"))
     H, W = im.shape[:2]

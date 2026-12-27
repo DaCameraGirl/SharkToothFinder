@@ -14,6 +14,8 @@ device through ONNX Runtime. Its backbone is torchvision's MobileNetV3-Large (BS
 | Measure | `python ml/detector/evaluate.py <checkpoint>` |
 | Compare two detectors | `compare.py <old> <new>`, and `curve.py` for equal numbers of false marks |
 | Found by tooth size in pixels | `python ml/detector/by_pixels.py <checkpoint>` |
+| Effect of size, light, angle, sand cover and wetness | `cut_finds.py <sheet.jpg> --held-out` once, then `conditions.py <checkpoint>` |
+| Fresh photos through the app's own code | `npm run benchmark -- --photos ml/benchmark/acceptance.json` |
 | Export for the app | `.venv/Scripts/python ml/detector/export.py <checkpoint> assets/model/tooth-detector.onnx` |
 | Update photo credits | `python ml/detector/credits.py` |
 

@@ -32,7 +32,8 @@ def sets():
 
 @torch.inference_mode()
 def detect(net, path, score_min=0.15, scales=SCALES):
-    im = cv2.imread(str(path))[..., ::-1]
+    """`path` is a file, or a picture already in memory in OpenCV's blue, green, red order."""
+    im = (path if isinstance(path, np.ndarray) else cv2.imread(str(path)))[..., ::-1]
     H, W = im.shape[:2]
     found, used = [], set()
     for s in scales:

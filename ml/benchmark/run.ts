@@ -1,6 +1,7 @@
 /**
  * Runs the app's own photo scan over the benchmark photos.
  * Usage: npm run benchmark [-- --old] [-- --json out.json]
+ * `--photos ml/benchmark/acceptance.json` scans another list, and shows the marks per kind of photo at Normal.
  * `--old` measures the original rule-based detector for comparison.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,12 +10,14 @@ import * as ort from 'onnxruntime-web';
 import { NeuralToothDetector } from '@/cv/neuralDetector';
 import { MODEL_INPUT } from '@/cv/neuralGeometry';
 import { scanFullResolutionTiled } from '@/cv/tiledScanner';
+import { MODEL_CARD } from '@/data/modelCard';
 import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
 import { BoundingBox } from '@/types/domain';
 
 interface Photo {
   id: string;
   image: string;
+  kind?: string;
   teeth: BoundingBox[];
 }
 
@@ -42,7 +45,8 @@ async function load(photo: Photo): Promise<Buffer> {
   return readFileSync(file);
 }
 
-const { photos } = JSON.parse(readFileSync('ml/benchmark/photos.json', 'utf8')) as { photos: Photo[] };
+const list = process.argv.indexOf('--photos');
+const { photos } = JSON.parse(readFileSync(list > 0 ? process.argv[list + 1]! : 'ml/benchmark/photos.json', 'utf8')) as { photos: Photo[] };
 ort.env.wasm.numThreads = 1; // As in the browser.
 const session = old ? null : await ort.InferenceSession.create(new Uint8Array(readFileSync('assets/model/tooth-detector.onnx')));
 const detector = new NeuralToothDetector(async () => async (input) => {
@@ -84,6 +88,19 @@ const rows = THRESHOLDS.map((threshold) => {
   };
 });
 console.table(rows);
+const kinds = [...new Set(photos.map((p) => p.kind))].filter(Boolean);
+if (kinds.length > 0) {
+  const normal = MODEL_CARD.sensitivity.normal;
+  console.table(
+    kinds.map((kind) => {
+      const own = scans.filter((s) => s.photo.kind === kind);
+      const kept = own.map((s) => ({ teeth: s.photo.teeth, found: s.found.filter((f) => f.score >= normal) }));
+      const hits = kept.flatMap(({ teeth, found }) => teeth.filter((t) => found.some((f) => iou(f.box, t) >= MATCH_IOU))).length;
+      const wrong = kept.flatMap(({ teeth, found }) => found.filter((f) => !teeth.some((t) => iou(f.box, t) >= MATCH_IOU))).length;
+      return { kind, photos: own.length, teeth: kept.reduce((n, k) => n + k.teeth.length, 0), found: hits, falseMarks: wrong };
+    })
+  );
+}
 console.log(`${photos.length} photos, ${(ms / photos.length).toFixed(0)} ms each on this computer`);
 const out = process.argv.indexOf('--json');
 if (out > 0) writeFileSync(process.argv[out + 1]!, JSON.stringify({ rows, scans }, null, 1));
