@@ -58,9 +58,15 @@ for i in $(seq 1 60); do
   sleep 3
 done
 [ -n "$listed" ] || report "The emulator never listed the test photo"
-tap "Photo" || report "There was no Photo button"
-sleep 6; shot picker
-tap_match "Photo taken" || report "The photo was not in the picker"
+# The picker keeps its own list and does not refresh while open, so reopen it if it is empty.
+chosen=
+for i in $(seq 1 10); do
+  tap "Photo" || report "There was no Photo button"
+  sleep 6; shot picker
+  tap_match "Photo taken" && { chosen=1; break; }
+  adb shell input keyevent KEYCODE_BACK; sleep 5
+done
+[ -n "$chosen" ] || report "The photo was not in the picker"
 sleep 2; tap_match "(Add|Done)" || report "The photo could not be chosen"
 found=
 for i in $(seq 1 20); do case "$(screen)" in *"Likely tooth"*) found=1; break;; esac; sleep 3; done
