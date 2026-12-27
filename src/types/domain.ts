@@ -86,6 +86,8 @@ export interface DetectionCandidate {
   /** Epistemic + morphometric uncertainty 0..1 */
   uncertainty: number;
   exposureState: ExposureState;
+  /** False when the find could not be separated from the sand and measured. */
+  hasMeasurements?: boolean;
   morphometrics: MorphometricFeatures;
   negativePenalties: NegativePenalties;
   speciesCandidates: SpeciesCandidate[];
@@ -104,8 +106,8 @@ export interface DetectionCandidate {
 
 export interface TiledScanResult extends DetectionResult {
   tilesScanned: number;
-  tileSize: number;
-  tileOverlap: number;
+  tileSize?: number;
+  tileOverlap?: number;
   mergedPreNmsCount: number;
 }
 
@@ -146,10 +148,16 @@ export interface ModelWeightManifest {
 
 export interface DetectionResult {
   candidates: DetectionCandidate[];
-  rejectedCount: number;
+  rejectedCount?: number;
   processingTimeMs: number;
   frameWidth: number;
   frameHeight: number;
+  modelStatus?: ModelWeightManifest;
+}
+
+/** Result of the original rule-based detector, kept as a comparison baseline. */
+export interface HeuristicResult extends DetectionResult {
+  rejectedCount: number;
   modelStatus: ModelWeightManifest;
 }
 
@@ -157,8 +165,6 @@ export interface FossilSpeciesProfile {
   id: string;
   commonName: string;
   scientificName: string;
-  epoch: string;
-  typicalSizeMm: [number, number];
   hasSerrations: 'none' | 'fine' | 'coarse' | 'variable';
   crownShape: 'broad_triangular' | 'narrow_blade' | 'curved_hook' | 'cusped';
   rootShape: 'bilobed_u' | 'flared_heavy' | 'narrow_peg' | 'asymmetric';
@@ -194,14 +200,17 @@ export interface CollectionEntry {
   notes: string;
   photoUri: string | null;
   location: GpsCoordinate | null;
-  beachZone: BeachZone;
+  /** Null until the user says where on the beach it was. */
+  beachZone: BeachZone | null;
+  /** Longest side of the tooth, measured or entered by the user. */
   estimatedLengthMm: number | null;
   verifiedByUser: boolean;
+  /** Fields below were added later, so older finds do not have them. */
+  /** Day of the find as YYYY-MM-DD, when it differs from the day it was saved. */
+  discoveredOn?: string;
+  /** How the length was obtained. */
+  lengthSource?: 'photo_scale' | 'entered';
+  tags?: string[];
+  favorite?: boolean;
 }
 
-export interface ScanGuidanceTip {
-  id: string;
-  title: string;
-  detail: string;
-  priority: 'safety' | 'technique' | 'lighting';
-}

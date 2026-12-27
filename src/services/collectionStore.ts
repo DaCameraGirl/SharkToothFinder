@@ -54,3 +54,11 @@ export async function upsertCollectionEntry(
 export async function deleteCollectionEntry(id: string): Promise<CollectionEntry[]> {
   return updateCollection((existing) => existing.filter((item) => item.id !== id));
 }
+
+/** Adds finds that are not here yet. Existing finds always win. */
+export async function addMissingEntries(entries: CollectionEntry[]): Promise<CollectionEntry[]> {
+  return updateCollection((existing) => {
+    const have = new Set(existing.map((e) => e.id));
+    return [...existing, ...entries.filter((e) => !have.has(e.id))];
+  });
+}

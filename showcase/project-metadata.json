@@ -2,11 +2,10 @@
   "projectName": "Shark Tooth Finder",
   "slug": "shark-tooth-finder",
   "studio": "DaCameraGirl Software Studios",
-  "description": "Cross-platform mobile computer vision application for beach shark tooth fossil hunting, featuring real-time morphometric + hybrid detection, glare reduction, magnified loupe inspection, uncertainty-aware species hypotheses, offline collection management, and zero-API GPS discovery mapping.",
-  "developmentStatus": "Active Engineering — Core CV, Mobile UI, Offline Store & CI Implemented; Awaiting Dec 4, 2026 Beach Photo Evaluation",
+  "description": "Phone app that marks likely fossil shark teeth on the surface of the sand, working offline. Includes a private find collection, coin measuring, backup and an offline map.",
+  "developmentStatus": "In development. Not in the app stores. Not yet tested on real phones or proven on real beaches.",
   "repositoryUrl": "https://github.com/DaCameraGirl/SharkToothFinder",
   "publicPreviewUrl": "https://dacameragirl.github.io/SharkToothFinder/",
-  "completionPercentage": 80,
   "milestones": [
     {
       "id": "M1",
@@ -37,6 +36,6 @@
   "approvedScreenshots": [],
   "disclosures": [
     "Surface-only optical scanning: ordinary smartphone cameras cannot penetrate sand.",
-    "Model accuracy metrics are not fabricated; running morphometric baseline until labeled beach photo evaluation completes."
+    "The detector was trained on licensed museum and beach photos. Reliable detection on real beaches has not been shown."
   ]
 }

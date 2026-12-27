@@ -32,12 +32,11 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
 }) => {
   if (!candidate) return null;
   const f = candidate.morphometrics;
-  const neg = candidate.negativePenalties;
   const displayUri = magnifiedCropUri ?? sourceImageUri;
   const statusLabel =
     candidate.verificationLabel === 'probable_tooth'
-      ? 'Probable Tooth (Unverified)'
-      : 'Uncertain Candidate';
+      ? 'Likely a tooth, please check it'
+      : 'Not sure about this one';
 
   return (
     <Modal visible={Boolean(candidate)} animationType="slide" transparent>
@@ -46,14 +45,11 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>
-                Magnified Inspection · {candidate.trackId}
+                Take a closer look
               </Text>
               <Text style={styles.subtitle}>
-                {statusLabel} · Confidence {Math.round(candidate.confidence * 100)}% ·
-                Uncertainty ±{Math.round(candidate.uncertainty * 100)}% ·{' '}
-                {candidate.exposureState === 'partial_sand'
-                  ? 'Partially Exposed in Sand'
-                  : 'Surface Exposed'}
+                {statusLabel}
+                {candidate.exposureState === 'partial_sand' ? '. It may be partly buried.' : '.'}
               </Text>
             </View>
             <Pressable style={styles.closeBtn} onPress={onClose}>
@@ -69,7 +65,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                   source={{ uri: displayUri }}
                   style={[
                     styles.loupeImage,
-                    { transform: [{ scale: magnifiedCropUri ? Math.max(1, zoomLevel * 0.65) : zoomLevel }] },
+                    { transform: [{ scale: zoomLevel }] },
                   ]}
                   resizeMode="contain"
                 />
@@ -82,7 +78,7 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
                 </View>
               )}
               <View style={styles.zoomBar}>
-                {[1.5, 2.5, 4.0].map((z) => (
+                {[1, 2, 4].map((z) => (
                   <Pressable
                     key={z}
                     onPress={() => onChangeZoom(z)}
@@ -98,48 +94,49 @@ export const LoupeModal: React.FC<LoupeModalProps> = ({
             </View>
 
             {/* Top Species Hypotheses with Uncertainty */}
-            <Text style={styles.sectionTitle}>Fossil ID Hypotheses (Uncertain)</Text>
+            <Text style={styles.sectionTitle}>Species to Compare</Text>
+            <Text style={styles.note}>
+              {candidate.speciesCandidates.length > 0
+                ? 'Suggested from outline and edges only. These are not an identification.'
+                : 'Not enough detail to suggest a species. Take a closer photo of the whole tooth, root included.'}
+            </Text>
             {candidate.speciesCandidates.map((sp) => (
               <View key={sp.speciesId} style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.cardTitle}>{sp.commonName}</Text>
-                  <Text style={styles.probBadge}>
-                    {Math.round(sp.probability * 100)}%
-                  </Text>
-                </View>
+                <Text style={styles.cardTitle}>{sp.commonName}</Text>
                 <Text style={styles.scientific}>{sp.scientificName}</Text>
                 <Text style={styles.rationale}>{sp.rationale.join(' · ')}</Text>
               </View>
             ))}
 
-            {/* Measurable Morphometric Characteristics */}
-            <Text style={styles.sectionTitle}>Measurable Visual Characteristics</Text>
-            <View style={styles.grid}>
-              <Metric label="Triangularity" value={`${Math.round(f.triangularity * 100)}%`} />
-              <Metric label="Apex Angle" value={`${f.apexAngleDeg}°`} />
-              <Metric label="Symmetry" value={`${Math.round(f.symmetryScore * 100)}%`} />
-              <Metric label="Root Notch" value={`${Math.round(f.rootIndentationRatio * 100)}%`} />
-              <Metric label="Serrations" value={`${Math.round(f.serrationDensity * 100)}%`} />
-              <Metric label="Enamel Color" value={`${Math.round(f.enamelColorScore * 100)}%`} />
-              <Metric label="Enamel Gloss" value={`${Math.round(f.enamelGlossRatio * 100)}%`} />
-              <Metric label="Aspect Ratio" value={f.crownAspectRatio.toFixed(2)} />
-            </View>
+            <Text style={styles.sectionTitle}>Check it yourself</Text>
+            {[
+              'Two clean edges meet in a point.',
+              'The crown is smooth and glossy, and the root is duller and rougher.',
+              'Shell often has ridges, layers or a curve like part of a bowl.',
+            ].map((clue) => (
+              <Text key={clue} style={styles.note}>{clue}</Text>
+            ))}
 
-            {/* Negative Example Rejection Scores */}
-            <Text style={styles.sectionTitle}>Lookalike Rejection Checks</Text>
-            <View style={styles.grid}>
-              <Metric label="Shell Risk" value={`${Math.round(neg.shell * 100)}%`} />
-              <Metric label="Rock Risk" value={`${Math.round(neg.rock * 100)}%`} />
-              <Metric label="Sea Glass" value={`${Math.round(neg.sea_glass * 100)}%`} />
-              <Metric label="Debris" value={`${Math.round(neg.debris * 100)}%`} />
-            </View>
+            {candidate.hasMeasurements !== false && (
+              <>
+                <Text style={styles.sectionTitle}>Shape in this picture</Text>
+                <View style={styles.grid}>
+                  <Metric label="Angle at the point" value={`${Math.round(f.apexAngleDeg)}°`} />
+                  <Metric label="Length to width" value={`${f.crownAspectRatio.toFixed(1)} to 1`} />
+                </View>
+                <Text style={styles.note}>
+                  Estimated from the outline. A tilted tooth or phone changes both. For a real length,
+                  save it and measure against a coin.
+                </Text>
+              </>
+            )}
           </ScrollView>
 
           <Pressable
             style={styles.saveBtn}
             onPress={() => onSaveToCollection(candidate)}
           >
-            <Text style={styles.saveBtnText}>Log Find to Personal Collection</Text>
+            <Text style={styles.saveBtnText}>Save to my finds</Text>
           </Pressable>
         </View>
       </View>
@@ -186,7 +183,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 2,
   },
   closeBtn: {
@@ -267,30 +264,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COASTAL_THEME.colors.border,
   },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  note: {
+    color: COASTAL_THEME.colors.sand,
+    fontSize: 14,
+    lineHeight: 19,
+    marginBottom: 8,
   },
   cardTitle: {
     color: COASTAL_THEME.colors.textPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
-  probBadge: {
-    color: COASTAL_THEME.colors.amber,
-    fontWeight: '800',
-    fontSize: 14,
-  },
   scientific: {
     color: COASTAL_THEME.colors.textSecondary,
     fontStyle: 'italic',
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 2,
   },
   rationale: {
     color: COASTAL_THEME.colors.sand,
-    fontSize: 12,
+    fontSize: 14,
     marginTop: 4,
   },
   grid: {
@@ -310,11 +303,11 @@ const styles = StyleSheet.create({
   },
   metricLabel: {
     color: COASTAL_THEME.colors.textSecondary,
-    fontSize: 10,
+    fontSize: 13,
   },
   metricValue: {
     color: COASTAL_THEME.colors.textPrimary,
-    fontSize: 14,
+    fontSize: 17,
     fontWeight: '700',
     marginTop: 2,
   },

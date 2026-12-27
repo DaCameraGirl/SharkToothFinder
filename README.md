@@ -1,36 +1,35 @@
 # Shark Tooth Finder
 
-Mobile computer vision application for beach shark tooth fossil hunting, morphometric analysis, uncertainty-aware species hypotheses, and offline discovery mapping.
+A phone app that marks things on the sand that look like fossil shark teeth, so you know where to look closer.
+Built with Expo and React Native for iOS and Android, with a web preview.
 
-## Capabilities
+**Status: in development, not in the app stores.** See [docs/CHECKPOINT.md](docs/CHECKPOINT.md) for what is finished,
+what was measured, and what is still untested.
 
-- **Live Camera & Photo Scanning**: Real-time candidate detection on surface-exposed and partially sand-emerged shark teeth (explicitly surface-only; ordinary smartphone cameras cannot penetrate sand).
-- **Coastal Visual Enhancement**: Specular glare suppression, 4×4 adaptive local contrast, Sobel edge energy boost, and enameloid-vs-sand color separation with `Bright Sun`, `Wet Surf`, `Shell Bed`, and `Overcast` presets.
-- **Hybrid Morphometric + ML Pipeline**: Measures crown triangularity, apex angle, bilateral symmetry, bilobed root indentation, marginal serration density, enamel coloration, texture contrast, and gloss reflectivity while penalizing shells, rocks, sea glass, and beach debris.
-- **Persistent Candidate Tracking**: IoU + centroid multi-frame tracker (`T-01`, `T-02`, ...) with dwell-frame hysteresis for optional haptic and audible alerts.
-- **Magnified Loupe Inspection & Fossil ID**: Interactive 1.5×–4.0× inspection modal with top-3 species hypotheses and explicit uncertainty reporting.
-- **Offline Collection & Zero-API GPS Map**: Persistent local fossil collection (`AsyncStorage`) and offline SVG coordinate discovery map (`expo-location`, optional).
+## What it does
 
-## Verification & Development
+- **Scan** live with the camera, or examine a photo in more detail. A small neural network runs on the device, offline.
+- **Look closer** at each marked object, with shape measurements and species to compare. It does not identify species.
+- **Measure** a tooth against a coin in the same photo.
+- **Keep** finds with photo, date, notes and tags. Search, sort, back up and restore.
+- **Map** your finds offline. Location is off by default, and exact places are hidden until asked for.
+
+## Limits
+
+A phone camera cannot see through sand, so only teeth on the surface or partly showing can be found. The detector
+misses teeth and sometimes marks shells or stones.
+
+## Develop
 
 ```bash
 npm ci
 npm run typecheck
 npm test
-npm run check:native
-npm run build:web
+npm run web
 ```
 
-See [AGENTS.md](AGENTS.md) for all checks and [docs/CHECKPOINT.md](docs/CHECKPOINT.md) for current status and known limits.
+All checks are listed in [AGENTS.md](AGENTS.md). Training and measuring the detector is described in
+[ml/detector/README.md](ml/detector/README.md), and photo credits are in [docs/PHOTO_CREDITS.md](docs/PHOTO_CREDITS.md).
+The website is in `site/`.
 
-## Offline ML & Beach Photo Evaluation
-
-Place real beach photographs (e.g., December 4, 2026 capture set) into `ml/datasets/raw/dec04_2026/` and run:
-
-```bash
-python ml/evaluate_photos.py
-```
-
-## Showcase Integration
-
-See [`showcase/project-metadata.json`](showcase/project-metadata.json) for DaCameraGirl Software Studios website integration metadata.
+Never add beach photos, locations or signing keys to this repository. It is public.

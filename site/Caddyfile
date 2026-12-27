@@ -1,0 +1,23 @@
+# Isolated site for sharktoothfinder.compassultra.com. Listens on this computer only.
+# Not deployed. Needs the infrastructure owner and the Cloudflare hostname first.
+{
+	admin off
+	auto_https off
+}
+http://127.0.0.1:{$STF_PORT:3141} {
+	root * {$STF_ROOT}
+	encode gzip
+	try_files {path} {path}.html
+	file_server
+	header {
+		Content-Security-Policy "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		-Server
+	}
+	handle_errors {
+		respond "{err.status_code} Page not found" {err.status_code}
+	}
+}

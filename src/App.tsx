@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Intro } from '@/components/Intro';
 import { CollectionScreen } from '@/screens/CollectionScreen';
 import { DiscoveryMapScreen } from '@/screens/DiscoveryMapScreen';
 import { GuideScreen } from '@/screens/GuideScreen';
@@ -11,6 +12,7 @@ import {
   loadCollection,
   upsertCollectionEntry,
 } from '@/services/collectionStore';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, ScannerSettings } from '@/services/scannerSettings';
 import { deletePhoto } from '@/services/photoStore';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
@@ -19,7 +21,7 @@ type TabKey = 'scan' | 'collection' | 'map' | 'guide';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'scan', label: 'Scanner' },
-  { key: 'collection', label: 'Collection' },
+  { key: 'collection', label: 'My finds' },
   { key: 'map', label: 'Map' },
   { key: 'guide', label: 'Guide' },
 ];
@@ -29,26 +31,24 @@ export default function App() {
   const [collection, setCollection] = useState<CollectionEntry[]>([]);
 
   const [loadFailed, setLoadFailed] = useState(false);
+  /** Null until read from storage, so the first screen does not flash. */
+  const [prefs, setPrefs] = useState<ScannerSettings | null>(null);
 
   useEffect(() => {
     loadCollection()
       .then(setCollection)
       .catch(() => setLoadFailed(true));
+    void loadSettings().then(setPrefs);
   }, []);
+
+  const changePrefs = (change: Partial<ScannerSettings>) => {
+    const next = { ...(prefs ?? DEFAULT_SETTINGS), ...change };
+    setPrefs(next);
+    void saveSettings(next);
+  };
 
   const handleAddEntry = async (entry: CollectionEntry) => {
     const next = await upsertCollectionEntry(entry);
-    setCollection(next);
-  };
-
-  const handleVerifyEntry = async (id: string) => {
-    const target = collection.find((c) => c.id === id);
-    if (!target) return;
-    const next = await upsertCollectionEntry({
-      ...target,
-      verifiedByUser: true,
-      updatedAtIso: new Date().toISOString(),
-    });
     setCollection(next);
   };
 
@@ -65,7 +65,6 @@ export default function App() {
         <StatusBar style="light" />
         <View style={styles.header}>
           <Text style={styles.brand}>Shark Tooth Finder</Text>
-          <Text style={styles.brandTag}>Coastal CV</Text>
         </View>
 
         {loadFailed ? (
@@ -76,14 +75,15 @@ export default function App() {
         ) : null}
 
         <View style={styles.content}>
-          {activeTab === 'scan' ? (
-            <ScannerScreen onAddCollectionEntry={handleAddEntry} />
+          {activeTab === 'scan' && prefs ? (
+            <ScannerScreen onAddCollectionEntry={handleAddEntry} prefs={prefs} onChangePrefs={changePrefs} />
           ) : null}
           {activeTab === 'collection' ? (
             <CollectionScreen
               entries={collection}
-              onVerifyEntry={handleVerifyEntry}
+              onSaveEntry={handleAddEntry}
               onDeleteEntry={handleDeleteEntry}
+              onRestored={setCollection}
             />
           ) : null}
           {activeTab === 'map' ? (
@@ -91,6 +91,8 @@ export default function App() {
           ) : null}
           {activeTab === 'guide' ? <GuideScreen /> : null}
         </View>
+
+        {prefs && !prefs.introSeen ? <Intro onDone={() => changePrefs({ introSeen: true })} /> : null}
 
         {/* One-handed bottom navigation bar */}
         <View style={styles.tabBar}>
@@ -100,6 +102,8 @@ export default function App() {
               <Pressable
                 key={t.key}
                 onPress={() => setActiveTab(t.key)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
                 style={[styles.tabItem, active && styles.tabItemActive]}
               >
                 <Text style={[styles.tabText, active && styles.tabTextActive]}>
@@ -133,13 +137,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '900',
     letterSpacing: 0.3,
-  },
-  brandTag: {
-    color: COASTAL_THEME.colors.seafoam,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   content: {
     flex: 1,

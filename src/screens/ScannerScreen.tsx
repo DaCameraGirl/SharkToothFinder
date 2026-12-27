@@ -18,13 +18,16 @@ import * as Location from 'expo-location';
 import { LoupeModal } from '@/components/LoupeModal';
 import { ScannerOverlay } from '@/components/ScannerOverlay';
 import { deduplicateAcrossAdjacentPhotos } from '@/cv/crossImageMatcher';
-import { HybridSharkToothDetector } from '@/cv/hybridDetector';
-import { scanFullResolutionTiledAsync } from '@/cv/tiledScanner';
-import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
+import { NeuralToothDetector } from '@/cv/neuralDetector';
+import { MODEL_INPUT } from '@/cv/neuralGeometry';
+import { ENHANCEMENT_PRESETS, enhanceFrame } from '@/cv/visualEnhancement';
 import { alertForCandidates, resetAlerts } from '@/services/alertService';
 import { captureLiveFrame, releaseStill } from '@/services/liveFrameSource';
 import { persistPhoto } from '@/services/photoStore';
 import { cropImage, readImageFrame } from '@/services/pixelReader';
+import { ScannerSettings, Sensitivity } from '@/services/scannerSettings';
+import { loadToothModel } from '@/services/toothModel';
+import { MODEL_CARD } from '@/data/modelCard';
 import { COASTAL_THEME } from '@/theme/coastal';
 import {
   BoundingBox,
@@ -33,11 +36,12 @@ import {
   DetectionResult,
   EnhancementSettings,
   GpsCoordinate,
+  ImageFrame,
   TiledScanResult,
 } from '@/types/domain';
 
-/** Longest side analyzed live. Small enough to keep up on a phone. */
-const LIVE_MAX_DIM = Platform.OS === 'web' ? 200 : 256;
+/** Longest side analyzed live: what the detector reads in one pass. */
+const LIVE_MAX_DIM = MODEL_INPUT;
 /** Rest between live frames, which bounds heat and battery use. */
 const LIVE_REST_MS = Platform.OS === 'web' ? 200 : 350;
 /** Phones analyze photos at this longest side; browsers use full resolution. */
@@ -45,10 +49,16 @@ const PHOTO_MAX_DIM = Platform.OS === 'web' ? undefined : 1600;
 /** Consecutive camera failures tolerated before scanning pauses. */
 const MAX_LIVE_FAILURES = 5;
 
-const SENSITIVITY = [
-  { label: 'Fewer', minConfidence: 0.55 },
-  { label: 'Normal', minConfidence: 0.42 },
-  { label: 'More', minConfidence: 0.34 },
+const DETECTOR_STATUS = {
+  loading: 'Getting ready',
+  ready: 'Ready, works offline',
+  failed: 'Detector could not start',
+} as const;
+
+const SENSITIVITY: Array<{ key: Sensitivity; label: string }> = [
+  { key: 'fewer', label: 'Fewer' },
+  { key: 'normal', label: 'Normal' },
+  { key: 'more', label: 'More' },
 ] as const;
 
 interface ImportedPhotoScan {
@@ -62,14 +72,31 @@ interface ImportedPhotoScan {
 
 interface ScannerScreenProps {
   onAddCollectionEntry: (entry: CollectionEntry) => Promise<void>;
+  prefs: ScannerSettings;
+  onChangePrefs: (change: Partial<ScannerSettings>) => void;
 }
 
-const PRESET_LABELS: Array<{ key: EnhancementSettings['preset']; label: string }> = [
+const PRESET_LABELS: Array<{ key: EnhancementSettings['preset'] | null; label: string }> = [
+  { key: null, label: 'Auto' },
   { key: 'bright_sun', label: 'Bright Sun' },
   { key: 'wet_surf', label: 'Wet Surf' },
   { key: 'shell_bed', label: 'Shell Bed' },
   { key: 'overcast', label: 'Overcast' },
 ];
+
+/** Starting point for manual glare and exposure changes made from Auto. */
+const NO_ENHANCEMENT: EnhancementSettings = {
+  adaptiveContrast: 0,
+  glareReduction: 0,
+  edgeBoost: 0,
+  colorSeparation: 0,
+  exposureBias: 0,
+  preset: 'overcast',
+};
+
+function prepareFrame(frame: ImageFrame, settings: EnhancementSettings | null): ImageFrame {
+  return settings ? { ...enhanceFrame(frame, settings).enhanced, timestampMs: frame.timestampMs } : frame;
+}
 
 function padRegion(box: BoundingBox, padding = 0.35): BoundingBox {
   const x = Math.max(0, box.x - box.width * padding);
@@ -80,6 +107,13 @@ function padRegion(box: BoundingBox, padding = 0.35): BoundingBox {
     width: Math.min(1 - x, box.width * (1 + padding * 2)),
     height: Math.min(1 - y, box.height * (1 + padding * 2)),
   };
+}
+
+function describeCount(count: number): string {
+  if (count === 0) return 'No likely teeth found. Small or partly buried teeth can be missed.';
+  return count === 1
+    ? '1 possible tooth. Tap the box to check it.'
+    : `${count} possible teeth. Tap a box to check it.`;
 }
 
 function errorText(error: unknown, fallback: string): string {
@@ -106,9 +140,11 @@ async function readLocation(): Promise<GpsCoordinate | null> {
 
 export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   onAddCollectionEntry,
+  prefs,
+  onChangePrefs,
 }) => {
   const [permission, requestPermission] = useCameraPermissions();
-  const [detector] = useState(() => new HybridSharkToothDetector());
+  const [detector] = useState(() => new NeuralToothDetector(loadToothModel));
   const cameraRef = useRef<CameraView | null>(null);
   /** Still behind the boxes currently shown over the live preview. */
   const liveStillRef = useRef<string | null>(null);
@@ -117,16 +153,13 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   /** Increased to abandon a photo scan that is no longer wanted. */
   const scanTokenRef = useRef(0);
 
+  const [detectorState, setDetectorState] = useState<keyof typeof DETECTOR_STATUS>('loading');
   const [isScanning, setIsScanning] = useState(false);
   const [appActive, setAppActive] = useState(true);
-  const [settings, setSettings] = useState<EnhancementSettings>(
-    ENHANCEMENT_PRESETS.shell_bed
-  );
-  const [minConfidence, setMinConfidence] = useState<number>(0.42);
+  const [settings, setSettings] = useState<EnhancementSettings | null>(null);
+  const minConfidence: number = MODEL_CARD.sensitivity[prefs.sensitivity];
+  const { vibrate: hapticsEnabled, sound: soundEnabled, saveLocation: gpsEnabled } = prefs;
   const [showControls, setShowControls] = useState(false);
-  const [hapticsEnabled, setHapticsEnabled] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [gpsEnabled, setGpsEnabled] = useState(false);
   const [cameraZoom, setCameraZoom] = useState(0);
   const [previewMirrored, setPreviewMirrored] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
@@ -137,11 +170,22 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   const [selectedCandidate, setSelectedCandidate] =
     useState<DetectionCandidate | null>(null);
   const [magnifiedCropUri, setMagnifiedCropUri] = useState<string | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(2.5);
+  const [zoomLevel, setZoomLevel] = useState(1);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const [statusMessage, setStatusMessage] = useState(
-    'Surface-only optical scan. Tap Scan or load a beach photo.'
+    'Tap Start Scan, or open a photo you already took.'
   );
+
+  // Loading takes a moment, so it starts before the first scan.
+  useEffect(() => {
+    let mounted = true;
+    loadToothModel()
+      .then(() => mounted && setDetectorState('ready'))
+      .catch(() => mounted && setDetectorState('failed'));
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const onViewportLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -177,7 +221,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           return;
         }
         if (live) {
-          const res = detector.detect(live.frame, settings, { minConfidence });
+          const res = await detector.detectLive(prepareFrame(live.frame, settings), { minConfidence });
+          if (stopped) {
+            releaseStill(live.stillUri);
+            return;
+          }
           if (liveStillRef.current) releaseStill(liveStillRef.current);
           liveStillRef.current = live.stillUri;
           setPreviewMirrored(live.mirrored);
@@ -185,11 +233,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           void alertForCandidates(res.candidates, { hapticsEnabled, soundEnabled });
         }
         failures = 0;
-      } catch {
+      } catch (error) {
         failures++;
         if (!stopped && failures >= MAX_LIVE_FAILURES) {
           setIsScanning(false);
-          setStatusMessage('The camera stopped responding. Tap Start Scan to try again.');
+          setStatusMessage(`Scanning stopped. ${errorText(error, 'The camera did not respond.')}`);
           return;
         }
       }
@@ -236,15 +284,14 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
 
     const scanned: ImportedPhotoScan[] = [];
     const failed: string[] = [];
+    let problem = '';
     for (let i = 0; i < photos.length; i++) {
       const photo = photos[i]!;
       const prefix = photos.length > 1 ? `Photo ${i + 1} of ${photos.length}: ` : '';
       setStatusMessage(`${prefix}opening...`);
       try {
         const frame = await readImageFrame(photo.uri, PHOTO_MAX_DIM);
-        const result = await scanFullResolutionTiledAsync(frame, settings, {
-          tileSize: 320,
-          overlap: 0.25,
+        const result = await detector.scanPhoto(prepareFrame(frame, settings), {
           minConfidence,
           isCancelled,
           onProgress: (p) =>
@@ -259,15 +306,16 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           uniqueCount: result.candidates.length,
           duplicateCount: 0,
         });
-      } catch {
+      } catch (error) {
         if (isCancelled()) return;
         failed.push(photo.label);
+        problem = errorText(error, problem);
       }
     }
 
     const failedNote = failed.length > 0 ? ` Could not open: ${failed.join(', ')}.` : '';
     if (scanned.length === 0) {
-      setStatusMessage(`No photo could be analyzed.${failedNote}`);
+      setStatusMessage(`No photo could be analyzed. ${problem}`);
       return;
     }
 
@@ -296,7 +344,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       );
     } else {
       setStatusMessage(
-        `${first.result.candidates.length} candidate(s), ${first.result.rejectedCount} lookalike(s) filtered · ${first.result.frameWidth}x${first.result.frameHeight}.${failedNote}`
+        `${describeCount(first.result.candidates.length)}${failedNote}`
       );
     }
     setImportedBatch(scanned);
@@ -343,7 +391,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   };
 
   const reanalyzeStaticPhoto = async (
-    nextSettings: EnhancementSettings,
+    nextSettings: EnhancementSettings | null,
     nextMinConfidence = minConfidence
   ) => {
     if (!staticPhotoUri) return;
@@ -351,9 +399,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
     const batchIndex = activeBatchIndex;
     try {
       const frame = await readImageFrame(staticPhotoUri, PHOTO_MAX_DIM);
-      const result = await scanFullResolutionTiledAsync(frame, nextSettings, {
-        tileSize: 320,
-        overlap: 0.25,
+      const result = await detector.scanPhoto(prepareFrame(frame, nextSettings), {
         minConfidence: nextMinConfidence,
         isCancelled: () => scanTokenRef.current !== token,
         onProgress: (p) => setStatusMessage(`Analyzing ${Math.round(p * 100)}%`),
@@ -367,23 +413,22 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         )
       );
       setDetectionResult(result);
-      setStatusMessage(
-        `${result.candidates.length} candidate(s), ${result.rejectedCount} lookalike(s) filtered.`
-      );
+      setStatusMessage(describeCount(result.candidates.length));
     } catch (error) {
       setStatusMessage(errorText(error, 'This photo could not be analyzed.'));
     }
   };
 
-  const applySettings = (next: EnhancementSettings) => {
+  const applySettings = (next: EnhancementSettings | null) => {
     setSettings(next);
     void reanalyzeStaticPhoto(next);
   };
 
+  const tuned = settings ?? NO_ENHANCEMENT;
   const adjust = (key: 'glareReduction' | 'exposureBias', delta: number, min: number) =>
     applySettings({
-      ...settings,
-      [key]: Math.max(min, Math.min(1, Number((settings[key] + delta).toFixed(2)))),
+      ...tuned,
+      [key]: Math.max(min, Math.min(1, Number((tuned[key] + delta).toFixed(2)))),
     });
 
   const handleSelectCandidate = (cand: DetectionCandidate) => {
@@ -434,26 +479,24 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         id,
         createdAtIso: now,
         updatedAtIso: now,
-        title: topSpecies ? topSpecies.commonName : `Candidate ${cand.trackId}`,
-        speciesId: topSpecies?.speciesId ?? null,
-        speciesName: topSpecies?.commonName ?? 'Unclassified Shark Tooth',
+        title: `Find from ${new Date().toLocaleDateString()}`,
+        speciesId: null, // The user confirms a species; the app only suggests comparisons.
+        speciesName: topSpecies ? `Unconfirmed, compare with ${topSpecies.commonName}` : 'Not identified',
         confidence: cand.confidence,
         uncertainty: cand.uncertainty,
         exposureState: cand.exposureState,
-        morphometrics: cand.morphometrics,
-        notes: `Track ${cand.trackId} · Triangularity ${Math.round(
-          cand.morphometrics.triangularity * 100
-        )}% · Apex ${cand.morphometrics.apexAngleDeg}°`,
+        morphometrics: cand.hasMeasurements === false ? null : cand.morphometrics,
+        notes: '',
         photoUri,
         location,
-        beachZone: 'shell_hash',
+        beachZone: null,
         estimatedLengthMm: null,
         verifiedByUser: false,
       };
       await onAddCollectionEntry(entry);
       setSelectedCandidate(null);
       setStatusMessage(
-        `Saved "${entry.title}" to your personal collection.${
+        `Saved "${entry.title}" to your finds.${
           gpsEnabled && !location ? ' Location was not available.' : ''
         }`
       );
@@ -464,7 +507,6 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
   };
 
   const candidates = detectionResult?.candidates ?? [];
-  const modelStatus = detectionResult?.modelStatus ?? detector.getModelStatus();
   const cameraVisible = Boolean(permission?.granted) && !staticPhotoUri;
   const mustOpenSettings = Boolean(
     permission && !permission.granted && !permission.canAskAgain && Platform.OS !== 'web'
@@ -475,11 +517,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       {/* Top Status Strip */}
       <View style={styles.topBar}>
         <View style={styles.statusPill}>
-          <View style={[styles.statusDot, isScanning && styles.statusDotActive]} />
+          <View style={[styles.statusDot, detectorState === 'ready' && styles.statusDotActive]} />
           <Text style={styles.statusPillText}>
-            {modelStatus.mode === 'trained_hybrid'
-              ? 'Hybrid CV + Trained Model'
-              : 'Morphometric Baseline · Offline'}
+            {DETECTOR_STATUS[detectorState]}
           </Text>
         </View>
         {staticPhotoUri ? (
@@ -520,11 +560,11 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           />
         ) : (
           <View style={styles.permissionBox}>
-            <Text style={styles.permissionTitle}>Camera Access Ready</Text>
+            <Text style={styles.permissionTitle}>Turn on the camera</Text>
             <Text style={styles.permissionBody}>
               {mustOpenSettings
                 ? 'Camera access is turned off for this app. You can turn it on in Settings, or load a beach photograph instead.'
-                : 'Grant camera permission for live beach scanning, or load a beach photograph for offline morphometric analysis.'}
+                : 'The scanner needs your camera. Pictures are examined on this device and are not sent anywhere. You can also open a photo you already took.'}
             </Text>
             <Pressable
               style={styles.grantBtn}
@@ -594,31 +634,31 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
       {showControls ? (
         <ScrollView style={styles.controlsDrawer} contentContainerStyle={styles.drawerContent}>
           <Stepper
-            label={`Glare Reduction (${Math.round(settings.glareReduction * 100)}%)`}
+            label={`Reduce glare (${Math.round(tuned.glareReduction * 100)}%)`}
             name="glare reduction"
             onDecrease={() => adjust('glareReduction', -0.15, 0)}
             onIncrease={() => adjust('glareReduction', 0.15, 0)}
           />
           <Stepper
-            label={`Exposure Bias (${settings.exposureBias >= 0 ? '+' : ''}${settings.exposureBias.toFixed(2)} EV)`}
+            label={`Brightness (${tuned.exposureBias >= 0 ? '+' : ''}${tuned.exposureBias.toFixed(2)})`}
             name="exposure"
             onDecrease={() => adjust('exposureBias', -0.2, -1)}
             onIncrease={() => adjust('exposureBias', 0.2, -1)}
           />
           <View style={styles.sliderRow}>
-            <Text style={styles.controlLabel}>Candidates shown</Text>
+            <Text style={styles.controlLabel}>Boxes shown</Text>
             <View style={styles.stepperGroup}>
               {SENSITIVITY.map((option) => {
-                const active = option.minConfidence === minConfidence;
+                const active = option.key === prefs.sensitivity;
                 return (
                   <Pressable
-                    key={option.label}
+                    key={option.key}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     style={[styles.sensitivityBtn, active && styles.presetChipActive]}
                     onPress={() => {
-                      setMinConfidence(option.minConfidence);
-                      void reanalyzeStaticPhoto(settings, option.minConfidence);
+                      onChangePrefs({ sensitivity: option.key });
+                      void reanalyzeStaticPhoto(settings, MODEL_CARD.sensitivity[option.key]);
                     }}
                   >
                     <Text style={[styles.presetText, active && styles.presetTextActive]}>
@@ -630,9 +670,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
             </View>
           </View>
 
-          <Toggle label="Vibration Alerts" value={hapticsEnabled} onChange={setHapticsEnabled} />
-          <Toggle label="Audible Chime Alerts" value={soundEnabled} onChange={setSoundEnabled} />
-          <Toggle label="Optional GPS Tagging" value={gpsEnabled} onChange={setGpsEnabled} />
+          <Toggle label="Vibrate on a likely tooth" value={hapticsEnabled} onChange={(vibrate) => onChangePrefs({ vibrate })} />
+          <Toggle label="Play a chime on a likely tooth" value={soundEnabled} onChange={(sound) => onChangePrefs({ sound })} />
+          <Toggle label="Save location with finds" value={gpsEnabled} onChange={(saveLocation) => onChangePrefs({ saveLocation })} />
         </ScrollView>
       ) : null}
 
@@ -681,16 +721,16 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         >
           {PRESET_LABELS.map((p) => (
             <Pressable
-              key={p.key}
+              key={p.label}
               accessibilityRole="button"
-              accessibilityState={{ selected: settings.preset === p.key }}
-              onPress={() => applySettings(ENHANCEMENT_PRESETS[p.key])}
-              style={[styles.presetChip, settings.preset === p.key && styles.presetChipActive]}
+              accessibilityState={{ selected: (settings?.preset ?? null) === p.key }}
+              onPress={() => applySettings(p.key && ENHANCEMENT_PRESETS[p.key])}
+              style={[styles.presetChip, (settings?.preset ?? null) === p.key && styles.presetChipActive]}
             >
               <Text
                 style={[
                   styles.presetText,
-                  settings.preset === p.key && styles.presetTextActive,
+                  (settings?.preset ?? null) === p.key && styles.presetTextActive,
                 ]}
               >
                 {p.label}

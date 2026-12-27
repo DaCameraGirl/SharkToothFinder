@@ -1,0 +1,1744 @@
+[
+ {
+  "id": "inat_160778312",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4552624",
+  "teeth": [
+   [
+    0.47,
+    0.27,
+    0.16,
+    0.38
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/160778312/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/96536877",
+  "license": "cc-by",
+  "by": "(c) Matthew Gerke, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_170626947",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_165078",
+  "teeth": [
+   [
+    0.3,
+    0.12,
+    0.64,
+    0.73
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/170626947/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/102109120",
+  "license": "cc-by",
+  "by": "(c) Even Dankowicz, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_170626952",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_165078",
+  "teeth": [
+   [
+    0.2,
+    0.12,
+    0.66,
+    0.69
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/170626952/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/102109120",
+  "license": "cc-by",
+  "by": "(c) Even Dankowicz, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221206636",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.22,
+    0.15,
+    0.6,
+    0.68
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221206636/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130105926",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221206654",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.04,
+    0.15,
+    0.94,
+    0.75
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221206654/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130105926",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221206667",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.1,
+    0.1,
+    0.82,
+    0.78
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221206667/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130105926",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221208449",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.14,
+    0.22,
+    0.08,
+    0.3
+   ],
+   [
+    0.24,
+    0.16,
+    0.13,
+    0.36
+   ],
+   [
+    0.38,
+    0.16,
+    0.08,
+    0.42
+   ],
+   [
+    0.48,
+    0.12,
+    0.13,
+    0.42
+   ],
+   [
+    0.63,
+    0.16,
+    0.09,
+    0.32
+   ],
+   [
+    0.73,
+    0.3,
+    0.08,
+    0.24
+   ],
+   [
+    0.81,
+    0.27,
+    0.1,
+    0.31
+   ],
+   [
+    0.16,
+    0.64,
+    0.14,
+    0.28
+   ],
+   [
+    0.35,
+    0.64,
+    0.11,
+    0.28
+   ],
+   [
+    0.5,
+    0.63,
+    0.14,
+    0.29
+   ],
+   [
+    0.7,
+    0.64,
+    0.15,
+    0.29
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221208449/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130107095",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221208480",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.15,
+    0.2,
+    0.07,
+    0.25
+   ],
+   [
+    0.26,
+    0.17,
+    0.1,
+    0.29
+   ],
+   [
+    0.38,
+    0.17,
+    0.07,
+    0.31
+   ],
+   [
+    0.48,
+    0.14,
+    0.11,
+    0.32
+   ],
+   [
+    0.6,
+    0.17,
+    0.08,
+    0.25
+   ],
+   [
+    0.7,
+    0.26,
+    0.09,
+    0.24
+   ],
+   [
+    0.79,
+    0.24,
+    0.09,
+    0.23
+   ],
+   [
+    0.15,
+    0.54,
+    0.16,
+    0.29
+   ],
+   [
+    0.35,
+    0.54,
+    0.12,
+    0.29
+   ],
+   [
+    0.51,
+    0.53,
+    0.15,
+    0.32
+   ],
+   [
+    0.71,
+    0.54,
+    0.16,
+    0.3
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221208480/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130107095",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_221208494",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_533",
+  "teeth": [
+   [
+    0.16,
+    0.12,
+    0.2,
+    0.12
+   ],
+   [
+    0.15,
+    0.26,
+    0.22,
+    0.11
+   ],
+   [
+    0.12,
+    0.38,
+    0.26,
+    0.16
+   ],
+   [
+    0.1,
+    0.61,
+    0.28,
+    0.2
+   ],
+   [
+    0.46,
+    0.08,
+    0.23,
+    0.07
+   ],
+   [
+    0.46,
+    0.16,
+    0.29,
+    0.12
+   ],
+   [
+    0.44,
+    0.26,
+    0.34,
+    0.11
+   ],
+   [
+    0.47,
+    0.36,
+    0.43,
+    0.15
+   ],
+   [
+    0.53,
+    0.53,
+    0.33,
+    0.09
+   ],
+   [
+    0.49,
+    0.63,
+    0.23,
+    0.11
+   ],
+   [
+    0.45,
+    0.7,
+    0.35,
+    0.21
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/221208494/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/130107095",
+  "license": "cc-by",
+  "by": "(c) Kyle Van Houtan, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_222351581",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_5642615",
+  "teeth": [
+   [
+    0.25,
+    0.23,
+    0.47,
+    0.43
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/222351581/large.jpg",
+  "source": "https://www.inaturalist.org/observations/130721949",
+  "license": "cc-by",
+  "by": "(c) Zachary Dowling, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_222352168",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_5642615",
+  "teeth": [
+   [
+    0.11,
+    0.28,
+    0.49,
+    0.47
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/222352168/large.jpg",
+  "source": "https://www.inaturalist.org/observations/130721949",
+  "license": "cc-by",
+  "by": "(c) Zachary Dowling, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_222352203",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_5642615",
+  "teeth": [
+   [
+    0.31,
+    0.41,
+    0.43,
+    0.43
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/222352203/large.jpg",
+  "source": "https://www.inaturalist.org/observations/130721949",
+  "license": "cc-by",
+  "by": "(c) Zachary Dowling, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_258529177",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6529079",
+  "teeth": [
+   [
+    0.3,
+    0.37,
+    0.34,
+    0.29
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/258529177/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/149979981",
+  "license": "cc-by",
+  "by": "(c) Alex Sosnovshchenko, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_258529197",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6529079",
+  "teeth": [
+   [
+    0.39,
+    0.45,
+    0.27,
+    0.13
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/258529197/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/149979981",
+  "license": "cc-by",
+  "by": "(c) Alex Sosnovshchenko, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_258529210",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6529079",
+  "teeth": [
+   [
+    0.37,
+    0.51,
+    0.26,
+    0.21
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/258529210/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/149979981",
+  "license": "cc-by",
+  "by": "(c) Alex Sosnovshchenko, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_267842814",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.35,
+    0.36,
+    0.35,
+    0.29
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/267842814/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/154981017",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_267919228",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.45,
+    0.19,
+    0.2,
+    0.32
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/267919228/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/154981017",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_267919229",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.38,
+    0.42,
+    0.26,
+    0.27
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/267919229/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/154981017",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_317118907",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.42,
+    0.3,
+    0.16,
+    0.26
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/317118907/large.jpg",
+  "source": "https://www.inaturalist.org/observations/181934070",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_317118954",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.48,
+    0.3,
+    0.13,
+    0.28
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/317118954/large.jpg",
+  "source": "https://www.inaturalist.org/observations/181934070",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_317118990",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.44,
+    0.38,
+    0.18,
+    0.24
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/317118990/large.jpg",
+  "source": "https://www.inaturalist.org/observations/181934070",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_318526172",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_6922668",
+  "teeth": [
+   [
+    0.1,
+    0.12,
+    0.82,
+    0.78
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/318526172/large.jpg",
+  "source": "https://www.inaturalist.org/observations/182663135",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_346292127",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_3113652",
+  "teeth": [
+   [
+    0.03,
+    0.15,
+    0.91,
+    0.64
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/346292127/large.jpg",
+  "source": "https://www.inaturalist.org/observations/196721764",
+  "license": "cc-by",
+  "by": "(c) Andrew Sebastian, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_346292141",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_3113652",
+  "teeth": [
+   [
+    0.02,
+    0.22,
+    0.94,
+    0.56
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/346292141/large.jpg",
+  "source": "https://www.inaturalist.org/observations/196721764",
+  "license": "cc-by",
+  "by": "(c) Andrew Sebastian, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_347878476",
+  "folder": "finds",
+  "split": "test",
+  "setting": "beach",
+  "group": "inat_user_252977",
+  "teeth": [
+   [
+    0.38,
+    0.47,
+    0.27,
+    0.14
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/347878476/large.jpg",
+  "source": "https://www.inaturalist.org/observations/197505170",
+  "license": "cc-by",
+  "by": "(c) Jess Mullins, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_355078057",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1334078",
+  "teeth": [
+   [
+    0.35,
+    0.41,
+    0.36,
+    0.22
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/355078057/large.jpg",
+  "source": "https://www.inaturalist.org/observations/201176654",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_355078077",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1334078",
+  "teeth": [
+   [
+    0.43,
+    0.41,
+    0.22,
+    0.2
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/355078077/large.jpg",
+  "source": "https://www.inaturalist.org/observations/201176654",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_400398866",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_2465059",
+  "teeth": [
+   [
+    0.39,
+    0.36,
+    0.31,
+    0.14
+   ],
+   [
+    0.7,
+    0.38,
+    0.12,
+    0.19
+   ],
+   [
+    0.15,
+    0.51,
+    0.22,
+    0.23
+   ],
+   [
+    0.38,
+    0.43,
+    0.08,
+    0.17
+   ],
+   [
+    0.45,
+    0.53,
+    0.22,
+    0.08
+   ],
+   [
+    0.34,
+    0.6,
+    0.16,
+    0.22
+   ],
+   [
+    0.5,
+    0.63,
+    0.2,
+    0.22
+   ],
+   [
+    0.66,
+    0.57,
+    0.14,
+    0.14
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/400398866/large.jpg",
+  "source": "https://www.inaturalist.org/observations/225810955",
+  "license": "cc-by",
+  "by": "(c) Saryu Mae 前 朝琉, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_426323401",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.46,
+    0.37,
+    0.18,
+    0.32
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/426323401/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/239236737",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_426323424",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.34,
+    0.4,
+    0.32,
+    0.3
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/426323424/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/239236737",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_426323486",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1423996",
+  "teeth": [
+   [
+    0.37,
+    0.41,
+    0.27,
+    0.29
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/426323486/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/239236737",
+  "license": "cc-by",
+  "by": "(c) Farren Dell Rossman, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_439554511",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.22,
+    0.31,
+    0.53,
+    0.47
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/439554511/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/246241686",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_439557379",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.27,
+    0.3,
+    0.49,
+    0.46
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/439557379/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/246241686",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_439557409",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_4720989",
+  "teeth": [
+   [
+    0.28,
+    0.35,
+    0.44,
+    0.37
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/439557409/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/246241686",
+  "license": "cc-by",
+  "by": "(c) Jacob Weston, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_451911118",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1492719",
+  "teeth": [
+   [
+    0.36,
+    0.31,
+    0.24,
+    0.34
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/451911118/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/252444938",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_455807137",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_6862368",
+  "teeth": [
+   [
+    0.1,
+    0.13,
+    0.71,
+    0.67
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/455807137/large.jpg",
+  "source": "https://www.inaturalist.org/observations/254467947",
+  "license": "cc-by",
+  "by": "(c) Ezekiel (Zeke) Blankenship, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_455807143",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_6862368",
+  "teeth": [
+   [
+    0.15,
+    0.15,
+    0.75,
+    0.78
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/455807143/large.jpg",
+  "source": "https://www.inaturalist.org/observations/254467947",
+  "license": "cc-by",
+  "by": "(c) Ezekiel (Zeke) Blankenship, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_456129042",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_6862368",
+  "teeth": [
+   [
+    0.05,
+    0.08,
+    0.74,
+    0.83
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/456129042/large.png",
+  "source": "https://www.inaturalist.org/observations/254629256",
+  "license": "cc-by",
+  "by": "(c) Ezekiel (Zeke) Blankenship, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_458084374",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_3487040",
+  "teeth": [
+   [
+    0.38,
+    0.24,
+    0.17,
+    0.44
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/458084374/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/255600452",
+  "license": "cc-by",
+  "by": "(c) James Weaver, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_466438954",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7161859",
+  "teeth": [
+   [
+    0.46,
+    0.28,
+    0.44,
+    0.32
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/466438954/large.jpg",
+  "source": "https://www.inaturalist.org/observations/259798123",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_466440457",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7161859",
+  "teeth": [
+   [
+    0.11,
+    0.17,
+    0.67,
+    0.63
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/466440457/large.jpg",
+  "source": "https://www.inaturalist.org/observations/259798806",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_531536900",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_8011627",
+  "teeth": [
+   [
+    0.22,
+    0.22,
+    0.46,
+    0.41
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/531536900/large.jpg",
+  "source": "https://www.inaturalist.org/observations/295268807",
+  "license": "cc-by",
+  "by": "(c) Reanne (\"Bean\") Dunn, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_531536933",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_8011627",
+  "teeth": [
+   [
+    0.32,
+    0.28,
+    0.4,
+    0.33
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/531536933/large.jpg",
+  "source": "https://www.inaturalist.org/observations/295268807",
+  "license": "cc-by",
+  "by": "(c) Reanne (\"Bean\") Dunn, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_549409578",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6464709",
+  "teeth": [
+   [
+    0.31,
+    0.35,
+    0.43,
+    0.39
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/549409578/large.jpg",
+  "source": "https://www.inaturalist.org/observations/304747221",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_549409655",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6464709",
+  "teeth": [
+   [
+    0.1,
+    0.19,
+    0.76,
+    0.76
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/549409655/large.jpg",
+  "source": "https://www.inaturalist.org/observations/304747221",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_549409749",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_6464709",
+  "teeth": [
+   [
+    0.33,
+    0.14,
+    0.47,
+    0.58
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/549409749/large.jpg",
+  "source": "https://www.inaturalist.org/observations/304747221",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_555362779",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7213544",
+  "teeth": [
+   [
+    0.36,
+    0.22,
+    0.31,
+    0.56
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/555362779/large.jpg",
+  "source": "https://www.inaturalist.org/observations/307865548",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_555362804",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7213544",
+  "teeth": [
+   [
+    0.36,
+    0.32,
+    0.3,
+    0.27
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/555362804/large.jpg",
+  "source": "https://www.inaturalist.org/observations/307865548",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_614667476",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7213544",
+  "teeth": [
+   [
+    0.38,
+    0.08,
+    0.31,
+    0.47
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/614667476/large.jpg",
+  "source": "https://www.inaturalist.org/observations/338045725",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_615160635",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_7213544",
+  "teeth": [
+   [
+    0.28,
+    0.08,
+    0.45,
+    0.88
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/615160635/large.jpg",
+  "source": "https://www.inaturalist.org/observations/338045725",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_711113859",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.54,
+    0.35,
+    0.18,
+    0.22
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/711113859/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388283418",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_711164094",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.46,
+    0.5,
+    0.12,
+    0.12
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/711164094/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388309036",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356376",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.35,
+    0.7,
+    0.12,
+    0.19
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356376/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916839",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356391",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.22,
+    0.55,
+    0.32,
+    0.26
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356391/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916839",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356403",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.34,
+    0.68,
+    0.1,
+    0.16
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356403/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916839",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356481",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.33,
+    0.51,
+    0.24,
+    0.19
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356481/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916875",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356482",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.24,
+    0.7,
+    0.15,
+    0.17
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356482/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916875",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356486",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.26,
+    0.7,
+    0.15,
+    0.16
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356486/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916875",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356566",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.08,
+    0.71,
+    0.08,
+    0.12
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356566/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916915",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356572",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.15,
+    0.79,
+    0.08,
+    0.12
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356572/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916915",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_712356575",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_8326879",
+  "teeth": [
+   [
+    0.35,
+    0.59,
+    0.29,
+    0.39
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/712356575/large.jpg",
+  "source": "https://www.inaturalist.org/observations/388916915",
+  "license": "cc0",
+  "by": "no rights reserved"
+ },
+ {
+  "id": "inat_714088687",
+  "folder": "finds",
+  "split": "val",
+  "setting": "finder",
+  "group": "inat_user_1352532",
+  "teeth": [
+   [
+    0.28,
+    0.45,
+    0.24,
+    0.16
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/714088687/large.jpg",
+  "source": "https://www.inaturalist.org/observations/389820976",
+  "license": "cc-by",
+  "by": "(c) kirk gardner, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_763268344",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_2269559",
+  "teeth": [
+   [
+    0.4,
+    0.47,
+    0.11,
+    0.12
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/763268344/large.jpg",
+  "source": "https://www.inaturalist.org/observations/414598996",
+  "license": "cc-by",
+  "by": "(c) inbetweenbays, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_97454936",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1138587",
+  "teeth": [
+   [
+    0.39,
+    0.19,
+    0.25,
+    0.55
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/97454936/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/60929404",
+  "license": "cc-by",
+  "by": "(c) Thomas Mesaglio, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_97454943",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1138587",
+  "teeth": [
+   [
+    0.29,
+    0.3,
+    0.33,
+    0.3
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/97454943/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/60929404",
+  "license": "cc-by",
+  "by": "(c) Thomas Mesaglio, some rights reserved (CC BY)"
+ },
+ {
+  "id": "inat_97454961",
+  "folder": "finds",
+  "split": "test",
+  "setting": "finder",
+  "group": "inat_user_1138587",
+  "teeth": [
+   [
+    0.28,
+    0.12,
+    0.24,
+    0.68
+   ]
+  ],
+  "image": "https://inaturalist-open-data.s3.amazonaws.com/photos/97454961/large.jpeg",
+  "source": "https://www.inaturalist.org/observations/60929404",
+  "license": "cc-by",
+  "by": "(c) Thomas Mesaglio, some rights reserved (CC BY)"
+ },
+ {
+  "id": "ov_14692e18-7f72",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "beach",
+  "group": "ov_naturenps",
+  "teeth": [
+   [
+    0.08,
+    0.23,
+    0.37,
+    0.55
+   ],
+   [
+    0.71,
+    0.23,
+    0.22,
+    0.4
+   ]
+  ],
+  "image": "https://live.staticflickr.com/1630/25499014002_c79b7c53a7_b.jpg",
+  "source": "https://www.flickr.com/photos/130826934@N07/25499014002",
+  "license": "pdm",
+  "by": "naturenps"
+ },
+ {
+  "id": "ov_9aa856e3-d00d",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "beach",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.3,
+    0.14,
+    0.27,
+    0.24
+   ]
+  ],
+  "image": "https://live.staticflickr.com/7532/15370721473_ca1df13134_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/15370721473",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_dcf4bd46-a3e0",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "beach",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.3,
+    0.5,
+    0.08,
+    0.2
+   ],
+   [
+    0.36,
+    0.4,
+    0.13,
+    0.26
+   ],
+   [
+    0.5,
+    0.47,
+    0.11,
+    0.21
+   ],
+   [
+    0.63,
+    0.51,
+    0.13,
+    0.14
+   ]
+  ],
+  "image": "https://live.staticflickr.com/1737/41876616455_6e50c88556_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/41876616455",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_81bb2f4c-9cca",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "finder",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.42,
+    0.43,
+    0.15,
+    0.19
+   ]
+  ],
+  "image": "https://live.staticflickr.com/293/18714242951_e73f9d96e3_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/18714242951",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_bba767a7-94ca",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "finder",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.02,
+    0.22,
+    0.52,
+    0.7
+   ],
+   [
+    0.38,
+    0.18,
+    0.12,
+    0.14
+   ],
+   [
+    0.57,
+    0.22,
+    0.09,
+    0.18
+   ],
+   [
+    0.5,
+    0.3,
+    0.07,
+    0.09
+   ],
+   [
+    0.72,
+    0.25,
+    0.08,
+    0.06
+   ],
+   [
+    0.5,
+    0.43,
+    0.07,
+    0.07
+   ],
+   [
+    0.56,
+    0.45,
+    0.07,
+    0.09
+   ],
+   [
+    0.7,
+    0.4,
+    0.09,
+    0.04
+   ],
+   [
+    0.82,
+    0.46,
+    0.11,
+    0.1
+   ],
+   [
+    0.77,
+    0.55,
+    0.07,
+    0.07
+   ]
+  ],
+  "image": "https://live.staticflickr.com/65535/49557280113_33824909c5.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/49557280113",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_e1e872a6-73cb",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "finder",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.3,
+    0.46,
+    0.08,
+    0.16
+   ],
+   [
+    0.4,
+    0.39,
+    0.18,
+    0.33
+   ],
+   [
+    0.64,
+    0.38,
+    0.14,
+    0.12
+   ],
+   [
+    0.63,
+    0.5,
+    0.11,
+    0.12
+   ],
+   [
+    0.78,
+    0.54,
+    0.1,
+    0.06
+   ],
+   [
+    0.62,
+    0.64,
+    0.11,
+    0.12
+   ],
+   [
+    0.28,
+    0.65,
+    0.07,
+    0.04
+   ]
+  ],
+  "image": "https://live.staticflickr.com/65535/53895624469_070e15dfa4_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/53895624469",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_987cf63a-0c94",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "finder",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.45,
+    0.52,
+    0.07,
+    0.08
+   ]
+  ],
+  "image": "https://live.staticflickr.com/540/18525657599_d4cec754c0_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/18525657599",
+  "license": "by",
+  "by": "vastateparksstaff"
+ },
+ {
+  "id": "ov_cd0b138b-98b0",
+  "folder": "ov_teeth",
+  "split": "test",
+  "setting": "finder",
+  "group": "ov_vastateparksstaff",
+  "teeth": [
+   [
+    0.33,
+    0.48,
+    0.37,
+    0.15
+   ]
+  ],
+  "image": "https://live.staticflickr.com/65535/54452039921_35e98abf55_b.jpg",
+  "source": "https://www.flickr.com/photos/37922399@N05/54452039921",
+  "license": "by",
+  "by": "vastateparksstaff"
+ }
+]

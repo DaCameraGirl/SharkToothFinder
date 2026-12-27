@@ -1,0 +1,33 @@
+# Opens the app on a simulator and proves that the detector finds a tooth natively.
+appId: com.dacameragirl.sharktoothfinder
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Got it"
+    timeout: 90000
+- takeScreenshot: smoke/intro
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "Ready, works offline"
+    timeout: 60000
+- takeScreenshot: smoke/scanner
+# Simulators have no camera, so detection is proved with a photo of a tooth.
+# The workflow puts ml/fixtures/tooth-on-sand.jpg in the photo library first.
+- tapOn: "Photo"
+- waitForAnimationToEnd
+- tapOn:
+    # Only the photo added today is dated without a year.
+    text: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:.*"
+- tapOn: "Add|Done"
+- extendedWaitUntil:
+    visible: ".*Likely tooth.*"
+    timeout: 120000
+- takeScreenshot: smoke/photo
+- tapOn: "My finds"
+- assertVisible: "No finds yet"
+- takeScreenshot: smoke/finds
+- tapOn: "Map"
+- assertVisible: "Where I found them"
+- tapOn: "Guide"
+- takeScreenshot: smoke/guide

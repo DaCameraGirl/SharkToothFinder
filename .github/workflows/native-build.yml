@@ -1,0 +1,128 @@
+name: Native test builds
+
+# Compiles the real iOS and Android apps. The Android file is signed with a public
+# debug key: it is for testing on a phone, not for release.
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain
+        working-directory: android
+      - name: Check native libraries support 16 KB pages
+        run: |
+          cd android/app/build/outputs/apk/release
+          sha256sum app-release.apk
+          mkdir x && cd x && unzip -q ../app-release.apk 'lib/*'
+          bad=0
+          for f in lib/arm64-v8a/*.so; do
+            a=$(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort | uniq | tr '\n' ' ')
+            case "$a" in *0x1000\ *) echo "4 KB only: $f ($a)"; bad=1;; esac
+          done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-test-app
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+
+  android-smoke:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-test-app
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          script: bash scripts/android-smoke.sh app-release.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-smoke
+          path: smoke
+          retention-days: 7
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: ls -d /Applications/Xcode*.app; xcodebuild -version
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          ws=$(ls -d *.xcworkspace)
+          xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | tail -n 60
+      - name: Open the app on a simulator
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000 # the default is too short on a busy hosted Mac
+          MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: true
+        run: |
+          curl -fsSL -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.14.0/maestro.zip
+          echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c
+          unzip -q maestro.zip -d "$RUNNER_TEMP"
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          # Adding a photo sometimes hangs on a new simulator, so give each try two minutes.
+          for i in 1 2 3; do
+            perl -e 'alarm 120; exec @ARGV' xcrun simctl addmedia "$id" ml/fixtures/tooth-on-sand.jpg && break
+            [ "$i" = 3 ] && { echo "The simulator would not take the test photo"; exit 1; }
+            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          done
+          xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/*.app
+          "$RUNNER_TEMP/maestro/bin/maestro" --device "$id" test .maestro/smoke.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-smoke
+          path: |
+            smoke
+            ~/.maestro/tests
+          retention-days: 7

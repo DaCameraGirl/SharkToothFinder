@@ -8,7 +8,8 @@ import tempfile
 import threading
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 
@@ -23,15 +24,19 @@ class BasePathHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def make_synthetic_photo(path: Path, width: int, height: int, teeth: list[tuple[int, int, int, int]]) -> None:
-    img = Image.new("RGB", (width, height), (212, 195, 164))
-    draw = ImageDraw.Draw(img)
-    for cx, top_y, half_w, tooth_h in teeth:
-        draw.polygon(
-            [(cx, top_y), (cx - half_w, top_y + tooth_h), (cx + half_w, top_y + tooth_h)],
-            fill=(28, 30, 36),
-        )
-    img.save(path, format="PNG")
+def sand_with_teeth(width: int, height: int, teeth: list[tuple[int, int, int]]) -> Image.Image:
+    """Real museum tooth (see ml/fixtures/README.md) on grainy sand. Each tooth is centre x, top, height."""
+    grain = np.random.default_rng(7).normal(0, 7, (height, width, 1))
+    img = Image.fromarray(np.clip(np.array([206, 190, 160]) + grain, 0, 255).astype("uint8"))
+    tooth = Image.open(Path(__file__).parent / "fixtures" / "fossil-tooth.png").convert("RGBA")
+    for cx, top, tall in teeth:
+        piece = tooth.resize((round(tooth.width * tall / tooth.height), tall), Image.LANCZOS)
+        img.paste(piece, (cx - piece.width // 2, top), piece)
+    return img
+
+
+def make_synthetic_photo(path: Path, width: int, height: int, teeth: list[tuple[int, int, int]]) -> None:
+    sand_with_teeth(width, height, teeth).save(path, format="PNG")
 
 
 def run_tests() -> None:
@@ -61,8 +66,8 @@ def run_tests() -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p1 = Path(tmp) / "beach_1.png"
             p2 = Path(tmp) / "beach_2.png"
-            make_synthetic_photo(p1, 1400, 900, [(500, 380, 28, 52)])
-            make_synthetic_photo(p2, 1400, 900, [(850, 420, 26, 48)])
+            make_synthetic_photo(p1, 1400, 900, [(500, 330, 230)])
+            make_synthetic_photo(p2, 1400, 900, [(850, 370, 220)])
 
             with sync_playwright() as p:
                 browser = p.chromium.launch(
@@ -84,7 +89,8 @@ def run_tests() -> None:
                 url = f"http://127.0.0.1:{port}/SharkToothFinder/"
                 page.goto(url, wait_until="networkidle", timeout=30000)
                 page.wait_for_timeout(600)
-                results["pageLoaded"] = page.locator("text=Start Scan").is_visible(timeout=10000)
+                page.get_by_text("Got it").click()
+                results["pageLoaded"] = page.get_by_role("button", name="Start Scan").is_visible(timeout=10000)
 
                 # 1. Test camera permission + simulated live scan toggle
                 if page.locator("text=Enable Camera").is_visible():
@@ -94,13 +100,13 @@ def run_tests() -> None:
                     except Exception:
                         pass
 
-                page.locator("text=Start Scan").click()
+                page.get_by_role("button", name="Start Scan").click()
                 page.wait_for_timeout(600)
-                has_pause = page.locator("text=Pause Scan").is_visible()
+                has_pause = page.get_by_role("button", name="Pause Scan").is_visible()
                 has_video = page.locator("video").count() > 0
                 results["cameraPermissionAndSimulatedStream"] = bool(has_pause or has_video)
                 if has_pause:
-                    page.locator("text=Pause Scan").click()
+                    page.get_by_role("button", name="Pause Scan").click()
 
                 # 2. Test multi-photo upload (Photo button -> file chooser with 2 adjacent photos)
                 with page.expect_file_chooser(timeout=10000) as fc_info:
@@ -109,29 +115,29 @@ def run_tests() -> None:
                 fc.set_files([str(p1), str(p2)])
 
                 # Wait for tiled scan + cross-image deduplication status
-                page.locator("text=Imported 2 adjacent photos").wait_for(timeout=20000)
+                page.locator("text=Imported 2 adjacent photos").wait_for(timeout=90000)
                 results["multiPhotoUpload"] = True
 
                 # 3. Verify batch filmstrip & detection overlay badge (T-01)
-                overlay_badge = page.locator("text=T-01").first
+                overlay_badge = page.get_by_label("Inspect candidate T-01").first
                 overlay_badge.wait_for(timeout=10000)
                 results["batchFilmstripAndOverlays"] = overlay_badge.is_visible()
 
                 # 4. Open LoupeModal magnification & save to collection
                 overlay_badge.click()
-                page.locator("text=Log Find to Personal Collection").wait_for(timeout=10000)
+                page.locator("text=Save to my finds").wait_for(timeout=10000)
                 if page.locator("text=4x").is_visible():
                     page.locator("text=4x").click()
                 results["loupeMagnification"] = True
 
-                page.locator("text=Log Find to Personal Collection").click()
+                page.locator("text=Save to my finds").click()
                 page.wait_for_timeout(500)
 
                 # 5. Navigate to Collection tab and verify saved entry
-                page.locator("text=Collection").last.click()
+                page.get_by_role("button", name="My finds").click()
                 page.wait_for_timeout(600)
                 body_text = page.locator("body").inner_text()
-                results["collectionWorkflow"] = "Track T-01" in body_text or "Shark Tooth" in body_text or "Candidate" in body_text
+                results["collectionWorkflow"] = "1 find on 1 day" in body_text and "Find from" in body_text
 
                 browser.close()
     finally:

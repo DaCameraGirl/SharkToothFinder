@@ -1,0 +1,30 @@
+diff --git a/node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift b/node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift
+--- a/node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift
++++ b/node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift
+@@ -25,7 +25,7 @@
+    */
+   init(loader: @escaping Loader) {
+     self.loader = loader
+-    currentTask = Task(priority: .background) {
++    currentTask = Task(priority: .userInitiated) {
+       return try await loader()
+     }
+     super.init()
+@@ -36,7 +36,7 @@
+    */
+   @discardableResult
+   internal func addTransformer(_ transformer: ImageTransformer) -> Self {
+-    currentTask = Task(priority: .background) { [currentTask] in
++    currentTask = Task(priority: .userInitiated) { [currentTask] in
+       // The task can be canceled in the meantime (e.g. by resetting to the original image).
+       // In this case there is no reason to transform the image any further.
+       try Task.checkCancellation()
+@@ -61,7 +61,7 @@
+     // Firstly cancel currently running manipulations.
+     currentTask.cancel()
+ 
+-    currentTask = Task(priority: .background) {
++    currentTask = Task(priority: .userInitiated) {
+       return try await loader()
+     }
+   }

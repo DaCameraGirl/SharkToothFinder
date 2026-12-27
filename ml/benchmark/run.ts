@@ -1,9 +1,13 @@
 /**
  * Runs the app's own photo scan over the benchmark photos.
- * Usage: npm run benchmark [-- --json out.json]
+ * Usage: npm run benchmark [-- --old] [-- --json out.json]
+ * `--old` measures the original rule-based detector for comparison.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import jpeg from 'jpeg-js';
+import * as ort from 'onnxruntime-web';
+import { NeuralToothDetector } from '@/cv/neuralDetector';
+import { MODEL_INPUT } from '@/cv/neuralGeometry';
 import { scanFullResolutionTiled } from '@/cv/tiledScanner';
 import { ENHANCEMENT_PRESETS } from '@/cv/visualEnhancement';
 import { BoundingBox } from '@/types/domain';
@@ -15,7 +19,8 @@ interface Photo {
 }
 
 const CACHE = 'ml/datasets/cache/benchmark';
-const THRESHOLDS = [0.34, 0.42, 0.55, 0.65, 0.75];
+const old = process.argv.includes('--old');
+const THRESHOLDS = old ? [0.34, 0.42, 0.55, 0.65, 0.75] : [0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7];
 const MATCH_IOU = 0.3;
 
 function iou(a: BoundingBox, b: BoundingBox): number {
@@ -38,15 +43,21 @@ async function load(photo: Photo): Promise<Buffer> {
 }
 
 const { photos } = JSON.parse(readFileSync('ml/benchmark/photos.json', 'utf8')) as { photos: Photo[] };
+ort.env.wasm.numThreads = 1; // As in the browser.
+const session = old ? null : await ort.InferenceSession.create(new Uint8Array(readFileSync('assets/model/tooth-detector.onnx')));
+const detector = new NeuralToothDetector(async () => async (input) => {
+  const out = await session!.run({ image: new ort.Tensor('float32', input, [1, 3, MODEL_INPUT, MODEL_INPUT]) });
+  return { heat: out.heat!.data as Float32Array, box: out.box!.data as Float32Array };
+});
 const scans = [];
 let ms = 0;
 for (const photo of photos) {
   const { width, height, data } = jpeg.decode(await load(photo), { useTArray: true, maxMemoryUsageInMB: 256 });
-  const result = scanFullResolutionTiled(
-    { width, height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength) },
-    ENHANCEMENT_PRESETS.shell_bed,
-    { minConfidence: THRESHOLDS[0], maxCandidates: 200 }
-  );
+  const frame = { width, height, data: new Uint8ClampedArray(data.buffer, data.byteOffset, data.byteLength), timestampMs: 0 };
+  const options = { minConfidence: THRESHOLDS[0]!, maxCandidates: 200 };
+  const result = old
+    ? scanFullResolutionTiled(frame, ENHANCEMENT_PRESETS.shell_bed, options)
+    : (await detector.scanPhoto(frame, options))!;
   ms += result.processingTimeMs;
   scans.push({ photo, found: result.candidates.map((c) => ({ box: c.normalizedBbox, score: c.confidence })) });
 }

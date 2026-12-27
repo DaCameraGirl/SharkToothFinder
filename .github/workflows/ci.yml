@@ -35,6 +35,8 @@ jobs:
       - run: python ml/test_mobile_browser.py
       - name: Simulated live scan
         run: python ml/test_live_scan_browser.py
+      - name: Collection journey
+        run: python ml/test_collection_browser.py
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

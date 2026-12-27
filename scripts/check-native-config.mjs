@@ -1,13 +1,15 @@
 // Verifies the permissions that the config plugins actually generate for iOS and
 // Android. A plugin option can silently remove a permission another feature needs.
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const json = execSync('npx expo config --type introspect --json', {
   encoding: 'utf8',
   maxBuffer: 64 * 1024 * 1024,
   stdio: ['ignore', 'pipe', 'ignore'],
 });
-const { ios, android } = JSON.parse(json)._internal.modResults;
+const config = JSON.parse(json);
+const { ios, android } = config._internal.modResults;
 const plist = ios.infoPlist;
 const permissions = android.manifest.manifest['uses-permission'].map((p) => p.$);
 const granted = permissions
@@ -46,6 +48,27 @@ for (const key of [
   check(!plist[key], `iOS declares ${key}, which the app does not use`);
 }
 check(!plist.UIBackgroundModes?.length, `iOS declares background modes: ${plist.UIBackgroundModes}`);
+
+// A native module that is not registered closes the app at launch.
+for (const platform of ['android', 'ios']) {
+  const linked = JSON.parse(
+    execSync(`npx expo-modules-autolinking react-native-config --platform ${platform} --json`, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+  );
+  check(linked.dependencies['onnxruntime-react-native'], `The detector is not registered on ${platform}`);
+}
+
+// Expo ships this module precompiled, which would ignore the patch that keeps photos and
+// live frames from waiting at background priority on iPhones.
+const { expo } = JSON.parse(readFileSync('package.json', 'utf8'));
+check(
+  expo?.autolinking?.ios?.buildFromSource?.includes('expo-image-manipulator') &&
+    readFileSync('node_modules/expo-image-manipulator/ios/ImageManipulatorContext.swift', 'utf8').includes('.userInitiated'),
+  'iPhone photo loading would run at background priority'
+);
+check(!config.experiments?.baseUrl, 'Phone builds have a web address prefix, which breaks the iOS build');
 
 if (problems.length) {
   console.error(`Native config problems:\n- ${problems.join('\n- ')}`);
