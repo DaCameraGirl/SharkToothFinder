@@ -66,36 +66,36 @@ export function rankSpeciesHypotheses(
 
     if (sp.crownShape === 'broad_triangular' && f.crownAspectRatio <= 1.65 && f.triangularity > 0.55) {
       score += 0.28;
-      rationale.push(`Broad triangular crown (aspect ${f.crownAspectRatio.toFixed(2)})`);
+      rationale.push('Broad triangle shape');
     } else if (sp.crownShape === 'narrow_blade' && f.crownAspectRatio > 1.55) {
       score += 0.3;
-      rationale.push(`Slender blade profile (aspect ${f.crownAspectRatio.toFixed(2)})`);
+      rationale.push('Narrow blade shape');
     } else if (sp.crownShape === 'curved_hook' && f.symmetryScore < 0.72) {
       score += 0.25;
-      rationale.push(`Asymmetric curved margin (symmetry ${(f.symmetryScore * 100).toFixed(0)}%)`);
+      rationale.push('Leans to one side');
     }
 
     if (sp.hasSerrations === 'coarse' && f.serrationDensity >= 0.42) {
       score += 0.25;
-      rationale.push(`Coarse lateral serrations detected`);
+      rationale.push('Edges look coarsely notched');
     } else if (sp.hasSerrations === 'fine' && f.serrationDensity >= 0.2 && f.serrationDensity < 0.55) {
       score += 0.22;
-      rationale.push(`Fine marginal serrations`);
+      rationale.push('Edges look finely notched');
     } else if (sp.hasSerrations === 'none' && f.serrationDensity < 0.28) {
       score += 0.24;
-      rationale.push(`Smooth unserrated cutting edges`);
+      rationale.push('Edges look smooth');
     }
 
     if (sp.rootShape === 'bilobed_u' && f.rootIndentationRatio >= 0.12) {
       score += 0.18;
-      rationale.push(`Bilobed root indentation`);
+      rationale.push('Root has two lobes');
     } else if (sp.rootShape === 'flared_heavy' && f.rootToCrownWidthRatio >= 1.05) {
       score += 0.18;
-      rationale.push(`Heavy flared root base`);
+      rationale.push('Thick, wide root');
     }
 
     if (rationale.length === 0) {
-      rationale.push(`General crown geometry match (${f.apexAngleDeg}° apex)`);
+      rationale.push('Similar outline');
     }
 
     scored.push({

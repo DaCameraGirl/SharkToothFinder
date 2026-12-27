@@ -83,9 +83,12 @@ with cf.ThreadPoolExecutor(1) as ex:
     for i in range(first, a.steps):
         x, th, tb, tw = queue.pop(0).result()
         queue.append(ex.submit(batch, i + 2))
-        c, g = loss_fn(*net(x), th, tb, tw)
         opt.zero_grad(set_to_none=True)
-        (c + 1.5 * g).backward()
+        c = g = 0
+        for h in torch.arange(len(x)).chunk(2):  # half a batch at a time needs half the memory
+            c1, g1 = loss_fn(*net(x[h]), th[h], tb[h], tw[h])
+            ((c1 + 1.5 * g1) / 2).backward()
+            c, g = c + c1.detach() / 2, g + g1.detach() / 2
         torch.nn.utils.clip_grad_norm_(net.parameters(), 10)
         opt.step(); sched.step()
         d = min(0.995, (i + 1) / (i + 20))

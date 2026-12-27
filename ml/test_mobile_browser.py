@@ -115,7 +115,7 @@ def run_tests() -> None:
                 fc.set_files([str(p1), str(p2)])
 
                 # Wait for tiled scan + cross-image deduplication status
-                page.locator("text=Imported 2 adjacent photos").wait_for(timeout=90000)
+                page.locator("text=2 photos:").wait_for(timeout=90000)
                 results["multiPhotoUpload"] = True
 
                 # 3. Verify batch filmstrip & detection overlay badge (T-01)

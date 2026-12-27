@@ -341,7 +341,9 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
         };
       }
       setStatusMessage(
-        `Imported ${scanned.length} adjacent photos · ${dedup.uniqueCandidates.length} unique candidate(s), ${dedup.suppressedDuplicates.length} overlap duplicate(s).${failedNote}`
+        `${scanned.length} photos: ${describeCount(dedup.uniqueCandidates.length)}${
+          dedup.suppressedDuplicates.length ? ` ${dedup.suppressedDuplicates.length} seen in two photos.` : ''
+        }${failedNote}`
       );
     } else {
       setStatusMessage(
@@ -586,19 +588,21 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
           </View>
         )}
 
-        <ScannerOverlay
-          candidates={candidates}
-          selectedCandidateId={selectedCandidate?.id ?? null}
-          onSelectCandidate={handleSelectCandidate}
-          containerWidth={viewport.width}
-          containerHeight={viewport.height}
-          imageSize={{
-            width: detectionResult?.frameWidth ?? 0,
-            height: detectionResult?.frameHeight ?? 0,
-          }}
-          fit={staticPhotoUri ? 'contain' : 'cover'}
-          mirrored={!staticPhotoUri && previewMirrored}
-        />
+        {cameraVisible || staticPhotoUri ? (
+          <ScannerOverlay
+            candidates={candidates}
+            selectedCandidateId={selectedCandidate?.id ?? null}
+            onSelectCandidate={handleSelectCandidate}
+            containerWidth={viewport.width}
+            containerHeight={viewport.height}
+            imageSize={{
+              width: detectionResult?.frameWidth ?? 0,
+              height: detectionResult?.frameHeight ?? 0,
+            }}
+            fit={staticPhotoUri ? 'contain' : 'cover'}
+            mirrored={!staticPhotoUri && previewMirrored}
+          />
+        ) : null}
 
         {cameraVisible ? (
           <View style={styles.cameraControls}>
@@ -700,7 +704,7 @@ export const ScannerScreen: React.FC<ScannerScreenProps> = ({
                 setStaticPhotoUri(item.uri);
                 setDetectionResult(item.result);
                 setStatusMessage(
-                  `${item.label} (${item.result.frameWidth}x${item.result.frameHeight}) · ${item.uniqueCount} unique, ${item.duplicateCount} overlap dup.`
+                  `${item.label}: ${describeCount(item.result.candidates.length)}`
                 );
               }}
               style={[styles.batchChip, idx === activeBatchIndex && styles.batchChipActive]}

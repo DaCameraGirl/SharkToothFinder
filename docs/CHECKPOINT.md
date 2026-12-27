@@ -1,17 +1,39 @@
 # Checkpoint
 
-Updated 2026-12-26. Not in any store. Never run on a real phone.
+Updated 2026-12-27. Not in any store. Never run on a real phone.
 
 ## Done
 
-- **Trained detector** (2.1.0) for live scanning and photos, running on the device on iOS, Android and web.
-- **Native builds** of both apps on GitHub. On an Android emulator the app scans live for 30 seconds and marks a tooth in a photo. On an iPhone simulator it also marks a tooth in a photo. Photo loading there stalled at Expo's background priority, in one run for over four minutes, so it now runs at normal priority. Detector reads take about 50 ms there. A simulator has no camera, so live scanning on iPhone is untested.
-- **Finds**: edit, tags, search, sort, favorites, measuring with a coin, backup and restore, offline map with location off by default.
+- **Trained detector** (2.1.0) for live scanning and photos, running on the device on iOS, Android and web. A better one for small teeth is in training, see Next.
+- **Finds**: edit, tags, search, sort, favorites, measuring with a coin, side by side comparison, a search for repeated photos, backup and restore, private offline map with location off by default.
 - **Guide** written from Florida Museum pages. Tooth sizes and ages without a source were removed.
 - **No percentages** beside marks. The detector score is not a probability, so the app says "Likely tooth" or "Not sure".
-- **Icon and splash screen**, and first-use instructions.
-- **Website** in `site/`: home, privacy, terms, support. Built and checked, not deployed.
-- **Drafts for the owner**: `PRICING_PROPOSAL.md`, `STORE_LISTING.md`. No purchases exist.
+- **Website** in `site/`: home, privacy, terms, support. Not deployed. Release, rollback and health check scripts are in `site/deploy`, and the port request is register PR 33.
+- **Web version** can be installed from Edge or Chrome on Windows and works offline after the first visit. There is no separate Windows program.
+- **Plus** (paid upgrade) is prepared with purchases off. Normal builds show nothing and have no limit. See `BILLING_SETUP.md`.
+- **Drafts for the owner**: `PRICING_PROPOSAL.md`, `STORE_LISTING.md`.
+
+## What was tested in the phone apps
+
+Release builds, run by the "Native test builds" workflow. None of this is a real phone.
+
+| | Android emulator, airplane mode | iPhone simulator |
+|---|---|---|
+| Live scanning marks a tooth | Yes, the camera shows a test picture | Not possible, no camera |
+| Vibrates for it | Yes | Not possible |
+| Photo import, box on the tooth | Yes | Yes |
+| Save, restart, find still there | Yes | Yes |
+| Repeats and side by side | Yes | Yes |
+| Measure with a coin | Not tested | In the test, result pending |
+| Restore a backup from a file | Yes | Not tested |
+| Offer a backup for saving | Yes | Not tested |
+| Map shows a restored find | Yes | Opens |
+| Camera permission refused | Explains, stays open | Not tested |
+| Memory after live scanning | 226 MB | Not measured |
+| Purchases | Not possible without store accounts | Same |
+
+Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
+The purchase screens and rules were tested in a browser against a pretend store only.
 
 ## Detector measurements
 
@@ -46,11 +68,10 @@ One early checkpoint was also tried on the December 4 photos, so that row is not
 
 ## Next
 
-1. Small teeth and beach photos: more training pictures of both, from the owner or new licensed sources.
+1. Finish the small-tooth detector. Training continues with `train.py`, which goes on after an interruption when the same command is run again. Compare with `compare.py` on `val`, then score `test` once. Replace 2.1.0 only if it is better, and keep the old model in `assets/model` history for rollback.
 2. Test on real phones.
-3. Deploy the website with the infrastructure owner.
-4. Duplicate check and side-by-side comparison in finds.
-5. After pricing approval: store billing, restore, sandbox tests.
+3. Deploy the website after the infrastructure owner answers.
+4. After pricing approval: store products, then sandbox tests on both stores.
 
 ## Needed from the owner
 
