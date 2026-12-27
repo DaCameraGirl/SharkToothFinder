@@ -103,3 +103,7 @@ appId: com.dacameragirl.sharktoothfinder
 - assertVisible: "Where I found them"
 - tapOn: "Guide"
 - takeScreenshot: smoke/guide
+- scrollUntilVisible:
+    element: "Privacy policy"
+    timeout: 60000
+- takeScreenshot: smoke/help

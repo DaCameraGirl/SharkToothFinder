@@ -285,7 +285,7 @@ const BackupPanel: React.FC<{ entries: CollectionEntry[]; onRestored: (entries: 
 const C = COASTAL_THEME.colors;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: C.abyss },
-  list: { padding: 14, gap: 10, paddingBottom: 28 },
+  list: { ...COASTAL_THEME.column, padding: 14, gap: 10, paddingBottom: 28 },
   header: { gap: 12, marginBottom: 4 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: C.textPrimary, fontSize: 22, fontWeight: '800' },

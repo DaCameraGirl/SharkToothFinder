@@ -1,6 +1,7 @@
 import React from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { COLLECTING_NOTES, GUIDE_SOURCES, GuideNote, SCANNING_TIPS, TOOTH_CLUES } from '@/data/guide';
+import { HELP_LINKS } from '@/data/links';
 import { MODEL_CARD } from '@/data/modelCard';
 import { FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -15,6 +16,21 @@ const Section: React.FC<{ title: string; notes: GuideNote[] }> = ({ title, notes
       </View>
     ))}
   </View>
+);
+
+const Links: React.FC<{ items: ReadonlyArray<{ title: string; url: string }> }> = ({ items }) => (
+  <>
+    {items.map((item) => (
+      <Pressable
+        key={item.url}
+        accessibilityRole="link"
+        style={styles.link}
+        onPress={() => void Linking.openURL(item.url).catch(() => undefined)}
+      >
+        <Text style={styles.linkText}>{item.title}</Text>
+      </Pressable>
+    ))}
+  </>
 );
 
 export const GuideScreen: React.FC = () => (
@@ -50,16 +66,12 @@ export const GuideScreen: React.FC = () => (
 
     <View style={styles.section}>
       <Text style={styles.heading} accessibilityRole="header">Sources</Text>
-      {GUIDE_SOURCES.map((source) => (
-        <Pressable
-          key={source.url}
-          accessibilityRole="link"
-          style={styles.link}
-          onPress={() => void Linking.openURL(source.url).catch(() => undefined)}
-        >
-          <Text style={styles.linkText}>{source.title}</Text>
-        </Pressable>
-      ))}
+      <Links items={GUIDE_SOURCES} />
+    </View>
+
+    <View style={styles.section}>
+      <Text style={styles.heading} accessibilityRole="header">Privacy and help</Text>
+      <Links items={Object.values(HELP_LINKS)} />
       <Text style={styles.small}>Links open in your browser and need a signal. Detector version {MODEL_CARD.version}.</Text>
     </View>
   </ScrollView>
@@ -68,7 +80,7 @@ export const GuideScreen: React.FC = () => (
 const { colors } = COASTAL_THEME;
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.abyss },
-  content: { padding: 16, gap: 24, paddingBottom: 32 },
+  content: { ...COASTAL_THEME.column, padding: 16, gap: 24, paddingBottom: 32 },
   title: { color: colors.textPrimary, fontSize: 24, fontWeight: '800' },
   section: { gap: 12 },
   heading: { color: colors.seafoam, fontSize: 19, fontWeight: '700' },

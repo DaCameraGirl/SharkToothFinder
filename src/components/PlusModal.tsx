@@ -5,9 +5,8 @@ import { FREE_FINDS, PLUS, StoredPlus } from '@/services/entitlement';
 import { plusIsActive } from '@/services/plusStore';
 import { store } from '@/services/store';
 import { Offer } from '@/services/storeTypes';
+import { HELP_LINKS } from '@/data/links';
 import { COASTAL_THEME } from '@/theme/coastal';
-
-const SITE = 'https://sharktoothfinder.compassultra.com';
 
 /** The optional upgrade. Never opened while billing is off. */
 export const PlusModal: React.FC<{
@@ -93,8 +92,8 @@ export const PlusModal: React.FC<{
           <Button label="Manage or cancel" onPress={() => void store!.manage().catch(() => setMessage('Open your store account to manage this.'))} />
         ) : null}
         <View style={styles.links}>
-          <Button label="Terms" onPress={() => void Linking.openURL(`${SITE}/terms`).catch(() => undefined)} />
-          <Button label="Privacy" onPress={() => void Linking.openURL(`${SITE}/privacy`).catch(() => undefined)} />
+          <Button label="Terms" onPress={() => void Linking.openURL(HELP_LINKS.terms.url).catch(() => undefined)} />
+          <Button label="Privacy" onPress={() => void Linking.openURL(HELP_LINKS.privacy.url).catch(() => undefined)} />
         </View>
       </ScrollView>
     </Modal>

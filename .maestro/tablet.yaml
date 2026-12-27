@@ -42,3 +42,7 @@ appId: com.dacameragirl.sharktoothfinder
 - takeScreenshot: tablet/map
 - tapOn: "Guide"
 - takeScreenshot: tablet/guide
+- scrollUntilVisible:
+    element: "Privacy policy"
+    timeout: 60000
+- takeScreenshot: tablet/help
