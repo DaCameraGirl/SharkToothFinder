@@ -22,6 +22,14 @@ def svg(size, background, scale=1.0, mono=False):
 <path d="{ROOT_PART}" fill="{fill('#c99a3f')}"/><path d="{CROWN}" fill="{fill('#ead9b8')}"/>{shine}</g></svg>'''
 
 
+FEATURE = f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f4a63"/><stop offset="1" stop-color="#06202e"/></linearGradient></defs>
+<rect width="1024" height="500" fill="url(#sea)"/><g transform="translate(610 45) scale(.4)">
+<path d="{CORNERS}" fill="none" stroke="#4fc9c0" stroke-width="34" stroke-linecap="round"/>
+<path d="{ROOT_PART}" fill="#c99a3f"/><path d="{CROWN}" fill="#ead9b8"/><path d="{SHINE}" fill="#fff8e8" opacity=".55"/></g>
+<g font-family="Segoe UI, Arial, sans-serif" fill="#f8fafc"><text x="72" y="215" font-size="58" font-weight="800">Shark Tooth</text>
+<text x="72" y="282" font-size="58" font-weight="800">Finder</text><text x="72" y="342" font-size="29" fill="#ead9b8">Spot the tooth among the shells</text></g></svg>'''
+
 JOBS = {
     'assets/brand/icon.png': (1024, svg(1024, True)),
     'assets/brand/android-foreground.png': (1024, svg(1024, False, 0.62)),
@@ -29,11 +37,14 @@ JOBS = {
     'assets/brand/splash.png': (512, svg(512, False)),
     'assets/brand/favicon.png': (64, svg(64, True)),
     'site/img/icon.png': (192, svg(192, True)),
+    'store/google-icon-512.png': (512, svg(512, True)),
+    'store/google-feature-1024x500.png': ((1024, 500), FEATURE),
 }
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for name, (size, drawing) in JOBS.items():
-        page = browser.new_page(viewport={'width': size, 'height': size})
+        width, height = size if isinstance(size, tuple) else (size, size)
+        page = browser.new_page(viewport={'width': width, 'height': height})
         page.set_content(f'<style>body{{margin:0}}svg{{display:block}}</style>{drawing}')
         page.screenshot(path=str(ROOT / name), omit_background='#sea)' not in drawing.split('</defs>')[1])
         page.close()
