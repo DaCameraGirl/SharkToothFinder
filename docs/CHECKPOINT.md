@@ -89,6 +89,9 @@ These are in older reports and in the ownership register. They are history, not 
 
 ## Continue here
 
+**Paused by Angela on December 27, 2026.** Keep 1.0.0 as it is. No new features, detector work, packages or store records until Angela decides
+on the points below.
+
 Everything that can be done without the owner is finished for 1.0.0. App code has not changed since b634d7b, and no branch holds unfinished
 work. If app code changes, rerun the phone tests, build new packages and replace `release-manifest.json`.
 
@@ -98,15 +101,15 @@ add both to the website footer or support page, run `ml/test_site.py`, ask for o
 After that:
 
 1. Collect new test photos of teeth on sand, wet and dry, before training another detector.
-2. Test on real phones with the list in `RELEASE.md`.
+2. Test on a real phone with `DEVICE_TEST.md`. Android can start now. iPhone needs a signed build first.
 3. Sign the store packages and fill in the listings. Submitting needs the owner's approval.
 4. After pricing approval: store products, then sandbox tests on both stores.
 
 ## Needed from the owner
 
 - Photos of confirmed teeth lying on sand. They go in `ml/datasets/raw/`, which Git ignores.
-- A phone to test on. The Android test app is attached to each "Native test builds" run.
-- An Expo sign-in or another approved way to sign store builds.
+- A phone to test on, Android or iPhone.
+- Approval to create the two app records in the existing developer accounts, and the choice of who signs. See `STORE_ACCOUNTS.md`.
 - Review of the privacy and terms pages, the pricing proposal and the support contact.
 - Approval of the studio website, which the CheetahCloud maintainer publishes. The studio link and QR code wait for it.
-- Apple and Google developer accounts, a seller name and a public support contact.
+- A public support contact, and a look at which seller name the existing accounts show.

@@ -23,7 +23,7 @@ Product ids can never be reused after deletion in either store, so create them o
 
 ## Steps
 
-1. Owner: Apple Developer Program and Google Play Console accounts, with paid app agreements, tax and bank details.
+1. Owner: in the existing Apple and Google accounts (`STORE_ACCOUNTS.md`), check that the paid app agreements, tax and bank details are complete.
 2. Owner: create the two products and enter the approved prices.
 3. Add store billing to the app, switched off by default.
 4. Test in Apple's sandbox and with Google license testers. No real money moves in either.

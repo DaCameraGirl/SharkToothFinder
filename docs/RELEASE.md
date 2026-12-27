@@ -32,29 +32,15 @@ its address must keep working. Run the live check again after a rollback.
 
 ## Test the app
 
-**Android phone:** open the newest successful "Native test builds" run on GitHub, download `android-test-app`, unzip it, and
-open `app-release.apk` on the phone. Allow installing from that source when Android asks. It is signed with a public test key,
-so uninstall it before installing a store version. Make a backup first, because uninstalling deletes the finds.
-
-**iPhone and iPad:** a real device needs a signed build, so it needs the Apple account first. Then use TestFlight.
-
-**What to try on a real phone.** None of this has been done yet:
-
-- [ ] Live scanning on dry sand, wet sand and shells, in sun and in shade
-- [ ] The light, sound and vibration
-- [ ] Heat and battery after 15 minutes of scanning
-- [ ] Refuse the camera, then allow it in the settings
-- [ ] Airplane mode: scan, save, close the app and open it again
-- [ ] Take a phone call or lock the phone during a scan
-- [ ] Save with location on, with and without a signal. Without one, saving must finish within about 15 seconds
-- [ ] Make a backup, restore it on another phone
-- [ ] Largest text size, and the screen reader
+How to install it on Android or iPhone, and what to try, is in `DEVICE_TEST.md`. No physical device has been tested yet.
 
 ## Store files
 
 Push a `ci/release-...` branch or a `v...` tag. The "Release candidate" workflow tests, builds and checksums an unsigned Android
 bundle and an unsigned iPhone archive. GitHub keeps them for 30 days. Download them, compare the checksums, and record them in
 `release-manifest.json`. Neither can be uploaded until it is signed.
+
+Both apps go into Angela's existing developer accounts, with their own identifiers and keys. See `STORE_ACCOUNTS.md`.
 
 To sign, Angela chooses one:
 

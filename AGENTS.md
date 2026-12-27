@@ -22,6 +22,8 @@ the private CheetahCloud-CICD register (record HP-10).
 - `patches/` fixes the detector runtime for both phones and raises the priority of iPhone photo loading. If either version changes, redo the patch and rerun the native builds. Expo modules are precompiled on iOS, so a patched one must be listed under `expo.autolinking.ios.buildFromSource` in `package.json`.
 - The web address prefix is set only by `npm run build:web`. In a phone build it breaks iOS.
 - Purchases stay off. `BILLING_ON` is true only in test builds, and turning it on for everyone needs Angela's approval.
+- Use Angela's existing Apple and Google developer accounts, never new ones. Keep this app's identifiers, keys and records separate from Marisela's Market, and never revoke the shared Apple certificate. See `docs/STORE_ACCOUNTS.md`.
+- Physical-device steps and results go in `docs/DEVICE_TEST.md`. A home test, emulator or simulator is never proof of beach reliability.
 - Creator credit, everywhere it appears: "Created by Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios". Never "DaCameraGirl Software Studios", Inc or LLC.
 - Link the studio website and its QR code only after the CheetahCloud maintainer confirms the site is public. Test both first.
 - Do not add Ultralytics YOLO or other AGPL code.
