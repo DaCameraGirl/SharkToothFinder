@@ -56,11 +56,26 @@ These come from the Python evaluation. The app reads photos in tiles and scores 
 which runs the app's own code on 57 of these photos, it finds 20 of 31 teeth with 0.7 false marks per tooth-free photo.
 The old rule-based detector found 6 of 31 with 53.8.
 
+### Live scanning, closer look at the middle
+
+Model 2.1.0 at Normal, December 27, `compare.py --live` on validation photos shrunk to the size of a live frame. These photos
+also guide choices, so this is a comparison and not a held-out score.
+
+| | One read per frame | With the closer look |
+|---|---|---|
+| All teeth (114) | 73 | **78** |
+| On sand (8, in 4 photos) | 5 | 7 |
+| Under 10% of the picture (8) | 1 | 2 |
+| False marks in 130 tooth-free photos | 2 | 2 |
+| False marks in the 8 December 4 photos | 0 | 0 |
+
+No tooth was lost. Each frame takes about twice as long to read. Small teeth are still mostly missed.
+
 What this does not show:
 
 - **Beach reliability.** Four photos of teeth on sand are too few for a claim, and the one real beach scene gets about two false marks per photo.
 - **Small teeth.** Only 2 of 8 teeth under 10% of the picture were found.
-- **Live scanning**, which reads each frame once at low detail and will find less.
+- **Live scanning on a moving phone.** The live numbers above come from still photos.
 - **Real phone** speed, heat, battery use and camera quality. One read takes 13 to 18 ms on the HP.
 
 The test photos have now been used. Do not tune on them. The next model needs new test photos, ideally from beaches.
