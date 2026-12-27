@@ -4,7 +4,7 @@ name: Native test builds
 # debug key: it is for testing on a phone, not for release.
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: [main, "ci/**", "!ci/release*"]
   pull_request:
     paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
