@@ -10,6 +10,7 @@ Not submitted. Every claim here matches the current app. Recheck before submitti
 **Support:** https://sharktoothfinder.compassultra.com/support
 **Website:** https://sharktoothfinder.compassultra.com
 **Release notes:** `RELEASE_NOTES.md`
+**Creator:** Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios
 **Keywords (100):** fossil,teeth,beach,megalodon,shelling,beachcombing,shells,collection,scanner,offline,hunting,sand
 (Apple already searches the words in the name, so "shark" and "tooth" are not repeated.)
 

@@ -1,10 +1,12 @@
 {
   "projectName": "Shark Tooth Finder",
   "slug": "shark-tooth-finder",
-  "studio": "DaCameraGirl Software Studios",
+  "studio": "DaCameraGirl Studios",
+  "creator": "Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios",
   "description": "Phone app that marks likely fossil shark teeth on the surface of the sand, working offline. Includes a private find collection, coin measuring, backup and an offline map.",
   "developmentStatus": "In development. Not in the app stores. Not yet tested on real phones or proven on real beaches.",
   "repositoryUrl": "https://github.com/DaCameraGirl/SharkToothFinder",
+  "websiteUrl": "https://sharktoothfinder.compassultra.com",
   "publicPreviewUrl": "https://dacameragirl.github.io/SharkToothFinder/",
   "milestones": [
     {
