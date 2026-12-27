@@ -12,6 +12,8 @@ device through ONNX Runtime. Its backbone is torchvision's MobileNetV3-Large (BS
 | Train | `python ml/detector/train.py <name> <steps> [--start checkpoint]` |
 | Find hard false alarms in training photos | `python ml/detector/mine.py <checkpoint>` |
 | Measure | `python ml/detector/evaluate.py <checkpoint>` |
+| Compare two detectors | `compare.py <old> <new>`, and `curve.py` for equal numbers of false marks |
+| Found by tooth size in pixels | `python ml/detector/by_pixels.py <checkpoint>` |
 | Export for the app | `.venv/Scripts/python ml/detector/export.py <checkpoint> assets/model/tooth-detector.onnx` |
 | Update photo credits | `python ml/detector/credits.py` |
 
@@ -21,4 +23,6 @@ device through ONNX Runtime. Its backbone is torchvision's MobileNetV3-Large (BS
 - Only teeth listed in `curation/` were checked by eye. Add new ones there after looking at them.
 - Splits are by photographer, so one person's photos are never in both training and test.
 - Choose thresholds and models on the `val_` sets. Look at the `test_` sets once, for the final model.
+- Compare detectors at equal numbers of false marks. The same score does not mean the same in two models.
+- Tag the old model as `detector-<version>` before replacing it, and write a report like `docs/DETECTOR_2.2.0.md`.
 - After changing the model, update `src/data/modelCard.ts` with the measured thresholds.
