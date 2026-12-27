@@ -7,6 +7,7 @@ Prices below are proposals.
 
 | Product id | Type | Proposed price |
 |---|---|---|
+| `com.dacameragirl.sharktoothfinder.plus.monthly` (not in the app yet) | Subscription, one month, group "Plus" | $2.99 |
 | `com.dacameragirl.sharktoothfinder.plus.yearly` | Subscription, one year, group "Plus" | $14.99 |
 | `com.dacameragirl.sharktoothfinder.plus.lifetime` | One-time, non-consumable | $29.99 |
 
@@ -23,15 +24,15 @@ Product ids can never be reused after deletion in either store, so create them o
 
 ## Steps
 
-1. Owner: Apple Developer Program and Google Play Console accounts, with paid app agreements, tax and bank details.
-2. Owner: create the two products and enter the approved prices.
+1. Owner: in the existing Apple and Google accounts (`STORE_ACCOUNTS.md`), check that the paid app agreements, tax and bank details are complete.
+2. Owner: create the approved products and enter the approved prices.
 3. Add store billing to the app, switched off by default.
 4. Test in Apple's sandbox and with Google license testers. No real money moves in either.
 5. Owner approves switching it on.
 
 ## Sandbox checklist
 
-- [ ] Buy yearly, buy lifetime, cancel halfway, card declined
+- [ ] Buy each approved product, cancel halfway, card declined
 - [ ] Restore on a second device and after reinstalling
 - [ ] Renewal, expiry, grace period, refund
 - [ ] Start with no signal, both before and after buying

@@ -49,15 +49,28 @@
       "result": "passed",
       "runs": [
         52164671867,
-        52168565663
+        52168565663,
+        52169983970,
+        52171753098
       ]
     },
-    "iphoneAndIpadSimulators": {
+    "iphoneSimulator": {
       "result": "passed",
       "runs": [
+        52164671867,
+        52171753098
+      ],
+      "note": "52164671867 ran at ae768f7, whose files are identical to b634d7b. Two other runs on main never started, because GitHub had no Mac free."
+    },
+    "ipadSimulator": {
+      "result": "passed once, then failed once",
+      "passedRuns": [
         52164671867
       ],
-      "note": "Run at ae768f7, whose files are identical to b634d7b. The repeat on main never started, because GitHub had no Mac free."
+      "failedRuns": [
+        52171753098
+      ],
+      "note": "Same app code. In the failed run a tap on the marked tooth did not open the closer look. Cause not proven. See CHECKPOINT.md."
     },
     "physicalDevice": {
       "result": "not run"
