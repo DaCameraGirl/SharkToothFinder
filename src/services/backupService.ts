@@ -1,4 +1,4 @@
-import { BackupReader, headerLine, recordLine } from '@/services/backupFormat';
+import { BackupReader, headerLine, photoLine, recordLine, versionFor } from '@/services/backupFormat';
 import { readBackupFile, saveBackupFile } from '@/services/backupFiles';
 import { addMissingEntries, loadCollection } from '@/services/collectionStore';
 import { readPhotoBase64, writePhotoBase64 } from '@/services/photoStore';
@@ -14,11 +14,16 @@ export async function createBackup(entries: CollectionEntry[], includeLocation: 
   const now = new Date().toISOString();
   const result: BackupResult = { finds: entries.length, photosMissing: 0 };
   async function* lines() {
-    yield headerLine(entries.length, now);
+    yield headerLine(entries.length, now, versionFor(entries));
     for (const entry of entries) {
       const photo = await readPhotoBase64(entry.photoUri).catch(() => null);
       if (entry.photoUri && !photo) result.photosMissing++;
       yield recordLine(entry, photo, includeLocation);
+      for (const p of entry.specimen?.photos ?? []) {
+        const data = await readPhotoBase64(p.uri).catch(() => null);
+        if (data) yield photoLine({ photoOf: entry.id, id: p.id, data });
+        else result.photosMissing++;
+      }
     }
   }
   await saveBackupFile(`shark-tooth-finds-${now.slice(0, 10)}.stfbackup`, lines());
@@ -38,14 +43,26 @@ export async function restoreBackup(): Promise<RestoreResult | null> {
   const reader = new BackupReader();
   const incoming: CollectionEntry[] = [];
   let alreadyHere = 0;
+  /** The find whose further photos may follow. */
+  let last: { from: CollectionEntry; to: CollectionEntry } | null = null;
   const picked = await readBackupFile(async (chunk) => {
-    for (const { entry, photo } of reader.push(chunk)) {
+    for (const item of reader.push(chunk)) {
+      if ('photoOf' in item) {
+        const known = last?.from.specimen?.photos?.find((p) => p.id === item.id);
+        if (last && known) last.to.specimen!.photos!.push({ ...known, uri: await writePhotoBase64(`${item.photoOf}_${item.id}`, item.data) });
+        continue;
+      }
+      const { entry, photo } = item;
+      last = null;
       if (have.has(entry.id)) {
         alreadyHere++;
         continue;
       }
       have.add(entry.id);
-      incoming.push({ ...entry, photoUri: photo ? await writePhotoBase64(entry.id, photo) : null });
+      const restored: CollectionEntry = { ...entry, photoUri: photo ? await writePhotoBase64(entry.id, photo) : null };
+      if (entry.specimen?.photos) restored.specimen = { ...entry.specimen, photos: [] };
+      last = { from: entry, to: restored };
+      incoming.push(restored);
     }
   });
   if (!picked) return null;

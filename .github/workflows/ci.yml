@@ -26,7 +26,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run check:native
+      # `dist` is the only one that is published. It is built without any setting, so it is closed.
       - run: npm run build:web
+      - run: EXPO_PUBLIC_BILLING=private npm run build:web
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -39,10 +41,23 @@ jobs:
         run: python ml/test_collection_browser.py
       - name: Installed web app without a network
         run: python ml/test_offline_browser.py
-      - name: Purchase journey with a pretend store
+      - name: Pro tools journey
+        run: mkdir -p shots && python ml/test_pro_browser.py shots
+      - name: The public build is locked, and old finds stay open
+        if: ${{ !cancelled() }}
+        run: python ml/test_public_browser.py dist dist-private shots
+      - name: Membership journey with a pretend store
+        if: ${{ !cancelled() }}
         run: |
-          EXPO_PUBLIC_BILLING=test WEB_OUT=dist-billing WEB_CLEAR=1 npm run build:web
-          python ml/test_billing_browser.py dist dist-billing
+          EXPO_PUBLIC_BILLING=test npm run build:web
+          python ml/test_membership_browser.py dist-billing shots
+      - name: Keep the pictures of the journeys
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-pictures
+          path: shots
+          if-no-files-found: ignore
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3

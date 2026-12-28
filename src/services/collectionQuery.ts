@@ -1,3 +1,4 @@
+import { categoryName, COMPLETENESS_LABELS, CONDITION_LABELS, typeName } from '@/services/specimen';
 import { CollectionEntry } from '@/types/domain';
 
 export type SortKey = 'newest' | 'oldest' | 'longest' | 'name';
@@ -9,7 +10,24 @@ export interface CollectionQuery {
   from: string | null;
   to: string | null;
   sort: SortKey;
+  /** Finds must match every one of these that is set. */
+  type?: string;
+  category?: string;
+  tag?: string;
+  condition?: string;
+  completeness?: string;
 }
+
+/** Values of each filter that occur in the collection. */
+export const FILTERS = {
+  type: { label: 'Type', of: (e: CollectionEntry) => [typeName(e)] },
+  category: { label: 'Category', of: (e: CollectionEntry) => [categoryName(e)] },
+  tag: { label: 'Tag', of: (e: CollectionEntry) => e.tags ?? [] },
+  condition: { label: 'Condition', of: (e: CollectionEntry) => (e.specimen?.condition ? [CONDITION_LABELS[e.specimen.condition]] : []) },
+  completeness: { label: 'Completeness', of: (e: CollectionEntry) => (e.specimen?.completeness ? [COMPLETENESS_LABELS[e.specimen.completeness]] : []) },
+} as const;
+export type FilterKey = keyof typeof FILTERS;
+export const FILTER_KEYS = Object.keys(FILTERS) as FilterKey[];
 
 export const DEFAULT_QUERY: CollectionQuery = { text: '', favoritesOnly: false, from: null, to: null, sort: 'newest' };
 
@@ -37,7 +55,12 @@ export function queryCollection(entries: CollectionEntry[], q: CollectionQuery):
     if (q.favoritesOnly && !e.favorite) return false;
     const day = findDay(e);
     if ((q.from && day < q.from) || (q.to && day > q.to)) return false;
-    const haystack = [e.title, e.speciesName, e.notes, ...(e.tags ?? [])].join(' ').toLowerCase();
+    if (FILTER_KEYS.some((k) => q[k] !== undefined && !FILTERS[k].of(e).includes(q[k]))) return false;
+    const s = e.specimen;
+    const haystack = [
+      e.title, e.speciesName, e.notes, ...(e.tags ?? []), s?.catalogNumber, s?.category, s?.formation, s?.geologicAge, s?.geologyNotes,
+      ...(s?.photos ?? []).map((p) => p.caption), ...(s?.identifications ?? []).flatMap((i) => [...i.types, i.note]),
+    ].join(' ').toLowerCase();
     return words.every((w) => haystack.includes(w));
   });
   const newest = (a: CollectionEntry, b: CollectionEntry) =>

@@ -12,8 +12,12 @@ export const COASTAL_THEME = {
     textPrimary: '#F8FAFC',
     textSecondary: '#94A3B8',
     border: 'rgba(148, 163, 184, 0.24)',
+    /** Charts and map groups. Checked for contrast and color blindness on `slate`. */
+    chart: '#0FA391',
     overlayDark: 'rgba(6, 22, 31, 0.84)',
   },
+  /** At most three groups on a map. Everything else shares the last color. */
+  mapGroups: ['#C98500', '#3987E5', '#D55181', '#94A3B8'],
   spacing: {
     xs: 6,
     sm: 10,

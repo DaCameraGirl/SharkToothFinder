@@ -2,19 +2,21 @@
   "expo": {
     "name": "Shark Tooth Finder",
     "slug": "shark-tooth-finder",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "sharktoothfinder",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.dacameragirl.sharktoothfinder",
+      "buildNumber": "3",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.dacameragirl.sharktoothfinder",
+      "versionCode": 3,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -30,7 +32,9 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
       ]
     },
     "web": {
@@ -80,6 +84,13 @@
       "expo-asset",
       "expo-font",
       "expo-sharing",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false,
+          "configureAndroidBackup": false
+        }
+      ],
       "onnxruntime-react-native",
       "./plugins/onnxruntime-ios",
       [

@@ -1,7 +1,7 @@
 # Shark Tooth Finder
 
 A phone app that marks things on the sand that look like fossil shark teeth, so you know where to look closer.
-Built with Expo and React Native for iOS and Android, with a web preview.
+Built with Expo and React Native for iOS and Android, with a web version. Scanning and the other Plus and Pro tools are locked in public builds, because memberships are not on sale yet.
 
 **Status: in development, not in the app stores.** See [docs/CHECKPOINT.md](docs/CHECKPOINT.md) for what is finished,
 what was measured, and what is still untested.

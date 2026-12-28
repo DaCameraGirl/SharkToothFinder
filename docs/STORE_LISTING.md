@@ -1,6 +1,9 @@
 # Store listing drafts
 
-Not submitted. Every claim here matches the current app. Recheck before submitting.
+Not submitted. Every claim here matches 1.0.0 and is still true for 1.1. Recheck before submitting.
+
+**Do not mention Plus, Pro or their tools in a store yet.** The sentence for the review notes that says the app has no purchases is true for
+closed builds only, and those cannot scan, so they do not match this text. Update the text, the privacy answers and the pictures once the sandbox tests in `BILLING_SETUP.md` have passed.
 
 **Name:** Shark Tooth Finder
 **Subtitle (30):** Spot teeth among the shells
@@ -99,4 +102,4 @@ photo with a real beach picture after the phone test. Do not use the measuring s
 - Seller name and a public support contact. Google shows an email address in the listing, and Apple expects a way to reach you on
   the support page. The site now points only to the project's public issue page.
 - Review of the privacy page and terms.
-- Pricing, see `PRICING_PROPOSAL.md`.
+- Whether to publish before sales are switched on, see `BILLING_SETUP.md`.

@@ -23,6 +23,11 @@ export async function readPhotoBase64(ref: string | null): Promise<string | null
   return ref?.startsWith(PREFIX) ? ref.slice(PREFIX.length) : null;
 }
 
+/** A smaller copy for a report, as a data URI. */
+export async function reportPhoto(ref: string | null): Promise<string | null> {
+  return ref ? cropImage(ref, { x: 0, y: 0, width: 1, height: 1 }, 900) : null;
+}
+
 export async function writePhotoBase64(_id: string, data: string): Promise<string> {
   return PREFIX + data;
 }

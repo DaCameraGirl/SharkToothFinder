@@ -45,6 +45,18 @@ export async function readPhotoBase64(ref: string | null): Promise<string | null
   }
 }
 
+/** A smaller copy for a report, as a data URI. Full photos of a whole collection would not fit in memory. */
+export async function reportPhoto(ref: string | null): Promise<string | null> {
+  const uri = resolvePhotoUri(ref);
+  if (!uri || !new File(uri).exists) return null;
+  const small = await cropImage(uri, { x: 0, y: 0, width: 1, height: 1 }, 900);
+  try {
+    return `data:image/jpeg;base64,${await new File(small).base64()}`;
+  } finally {
+    deleteTempFile(small);
+  }
+}
+
 export async function writePhotoBase64(id: string, data: string): Promise<string> {
   const name = `${id}.jpg`;
   await new File(photoDirectory(), name).write(data, { encoding: 'base64' });

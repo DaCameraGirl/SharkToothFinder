@@ -1,12 +1,13 @@
 name: Native test builds
 
-# Compiles the real iOS and Android apps. The Android file is signed with a public
-# debug key: it is for testing on a phone, not for release.
+# Compiles the real iOS and Android apps and tests each in three builds: private (everything open, for the tests of
+# the tools), closed (what may be published: paid tools locked and left out) and test (memberships enforced).
+# This repository is public, and so are its artifacts. So no app is uploaded: the jobs hand it on in the cache.
 on:
   push:
     branches: [main, "ci/**", "!ci/release*"]
   pull_request:
-    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/android-smoke.sh", "scripts/ios-smoke.sh", "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
+    paths: [package-lock.json, app.json, app.config.js, "patches/**", "plugins/**", ".maestro/**", "scripts/**", metro.config.js, "src/paid/**", src/data/billing.ts, "assets/**", "ml/fixtures/**", "**/*.native.ts", .github/workflows/native-build.yml]
 
 permissions:
   contents: read
@@ -31,40 +32,53 @@ jobs:
           java-version: 17
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain
-        working-directory: android
+      - name: Build the closed, test and private app
+        run: |
+          mkdir -p apk
+          for mode in closed test private; do
+            (cd android && EXPO_PUBLIC_BILLING=$mode ./gradlew :app:createBundleReleaseJsAndAssets --rerun assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --console=plain)
+            cp android/app/build/outputs/apk/release/app-release.apk apk/$mode.apk
+            rm -rf unpacked && mkdir unpacked && unzip -q apk/$mode.apk 'assets/*' 'res/*' -d unpacked
+            [ $mode = closed ] && want=closed || want=open
+            bash scripts/check-closed.sh $want unpacked
+          done
       - name: Check the permissions in the finished app
         run: |
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
-          "$aapt2" dump permissions android/app/build/outputs/apk/release/app-release.apk | tee permissions.txt
+          "$aapt2" dump permissions apk/closed.apk | tee permissions.txt
           # The privacy answers in docs/STORE_LISTING.md depend on none of these being there.
-          ! grep -E "AD_ID|RECORD_AUDIO|BACKGROUND_LOCATION|READ_CONTACTS|READ_EXTERNAL_STORAGE|READ_MEDIA|GET_ACCOUNTS" permissions.txt
+          ! grep -E "AD_ID|RECORD_AUDIO|USE_BIOMETRIC|USE_FINGERPRINT|BACKGROUND_LOCATION|READ_CONTACTS|READ_EXTERNAL_STORAGE|READ_MEDIA|GET_ACCOUNTS" permissions.txt
       - name: Check native libraries support 16 KB pages
         run: |
-          cd android/app/build/outputs/apk/release
-          sha256sum app-release.apk
-          mkdir x && cd x && unzip -q ../app-release.apk 'lib/*'
+          cd apk
+          sha256sum *.apk
+          mkdir ../x && cd ../x && unzip -q ../apk/closed.apk 'lib/*'
           bad=0
           for f in lib/arm64-v8a/*.so; do
             a=$(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort | uniq | tr '\n' ' ')
             case "$a" in *0x1000\ *) echo "4 KB only: $f ($a)"; bad=1;; esac
           done
           exit $bad
-      - uses: actions/upload-artifact@v4
+      - uses: actions/cache/save@v4
         with:
-          name: android-test-app
-          path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 14
+          key: apk-${{ github.run_id }}
+          path: apk
 
   android-smoke:
     needs: android
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [private, closed, test]
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/cache/restore@v4
         with:
-          name: android-test-app
+          key: apk-${{ github.run_id }}
+          path: apk
+          fail-on-cache-miss: true
       - name: Allow hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -76,17 +90,21 @@ jobs:
           target: google_apis
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back imagefile:${{ github.workspace }}/ml/fixtures/tooth-on-sand.jpg
-          script: bash scripts/android-smoke.sh app-release.apk
+          script: ${{ matrix.mode == 'private' && 'bash scripts/android-smoke.sh apk/private.apk' || format('bash scripts/android-locked.sh apk/{0}.apk {0}', matrix.mode) }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-smoke
+          name: android-smoke-${{ matrix.mode }}
           path: smoke
           retention-days: 7
 
   ios:
     runs-on: macos-latest
-    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [open, locked]
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -103,8 +121,15 @@ jobs:
         run: |
           set -o pipefail
           ws=$(ls -d *.xcworkspace)
-          xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | tail -n 60
+          mkdir -p ../apps
+          [ "${{ matrix.suite }}" = open ] && modes=private || modes="closed test"
+          for mode in $modes; do
+            EXPO_PUBLIC_BILLING=$mode xcodebuild -workspace "$ws" -scheme "${ws%.xcworkspace}" -configuration Release -sdk iphonesimulator \
+              -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build | tail -n 60
+            cp -R "$(ls -d build/Build/Products/Release-iphonesimulator/*.app)" ../apps/$mode.app
+            [ $mode = closed ] && want=closed || want=open
+            bash ../scripts/check-closed.sh $want ../apps/$mode.app
+          done
       - name: Open the app on a simulator
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
@@ -115,14 +140,24 @@ jobs:
           echo "8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip" | shasum -a 256 -c
           unzip -q maestro.zip -d "$RUNNER_TEMP"
           pick() { xcrun simctl list devices available -j | python3 -c "import json,sys; n=[(d['name'],d['udid']) for v in json.load(sys.stdin)['devices'].values() for d in v]; print(([u for k,u in n if k.startswith('$1') and '$2' in k] or [u for k,u in n if k.startswith('$1')])[-1])"; }
+          export MAESTRO="$RUNNER_TEMP/maestro/bin/maestro"
           # These two have the screen sizes Apple asks for in store screenshots.
-          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPhone 'Pro Max')" .maestro/smoke.yaml || phone=failed
-          MAESTRO="$RUNNER_TEMP/maestro/bin/maestro" bash scripts/ios-smoke.sh "$(pick iPad 13-inch)" .maestro/tablet.yaml
-          [ -z "$phone" ] || { echo "The iPhone test failed, see above"; exit 1; }
+          phone=$(pick iPhone 'Pro Max') tablet=$(pick iPad 13-inch) failed=
+          if [ "${{ matrix.suite }}" = open ]; then
+            export APP=apps/private.app
+            bash scripts/ios-smoke.sh "$phone" .maestro/smoke.yaml || failed="$failed iPhone"
+            bash scripts/ios-smoke.sh "$tablet" .maestro/tablet.yaml || failed="$failed iPad"
+          else
+            for mode in closed test; do
+              bash scripts/ios-locked.sh "$phone" apps/$mode.app $mode iphone-$mode || failed="$failed iPhone-$mode"
+              bash scripts/ios-locked.sh "$tablet" apps/$mode.app $mode ipad-$mode || failed="$failed iPad-$mode"
+            done
+          fi
+          [ -z "$failed" ] || { echo "Failed:$failed, see above"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-smoke
+          name: ios-smoke-${{ matrix.suite }}
           path: |
             smoke
             tablet

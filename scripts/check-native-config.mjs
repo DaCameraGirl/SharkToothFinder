@@ -28,6 +28,8 @@ for (const name of [
   'READ_EXTERNAL_STORAGE',
   'WRITE_EXTERNAL_STORAGE',
   'SYSTEM_ALERT_WINDOW',
+  'USE_BIOMETRIC',
+  'USE_FINGERPRINT',
   'FOREGROUND_SERVICE',
   'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
 ]) {
@@ -42,12 +44,20 @@ for (const key of [
 }
 for (const key of [
   'NSMicrophoneUsageDescription',
+  'NSFaceIDUsageDescription',
   'NSLocationAlwaysUsageDescription',
   'NSLocationAlwaysAndWhenInUseUsageDescription',
 ]) {
   check(!plist[key], `iOS declares ${key}, which the app does not use`);
 }
 check(!plist.UIBackgroundModes?.length, `iOS declares background modes: ${plist.UIBackgroundModes}`);
+
+// Android backs up everything by default. Rules from a plugin can silently leave the finds out of the phone's own backup.
+const application = android.manifest.manifest.application[0].$;
+for (const key of ['android:fullBackupContent', 'android:dataExtractionRules']) {
+  check(!application[key], `Android has backup rules (${application[key]}) that may leave out the finds`);
+}
+check(application['android:allowBackup'] !== 'false', 'Android backup is off, so the finds are not in the backup of the phone');
 
 // A native module that is not registered closes the app at launch.
 for (const platform of ['android', 'ios']) {

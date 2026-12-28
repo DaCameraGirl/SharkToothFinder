@@ -1,0 +1,102 @@
+# Runs after forged memberships and two finds from version 1.0 were written into the app's storage.
+appId: com.dacameragirl.sharktoothfinder
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "My finds"
+    timeout: 60000
+- tapOn: "My finds"
+# The finds prove that the planted storage was read.
+- extendedWaitUntil:
+    visible: "2 finds on 1 day.*"
+    timeout: 20000
+- tapOn: "Scanner"
+- assertVisible: "Scanning needs a membership"
+- assertNotVisible: "Start Scan"
+- openLink: "sharktoothfinder://pro?tier=pro&EXPO_PUBLIC_BILLING=private"
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
+- waitForAnimationToEnd
+- tapOn: "Scanner"
+- extendedWaitUntil:
+    visible: "Scanning needs a membership"
+    timeout: 20000
+- assertNotVisible: "Start Scan"
+- takeScreenshot: smoke/${NAME}-after-attempts
+- tapOn: "Map"
+- scrollUntilVisible:
+    element: "Map tools"
+- tapOn: "Map tools"
+- scrollUntilVisible:
+    element: "Discovery maps are part of Pro"
+- tapOn: "Guide"
+- scrollUntilVisible:
+    element: "The reference library is part of Pro"
+    timeout: 60000
+- assertNotVisible: "Open the library"
+- tapOn: "My finds"
+- tapOn: "Compare two"
+- assertVisible: "Comparing needs a membership"
+- tapOn: "Compare two"
+- tapOn: "Insights"
+- extendedWaitUntil:
+    visible: "Insights are part of Pro"
+    timeout: 15000
+- tapOn: "Close"
+- tapOn: "Open Find 0.*"
+- extendedWaitUntil:
+    visible: "Edit find"
+    timeout: 15000
+- assertNotVisible: "Measure with a coin.*"
+- scrollUntilVisible:
+    element: "STF-0007"
+- scrollUntilVisible:
+    element: "Collector records are part of Pro"
+- takeScreenshot: smoke/${NAME}-find
+- scrollUntilVisible:
+    element: "Close"
+    direction: UP
+    timeout: 60000
+- tapOn: "Close"
+- tapOn:
+    text: "Add to favorites"
+    index: 0
+- extendedWaitUntil:
+    visible: "Remove from favorites"
+    timeout: 15000
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "My finds"
+    timeout: 60000
+- tapOn: "My finds"
+- extendedWaitUntil:
+    visible: "Remove from favorites"
+    timeout: 15000
+- tapOn: "Plans"
+- extendedWaitUntil:
+    visible: "What you get"
+    timeout: 20000
+- assertNotVisible: "Try Plus free.*"
+- assertNotVisible: "Get Plus.*"
+- takeScreenshot: smoke/${NAME}-plans
+- tapOn: "Close"
+# Last, because the share sheet covers the app.
+- tapOn: "Report and export"
+- scrollUntilVisible:
+    element: "PDF reports are part of Pro"
+- assertNotVisible: "Make the PDF"
+- scrollUntilVisible:
+    element: "Save a table \\(CSV\\)"
+- tapOn: "Save a table \\(CSV\\)"
+# An iPad shows the share sheet in a small window. Its text cannot be read from outside, only that it is open.
+# ios-locked.sh reads the file itself.
+- extendedWaitUntil:
+    visible: ".*shark-teeth-.*|dismiss popup"
+    timeout: 60000
+- takeScreenshot: smoke/${NAME}-export

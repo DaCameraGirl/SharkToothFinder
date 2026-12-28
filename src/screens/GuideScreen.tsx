@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Locked } from '@/components/Locked';
+import { Button } from '@/components/ui';
 import { COLLECTING_NOTES, GUIDE_SOURCES, GuideNote, SCANNING_TIPS, TOOTH_CLUES } from '@/data/guide';
 import { HELP_LINKS } from '@/data/links';
 import { MODEL_CARD } from '@/data/modelCard';
 import { FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
+import { CREATOR } from '@/services/exportData';
+import { paid } from '@/paid';
+import { useMembership } from '@/services/membership';
 import { COASTAL_THEME } from '@/theme/coastal';
 
 const Section: React.FC<{ title: string; notes: GuideNote[] }> = ({ title, notes }) => (
@@ -33,6 +38,25 @@ const Links: React.FC<{ items: ReadonlyArray<{ title: string; url: string }> }> 
   </>
 );
 
+const Library: React.FC = () => {
+  const { can } = useMembership();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.section}>
+      <Text style={styles.heading} accessibilityRole="header">Reference library</Text>
+      {can('library') && paid ? (
+        <>
+          <Text style={styles.body}>Diagrams, sizes, periods, places and look-alikes for each type of tooth, with sources.</Text>
+          <Button label="Open the library" kind="primary" onPress={() => setOpen(true)} />
+        </>
+      ) : (
+        <Locked feature="library" />
+      )}
+      {open && paid && can('library') ? <paid.LibraryModal onClose={() => setOpen(false)} /> : null}
+    </View>
+  );
+};
+
 export const GuideScreen: React.FC = () => (
   <ScrollView style={styles.container} contentContainerStyle={styles.content}>
     <Text style={styles.title} accessibilityRole="header">Guide</Text>
@@ -45,6 +69,8 @@ export const GuideScreen: React.FC = () => (
     </View>
     <Section title="Scanning" notes={SCANNING_TIPS} />
     <Section title="Is it a tooth?" notes={TOOTH_CLUES} />
+
+    <Library />
 
     <View style={styles.section}>
       <Text style={styles.heading} accessibilityRole="header">Teeth to compare</Text>
@@ -73,6 +99,7 @@ export const GuideScreen: React.FC = () => (
       <Text style={styles.heading} accessibilityRole="header">Privacy and help</Text>
       <Links items={Object.values(HELP_LINKS)} />
       <Text style={styles.small}>Links open in your browser and need a signal. Detector version {MODEL_CARD.version}.</Text>
+      <Text style={styles.small}>{CREATOR}</Text>
     </View>
   </ScrollView>
 );

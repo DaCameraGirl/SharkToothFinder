@@ -14,7 +14,9 @@ No store account is needed. Android 7 or newer.
 4. Play Protect may warn that it does not know the developer. That is expected for a test file. Install only if the file came from step 1.
 5. Open Shark Tooth Finder and tap Got it.
 
-Angela also has a copy outside this repository, with its checksum. GitHub deletes its copy on January 10, 2027. A new one comes from any "Native test builds" run. The file is signed with a public test key, so
+Angela also has a copy outside this repository, with its checksum. GitHub deletes its copy on January 10, 2027. Open test apps of 1.1 are not on GitHub, because the repository is public.
+Angela has one in `SharkToothFinder-release\1.1.0\private-test-not-for-sharing`, from commit d8ba07a. Lines 12a to 12e need that one.
+The file is signed with a public test key, so
 it must be uninstalled before a store version goes on. Uninstalling deletes the finds, so make a backup first.
 
 ## Install on iPhone or iPad
@@ -47,6 +49,11 @@ Write pass, fail or not tried beside each line, with the phone model and system 
 | 10 | Turn on Save location with finds, then save, with airplane mode off and then on | Location is asked for only now. Saving always finishes within about 15 seconds |
 | 11 | During a scan, lock the phone, then unlock it. Do it again with a phone call | Scanning goes on, or can be started again |
 | 12 | Photograph a tooth beside a US coin, save it, and measure it | The length is close to a ruler. Write both numbers down |
+| 12a | Open the find, Analyze. Drag every point, use the arrows, then compare height and width with a ruler or calipers | Dragging does not scroll the page. Write all numbers down |
+| 12b | Identify a tooth you already know | The right type is among those named, or the app says it cannot tell. Write down which |
+| 12c | Collector record: add a number, category and two photos. Save, close the app fully, open it | Everything is still there |
+| 12d | Report and export, Make the PDF, Exact places on, with one protected find | The PDF opens, is easy to read, and the protected place is missing |
+| 12e | Airplane mode: open the library, a tooth type, back to all types, and a find's record | All open, and the library never closes by itself |
 | 13 | My finds, Backup, Make a backup. Restore it, on another phone if possible | All finds and photos come back |
 | 14 | Set the phone to its largest text | All buttons can still be read and reached |
 | 15 | Try the screen reader (TalkBack or VoiceOver) on the Scanner and My finds | Buttons are read out with names that make sense |

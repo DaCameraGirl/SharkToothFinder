@@ -1,14 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { CompareModal } from '@/components/CompareModal';
+import { ExportModal } from '@/components/ExportModal';
+import { FilterBar } from '@/components/FilterBar';
 import { FindEditor } from '@/components/FindEditor';
+import { Locked } from '@/components/Locked';
+import { Page } from '@/components/Page';
 import { Button, Chip, Field } from '@/components/ui';
 import { BackupError } from '@/services/backupFormat';
 import { createBackup, restoreBackup } from '@/services/backupService';
 import { CollectionQuery, collectionStats, DEFAULT_QUERY, findDay, queryCollection, SortKey } from '@/services/collectionQuery';
+import { useMembership } from '@/services/membership';
 import { resolvePhotoUri } from '@/services/photoStore';
-import { readImageFrame } from '@/services/pixelReader';
-import { groupSimilar, photoFingerprint } from '@/services/similarPhotos';
+import { paid } from '@/paid';
+import { typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
 
@@ -28,23 +32,7 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 
 /** Older versions saved a guess as the species, so an unconfirmed one is never shown as fact. */
 function speciesLine(entry: CollectionEntry): string {
-  return entry.speciesId && !entry.verifiedByUser ? `Not confirmed, compare with ${entry.speciesName}` : entry.speciesName;
-}
-
-/** Reads the photos one at a time, because each one is decoded in memory. */
-async function findRepeats(entries: CollectionEntry[]): Promise<{ groups: string[][]; unread: number }> {
-  const prints = [];
-  let unread = 0;
-  for (const e of entries) {
-    const uri = resolvePhotoUri(e.photoUri);
-    try {
-      if (!uri) throw new Error('No photo');
-      prints.push({ id: e.id, print: photoFingerprint(await readImageFrame(uri, 48)) });
-    } catch {
-      unread += 1;
-    }
-  }
-  return { groups: groupSimilar(prints), unread };
+  return entry.speciesId && !entry.verifiedByUser ? `Not confirmed, compare with ${entry.speciesName}` : entry.verifiedByUser ? typeName(entry) : entry.speciesName;
 }
 
 const finds = (n: number) => (n === 1 ? '1 find' : `${n} finds`);
@@ -57,6 +45,11 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
   const [picked, setPicked] = useState<string[] | null>(null);
   const [repeats, setRepeats] = useState<{ groups: string[][]; unread: number } | 'working' | null>(null);
 
+  const { can } = useMembership();
+  const [page, setPage] = useState<'insights' | 'export' | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [lockedCompare, setLockedCompare] = useState(false);
+
   const similar = useMemo(() => (repeats && repeats !== 'working' ? repeats.groups.flat() : []), [repeats]);
   const shown = useMemo(() => {
     if (!similar.length) return queryCollection(entries, query);
@@ -68,8 +61,9 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
   const pick = (id: string) =>
     setPicked((now) => (now?.includes(id) ? now.filter((x) => x !== id) : [...(now ?? []), id].slice(-2)));
   const lookForRepeats = async () => {
+    if (!paid || !can('compare')) return setLockedCompare(!lockedCompare);
     setRepeats('working');
-    setRepeats(await findRepeats(entries));
+    setRepeats(await paid.findRepeats(entries));
   };
   const change = (part: Partial<CollectionQuery>) => setQuery((q) => ({ ...q, ...part }));
 
@@ -88,6 +82,12 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
               </Text>
               <Button label={backupOpen ? 'Hide backup' : 'Backup'} onPress={() => setBackupOpen(!backupOpen)} />
             </View>
+            {entries.length > 0 ? (
+              <View style={styles.row}>
+                <Button label="Insights" onPress={() => setPage('insights')} />
+                <Button label="Report and export" onPress={() => setPage('export')} />
+              </View>
+            ) : null}
             <Text style={styles.stats}>
               {finds(stats.total)}
               {stats.total > 0
@@ -112,12 +112,15 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
                   {SORTS.map((s) => (
                     <Chip key={s.key} label={s.label} selected={query.sort === s.key} onPress={() => change({ sort: s.key })} />
                   ))}
+                  <Chip label="Filters" selected={filtersOpen} onPress={() => setFiltersOpen(!filtersOpen)} />
                 </View>
+                {filtersOpen ? <FilterBar entries={entries} query={query} onChange={change} /> : null}
+                {shown.length !== entries.length ? <Text style={styles.stats}>{finds(shown.length)} shown. Report and export uses these.</Text> : null}
               </>
             ) : null}
             {entries.length > 1 ? (
               <View style={styles.row}>
-                <Chip label="Compare two" selected={picked !== null} onPress={() => setPicked(picked ? null : [])} />
+                <Chip label="Compare two" selected={picked !== null} onPress={() => (can('compare') ? setPicked(picked ? null : []) : setLockedCompare(!lockedCompare))} />
                 <Chip
                   label="Look for repeats"
                   selected={repeats !== null}
@@ -125,6 +128,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
                 />
               </View>
             ) : null}
+            {lockedCompare && !can('compare') ? <Locked feature="compare" /> : null}
             {picked !== null ? <Text style={styles.stats}>Tap two finds to see them side by side.</Text> : null}
             {repeats ? (
               <Text style={styles.stats} accessibilityLiveRegion="polite">
@@ -145,7 +149,7 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
             <Text style={styles.emptyBody}>
               {entries.length === 0
                 ? 'Scan the sand or open a photo, tap a box, then save it here.'
-                : 'Try another word, or turn Favorites off.'}
+                : 'Try another word, or turn Favorites and filters off.'}
             </Text>
           </View>
         }
@@ -158,21 +162,33 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
           />
         )}
       />
-      {pair.length === 2 ? (
-        <CompareModal pair={[pair[0]!, pair[1]!]} onClose={() => setPicked([])} />
+      {paid && can('compare') && pair.length === 2 ? (
+        <paid.CompareModal pair={[pair[0]!, pair[1]!]} onClose={() => setPicked([])} />
       ) : null}
       {editing ? (
         <FindEditor
           key={editing.id}
           entry={editing}
+          entries={entries}
           onSave={onSaveEntry}
           onDelete={onDeleteEntry}
           onClose={() => setEditingId(null)}
         />
       ) : null}
+      {page === 'insights' ? <InsightsPage entries={entries} onClose={() => setPage(null)} /> : null}
+      {page === 'export' ? <ExportModal entries={shown} onClose={() => setPage(null)} /> : null}
     </View>
   );
 };
+
+const InsightsPage: React.FC<{ entries: CollectionEntry[]; onClose: () => void }> = (props) =>
+  useMembership().can('insights') && paid ? (
+    <paid.InsightsModal {...props} />
+  ) : (
+    <Page title="Insights" onClose={props.onClose}>
+      <Locked feature="insights" />
+    </Page>
+  );
 
 const FindCard: React.FC<{ entry: CollectionEntry; picked?: boolean; onOpen: () => void; onToggleFavorite: () => void }> = ({
   entry,
@@ -268,7 +284,7 @@ const BackupPanel: React.FC<{ entries: CollectionEntry[]; onRestored: (entries: 
         <Text style={styles.panelText}>Include exact locations</Text>
         <Switch value={withLocation} onValueChange={setWithLocation} accessibilityLabel="Include exact locations" />
       </View>
-      <Text style={styles.meta}>Leave this off if anyone else might see the file.</Text>
+      <Text style={styles.meta}>Leave this off if anyone else might see the file. When it is on, protected places are included too, so nothing is lost when you restore.</Text>
       <View style={styles.row}>
         <Button label="Make a backup" kind="primary" disabled={busy || entries.length === 0} onPress={() => void save()} />
         <Button label="Restore a backup" disabled={busy} onPress={() => void restore()} />

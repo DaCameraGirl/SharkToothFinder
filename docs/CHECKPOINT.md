@@ -1,6 +1,65 @@
 # Checkpoint
 
-Updated 2026-12-27. Not in any store. Never run on a real phone.
+Updated 2026-12-28. Not in any store. Never run on a real phone.
+
+## Version 1.1.0, merged December 28, 2026, not in any store
+
+Plus and Pro, from pull request 14. 1.0.0 and its packages stay as they are. Plan, parts and review:
+`plans/2026-12-27-plus-and-pro.md`. Sources for the fossil library: `FOSSIL_SOURCES.md`. Purchases stay off, nothing is submitted, and the website
+text is written but not deployed.
+
+- **Plus and Pro are locked in everything public** (Angela, December 28, 2026). A build without a setting has no paid tools, no library and
+  no detector in it. How it works, and what it does not cover: `BILLING_SETUP.md`. Purchases stay off.
+- Not checked by an expert: the identification rules and the library. Not checked with calipers: measuring from points.
+- Phones now keep finds in a file and remove the 1.0 storage entry after the first save. Going back to 1.0 on the same phone needs a backup
+  file. Finds with Pro records make a version 2 backup, which 1.0 cannot read.
+- The update from 1.0 was tested by writing two finds in the 1.0 format into the storage of the installed 1.1 app. They opened, could be
+  changed and exported. Installing 1.1 over a real 1.0 app was not tried.
+- 28 new detector photos: 10 of 17 teeth found. Teeth that fill the picture are usually missed. See `DETECTOR_ACCEPTANCE.md`.
+
+- **Merging publishes the web app.** Every push to `main` puts the closed web build on GitHub Pages. `ml/test_public_browser.py` must pass first.
+- Lost tap, open: twice a tap on a marked tooth did nothing, on the iPad in run 52171753098 and on the iPhone in run 52206638701. The
+  phone's log shows that the touch reached the app. An experiment repeated the first tap after a photo on an iPhone simulator: 25 of 25
+  opened the closer look in run 52217946962, and 25 of 25 with an overloaded Mac in run 52224370924. The cause was not found and nothing
+  was changed for it, so watch for it on a real phone.
+- iPhone PDF, watch: in runs 52202509420 and 52206638701 the PDF did not finish, because Apple's web process stopped answering. It worked
+  three times of three alone (run 52230923895) and in the full test (run 52235321903). A slow simulator is suspected, not proven. The app
+  now gives up after three minutes with a message. That message has a unit test for its timer, but was not seen on a phone.
+
+Test runs of 1.1. All are simulators or emulators, none is a real phone:
+
+| Run | Commit | Android emulator | iPhone simulator | iPad simulator |
+|---|---|---|---|---|
+| 52197862182 | b066591 | Passed | Failed, test script | Passed |
+| 52206638701 | 4d6debf | Passed | **Failed**, lost tap, then PDF in the second try | Passed |
+| 52235321903 | d8ba07a | Passed | Passed | Passed |
+
+From December 28 on, each run tests three builds: private (everything open), closed (what is public) and test (memberships enforced).
+The closed and test builds get two finds from 1.0 and forged memberships written into their storage, and a made-up link.
+
+| Run | Commit | Build | Android emulator | iPhone simulator | iPad simulator |
+|---|---|---|---|---|---|
+| 52300261402 | 4cf5ec0 | private | Passed | Passed | Passed |
+| 52300261402 | 4cf5ec0 | closed | Passed | Passed | Locked, finds open. Last step failed, see below |
+| 52300261402 | 4cf5ec0 | test | Passed | Passed | Locked, finds open. Last step failed, see below |
+
+**iPad, one check open.** The last step looks for the exported table in the share window. The picture shows the window with the file in it, but
+an iPad does not let a test read its text. The test was corrected in 0c406fb, reads the CSV file itself now, and has not passed yet. App code
+did not change. Angela asked for the merge before it finished. The "Native test builds" run of the merge on `main` repeats it.
+GitHub often has no Mac free. Such a job ends as "cancelled" with no steps after 15 minutes: `gh run rerun <run> --failed`.
+
+Limits of these tests: simulator builds are unsigned, so the iPhone keychain was not tested. No real store has confirmed or restored a purchase.
+
+**Review of the lock** (billing, stored data and CI): an automated review of 6985f84 to 6ba4b79 on December 28. It found three faults, all
+fixed in 3a95d89: finds left out of Android's own backup, a free edit refused after restoring a damaged record, and a sandbox profile the
+stores do not accept. No person has reviewed it.
+
+**Packages for 1.1.0**: none that may be published. The ones built from d8ba07a are open, so they were deleted from GitHub. Angela has them in a
+private folder. Closed ones still have to be built: bring `ci/release-1.1.0` up to `main` and push it, see `RELEASE.md`.
+
+The web checks for d8ba07a passed too (run 52235321907). The iPhone and iPad pictures of run 52235321903 were looked at.
+
+The rest of this page describes 1.0.0.
 
 ## Done
 
@@ -43,6 +102,7 @@ screenshots of the run before it (52159788431, same app code) were looked at. La
 | 52168565663 | b634d7b | Passed | Not run, GitHub had no Mac free | Not run |
 | 52169983970 | 72702ad | Passed | Not run, GitHub had no Mac free | Not run |
 | 52171753098 | 3d6a557 | Passed | Passed | **Failed**, see below |
+| 52177880197 | 29d855f | Passed | Passed | Passed |
 
 **iPad failure, open.** The tooth was marked, but one tap on the mark did not open the closer look within 15 seconds. The app code is the
 same as in the run that passed. The log shows the tap reached the app and lasted 0.63 seconds instead of 0.12, on a slow simulator. The
@@ -50,7 +110,7 @@ mark never turned amber, so the app did not register the choice. The cause is no
 The later steps (save, list, map, guide) did not run on iPad in that run.
 
 **Packages for 1.0.0**: built from b634d7b, unsigned, checksums verified after download. File names, SHA-256, detector and website release
-are in `release-manifest.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
+are in `release-manifest-1.0.0.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
 
 Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
 The purchase screens and rules were tested in a browser against a pretend store only.

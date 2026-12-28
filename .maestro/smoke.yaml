@@ -15,6 +15,26 @@ appId: com.dacameragirl.sharktoothfinder
 # Simulators have no camera, so detection is proved with a photo of a tooth.
 # The workflow puts ml/fixtures/tooth-on-sand.jpg in the photo library first.
 - tapOn: "Photo"
+# Apple's picker can stay on "Loading..." on a new, busy simulator. Then it is closed and opened again.
+- repeat:
+    times: 3
+    while:
+      notVisible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+    commands:
+      - extendedWaitUntil:
+          visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+          timeout: 120000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Loading.*"
+          commands:
+            - tapOn: "Cancel"
+            - waitForAnimationToEnd
+            - tapOn: "Photo"
+- extendedWaitUntil:
+    visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+    timeout: 120000
 - waitForAnimationToEnd
 - tapOn:
     # Only the photo added today is dated without a year. The end matters: the whole grid is labeled
@@ -112,11 +132,172 @@ appId: com.dacameragirl.sharktoothfinder
 - waitForAnimationToEnd
 - takeScreenshot: smoke/compare
 - tapOn: "Close"
+- tapOn: "Compare two"
+- tapOn: "Look for repeats"
+# Pro tools: points on a photo, identification, record, then everything must be there after a restart.
+- tapOn:
+    text: "Open Find from.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Edit find"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Analyze"
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
+- tapOn: "Analyze"
+- extendedWaitUntil:
+    visible: "Tap: Coin, one edge."
+    timeout: 20000
+- waitForAnimationToEnd
+# The photo fills the upper part of the screen, from about 15% to 55%.
+- tapOn:
+    point: "35%,50%"
+- tapOn:
+    point: "55%,50%"
+- tapOn:
+    point: "50%,20%"
+- tapOn:
+    point: "38%,32%"
+- tapOn:
+    point: "62%,32%"
+- tapOn:
+    point: "36%,42%"
+- tapOn:
+    point: "64%,42%"
+- takeScreenshot: smoke/analyze
+# The photo at the top stays in place, so the swipe has to start below it. On the photo it would drag a point.
+- repeat:
+    times: 15
+    while:
+      notVisible: "Keep this measurement"
+    commands:
+      - swipe:
+          start: "50%,88%"
+          end: "50%,64%"
+- swipe:
+    start: "50%,88%"
+    end: "50%,64%"
+- assertVisible: "Keep this measurement"
+- takeScreenshot: smoke/analyze-result
+- tapOn: "Keep this measurement"
+- extendedWaitUntil:
+    visible: "Identify"
+    timeout: 15000
+# The buttons can sit in the strip around the home bar, where the page is cut off and takes no taps.
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
+- tapOn: "Identify"
+- extendedWaitUntil:
+    visible: "Is there a glossy crown.*"
+    timeout: 15000
+- takeScreenshot: smoke/identify
+# The photo at the top stays in place, so the swipe has to start below it. On the photo it would drag a point.
+- repeat:
+    times: 15
+    while:
+      notVisible: "Keep in history"
+    commands:
+      - swipe:
+          start: "50%,88%"
+          end: "50%,64%"
+- swipe:
+    start: "50%,88%"
+    end: "50%,64%"
+- assertVisible: "Keep in history"
+- tapOn: "Keep in history"
+- extendedWaitUntil:
+    visible: "Collector record"
+    timeout: 15000
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
+- tapOn: "Collector record"
+- extendedWaitUntil:
+    visible: "Use STF-0001"
+    timeout: 15000
+- tapOn: "Use STF-0001"
+- takeScreenshot: smoke/record
+- scrollUntilVisible:
+    element: "Keep this record"
+    timeout: 60000
+- tapOn: "Keep this record"
+- scrollUntilVisible:
+    element: "Save changes"
+    timeout: 60000
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
+- tapOn: "Save changes"
+- extendedWaitUntil:
+    visible: "Insights"
+    timeout: 15000
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "My finds"
+    timeout: 60000
+- tapOn: "My finds"
+# "Search" is also the word above the box, and a tap there does nothing.
+- tapOn: "Name, notes or tag"
+- inputText: "STF-0001"
+- extendedWaitUntil:
+    visible: "1 find shown.*"
+    timeout: 15000
+- hideKeyboard
+- tapOn: "Insights"
+- extendedWaitUntil:
+    visible: "Finds per month"
+    timeout: 15000
+- takeScreenshot: smoke/insights
+- tapOn: "Close"
 - tapOn: "Map"
 - assertVisible: "Where I found them"
 - tapOn: "Guide"
 - takeScreenshot: smoke/guide
 - scrollUntilVisible:
+    element: "Open the library"
+- tapOn: "Open the library"
+- extendedWaitUntil:
+    visible: "Works without a signal.*"
+    timeout: 15000
+- takeScreenshot: smoke/library
+# Opening a type and going back must stay in the same window.
+- tapOn: "Megalodon\\. .*"
+- extendedWaitUntil:
+    visible: "What to look for"
+    timeout: 15000
+- takeScreenshot: smoke/library-type
+- tapOn: "All tooth types"
+- extendedWaitUntil:
+    visible: "Works without a signal.*"
+    timeout: 15000
+- tapOn: "Close"
+- scrollUntilVisible:
     element: "Privacy policy"
     timeout: 60000
 - takeScreenshot: smoke/help
+# The PDF is made by the phone and offered in its share sheet. This is last, because the sheet covers the app.
+- tapOn: "Plans"
+- extendedWaitUntil:
+    visible: ".*nothing is for sale.*"
+    timeout: 15000
+- takeScreenshot: smoke/plans
+- tapOn: "Close"
+- tapOn: "My finds"
+- tapOn: "Report and export"
+- scrollUntilVisible:
+    element: "Make the PDF"
+- tapOn: "Make the PDF"
+# In run 52202509420 the simulator needed 65 seconds only to start Apple's web engine, which draws the PDF.
+- extendedWaitUntil:
+    visible: ".*shark-tooth-report.*"
+    timeout: 240000
+- takeScreenshot: smoke/pdf

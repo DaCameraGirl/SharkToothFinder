@@ -1,16 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
+import { Locked } from '@/components/Locked';
 import { Button, Chip } from '@/components/ui';
-import { DEFAULT_QUERY, findDay, localDay, queryCollection } from '@/services/collectionQuery';
-import { layoutMap, roughPlace } from '@/services/mapProjection';
+import { CollectionQuery, DEFAULT_QUERY, findDay, localDay, queryCollection } from '@/services/collectionQuery';
+import { useMembership } from '@/services/membership';
+import { paid } from '@/paid';
+import { roughPlace } from '@/services/mapProjection';
+import { layoutSpots, Spot } from '@/services/mapView';
 import { findPosition } from '@/services/position';
+import { categoryName, NO_CATEGORY, NOT_IDENTIFIED, typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
 
 const W = 340;
 const H = 300;
-const HERE = 'here';
 const PERIODS = [
   { label: 'All time', days: null },
   { label: 'Last 7 days', days: 7 },
@@ -23,23 +27,37 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
   const [days, setDays] = useState<number | null>(null);
   const [exact, setExact] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { can } = useMembership();
+  /** The paid map tools, or null without them. */
+  const pro = can('maps') ? paid : null;
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState<CollectionQuery>(DEFAULT_QUERY);
+  const [grouped, setGrouped] = useState(true);
+  const [colorBy, setColorBy] = useState<'none' | 'type' | 'category'>('none');
+  /** Ids of a group that was opened to look closer. */
+  const [inside, setInside] = useState<string[] | null>(null);
   const [here, setHere] = useState<{ latitude: number; longitude: number } | null>(null);
   const [message, setMessage] = useState('');
 
   const shown = useMemo(() => {
     const from = days === null ? null : new Date(Date.now() - (days - 1) * 86_400_000).toISOString();
-    return queryCollection(entries, { ...DEFAULT_QUERY, from: from && localDay(from) }).filter((e) => e.location !== null);
-  }, [entries, days]);
-  const layout = useMemo(
-    () =>
-      layoutMap(
-        [...shown.map((e) => ({ id: e.id, ...e.location! })), ...(here ? [{ id: HERE, ...here }] : [])],
-        W,
-        H
-      ),
-    [shown, here]
+    const own = pro ? query : DEFAULT_QUERY;
+    const recent = from && localDay(from);
+    return queryCollection(entries, { ...own, from: [own.from, recent].reduce((a, b) => (a && b ? (a > b ? a : b) : (a ?? b)), null) ?? null }).filter(
+      (e) => e.location !== null && (!pro || !inside || inside.includes(e.id))
+    );
+  }, [entries, days, pro, query, inside]);
+  const layout = useMemo(() => layoutSpots(shown, inside ? null : here, W, H, pro && grouped ? pro.clusterFinds : null), [shown, here, inside, pro, grouped]);
+  const colors = useMemo(
+    () => (!pro || colorBy === 'none' ? null : colorBy === 'type' ? pro.mapColors(entries, typeName, NOT_IDENTIFIED) : pro.mapColors(entries, categoryName, NO_CATEGORY)),
+    [entries, pro, colorBy]
   );
-  const selected = shown.find((e) => e.id === selectedId) ?? null;
+  const colorOf = (s: Spot) => {
+    if (!colors) return COASTAL_THEME.colors.amber;
+    const kinds = new Set(s.entries.map(colors.indexOf));
+    return COASTAL_THEME.mapGroups[kinds.size === 1 ? [...kinds][0]! : 3]!;
+  };
+  const spot = layout?.spots.find((s) => s.id === selectedId) ?? null;
 
   const locate = async () => {
     setMessage('Looking for your position...');
@@ -72,18 +90,31 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
         <View style={styles.map}>
           <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`}>
             <Rect width={W} height={H} fill={COASTAL_THEME.colors.slate} />
-            {layout.points.map((p) => (
-              <Circle
-                key={p.id}
-                cx={p.x}
-                cy={p.y}
-                r={p.id === selectedId ? 11 : 8}
-                fill={p.id === HERE ? COASTAL_THEME.colors.seafoam : COASTAL_THEME.colors.amber}
-                stroke={COASTAL_THEME.colors.textPrimary}
-                strokeWidth={p.id === selectedId ? 3 : 1.5}
-                onPress={p.id === HERE ? undefined : () => setSelectedId(p.id)}
-              />
-            ))}
+            {layout.spots.map((s) => {
+              const many = s.entries.length > 1;
+              const r = (many ? 13 : 8) + (s.id === selectedId ? 3 : 0);
+              return (
+                <React.Fragment key={s.id}>
+                  <Circle
+                    cx={s.x}
+                    cy={s.y}
+                    r={r}
+                    fill={colorOf(s)}
+                    stroke={s.id === selectedId ? COASTAL_THEME.colors.textPrimary : COASTAL_THEME.colors.slate}
+                    strokeWidth={s.id === selectedId ? 3 : 2}
+                    onPress={() => setSelectedId(s.id)}
+                  />
+                  {many ? (
+                    <SvgText x={s.x} y={s.y + 4.5} fill={COASTAL_THEME.colors.abyss} fontSize={13} fontWeight="800" textAnchor="middle" onPress={() => setSelectedId(s.id)}>
+                      {s.entries.length}
+                    </SvgText>
+                  ) : null}
+                </React.Fragment>
+              );
+            })}
+            {layout.here ? (
+              <Circle cx={layout.here.x} cy={layout.here.y} r={8} fill={COASTAL_THEME.colors.seafoam} stroke={COASTAL_THEME.colors.textPrimary} strokeWidth={1.5} />
+            ) : null}
             <Line x1={14} y1={H - 14} x2={14 + layout.scale.length} y2={H - 14} stroke={COASTAL_THEME.colors.sand} strokeWidth={3} />
             <SvgText x={14} y={H - 22} fill={COASTAL_THEME.colors.sand} fontSize={13} fontWeight="700">
               {layout.scale.meters >= 1000 ? `${layout.scale.meters / 1000} km` : `${layout.scale.meters} m`}
@@ -92,24 +123,42 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
         </View>
       ) : (
         <Text style={styles.empty}>
-          No finds with a location{days === null ? '' : ' in this period'}. To add one, turn on "Save location with finds"
+          {shown.length === 0 && entries.some((e) => e.location) ? 'No finds with a location match.' : 'No finds with a location.'} To add one, turn on "Save location with finds"
           under Tune in the scanner before you save.
         </Text>
       )}
 
+      {layout && colors ? (
+        <View style={styles.row}>
+          {[...colors.names, 'Other, unknown or mixed'].map((name, i) => (
+            <View key={name} style={styles.legend}>
+              <View style={[styles.dot, { backgroundColor: COASTAL_THEME.mapGroups[name.startsWith('Other, ') ? 3 : i] }]} />
+              <Text style={styles.body}>{name}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {inside ? <Button label="Back to the whole map" onPress={() => (setInside(null), setSelectedId(null))} /> : null}
+
       <View style={styles.row}>
+        <Button label={open ? 'Hide map tools' : 'Map tools'} onPress={() => setOpen(!open)} />
         <Button label="Show my position" onPress={() => void locate()} />
         {shown.length > 0 ? (
           <Button label={exact ? 'Hide exact places' : 'Show exact places'} onPress={() => setExact(!exact)} />
         ) : null}
       </View>
+      {open && !pro ? <Locked feature="maps" /> : null}
+      {open && pro ? (
+        <pro.MapTools entries={entries} query={query} onQuery={setQuery} grouped={grouped} onGrouped={setGrouped} colorBy={colorBy} onColorBy={setColorBy} />
+      ) : null}
       {message ? (
         <Text style={styles.body} accessibilityLiveRegion="polite">
           {message}
         </Text>
       ) : null}
 
-      {(selected ? [selected] : shown).map((e) => (
+      {spot && spot.entries.length > 1 ? <Button label={`Look closer at these ${spot.entries.length} finds`} onPress={() => (setInside(spot.entries.map((e) => e.id)), setSelectedId(null))} /> : null}
+      {(spot?.entries ?? shown).map((e) => (
         <View key={e.id} style={styles.card}>
           <Text style={styles.cardTitle}>{e.title}</Text>
           <Text style={styles.meta}>
@@ -117,10 +166,11 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
             {exact
               ? `${e.location!.latitude.toFixed(5)}, ${e.location!.longitude.toFixed(5)}`
               : roughPlace(e.location!.latitude, e.location!.longitude)}
+            {e.specimen?.placeProtected ? '. Protected, stays out of reports and exports' : ''}
           </Text>
         </View>
       ))}
-      {selected ? <Button label="Show all finds" onPress={() => setSelectedId(null)} /> : null}
+      {spot ? <Button label="Show all finds" onPress={() => setSelectedId(null)} /> : null}
     </ScrollView>
   );
 };
@@ -134,6 +184,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   map: { width: '100%', maxWidth: 560, aspectRatio: W / H, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.border },
   empty: { color: C.textPrimary, fontSize: 15, lineHeight: 22, padding: 20, borderRadius: 14, backgroundColor: C.slate },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 12, height: 12, borderRadius: 6 },
   card: { padding: 12, borderRadius: 12, backgroundColor: C.slate, borderWidth: 1, borderColor: C.border, gap: 2 },
   cardTitle: { color: C.textPrimary, fontSize: 16, fontWeight: '700' },
   meta: { color: C.textSecondary, fontSize: 14 },
