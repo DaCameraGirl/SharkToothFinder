@@ -166,6 +166,11 @@ appId: com.dacameragirl.sharktoothfinder
 - extendedWaitUntil:
     visible: "Identify"
     timeout: 15000
+# The buttons can sit in the strip around the home bar, where the page is cut off and takes no taps.
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
 - tapOn: "Identify"
 - extendedWaitUntil:
     visible: "Is there a glossy crown.*"
@@ -188,6 +193,10 @@ appId: com.dacameragirl.sharktoothfinder
 - extendedWaitUntil:
     visible: "Collector record"
     timeout: 15000
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
 - tapOn: "Collector record"
 - extendedWaitUntil:
     visible: "Use STF-0001"
