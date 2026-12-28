@@ -6,7 +6,7 @@ Text for the stores. Nothing is published yet.
 
 **Not ready to publish.** Store text waits for the sandbox tests in `BILLING_SETUP.md`. For testers:
 
-> Everything is open in this version, and nothing is for sale. New: measure height, widths and angles from points you can move. Answer
+> Private test version. Everything is open, and nothing is for sale. New: measure height, widths and angles from points you can move. Answer
 > questions about a tooth and compare it with a library that names its sources. Keep collection numbers, condition, geology, more photos and
 > a history. Filter finds, group them on the map, see figures about your collection, and make a PDF report or a table. A place you protect
 > stays out of reports and exports.

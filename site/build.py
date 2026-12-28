@@ -141,8 +141,8 @@ SUPPORT = f'''
 <p>On the old phone, open My finds, tap Backup, then Make a backup. Save the file somewhere you can reach from the new phone, then tap Restore a backup there.</p>
 <h2>The camera stays black</h2>
 <p>Close other apps that use the camera. If you said no to camera access before, the scanner shows a button that opens your settings.</p>
-<h2>Reading a photo on a Windows computer</h2>
-<p>There is no Windows program. Open the <a href="{WEB_APP}">web test version</a> in Edge or Chrome and choose Install from the address bar or the browser menu. After the first visit it also works offline. Finds saved there stay in that browser, separate from your phone.</p>
+<h2>My finds are in the web version</h2>
+<p>Finds you saved in the <a href="{WEB_APP}">web version</a> are still there, in the same browser. You can open, edit, export and back them up. Scanning and the other Plus and Pro tools are locked there, because memberships are not on sale yet.</p>
 <h2>Something else</h2>
 <p><a href="{ISSUES}">Report a problem</a> on our project page. That page is public, so do not post locations or private photos.</p>
 </div></div>'''

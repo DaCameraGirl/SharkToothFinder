@@ -25,26 +25,34 @@ There is no lifetime purchase and no permanent free scanning.
 | Open, edit, export (table and data file), back up, restore and delete saved finds | Yes | Yes | Yes |
 | Read records, measurements and history made with Pro | Yes | Yes | Yes |
 | Guide, plans, terms, privacy, help, plain map | Yes | Yes | Yes |
-| Scan, save new finds, measure with a coin, compare | | Yes | Yes |
+| Scan, save new finds, measure with a coin, compare, look for repeats | | Yes | Yes |
 | Identify, analyze, records, library, map tools, insights, PDF | | | Yes |
 
 The rules are in `src/services/entitlement.ts`.
 
 ## Build modes
 
-| `EXPO_PUBLIC_BILLING` | Store | Access |
-|---|---|---|
-| not set or `preview` | None | Everything is open, and the app says that nothing is for sale |
-| `test` | Web: a pretend store. Phones: the store's sandbox | Enforced |
+| `EXPO_PUBLIC_BILLING` | Store | Access | Where it may go |
+|---|---|---|---|
+| not set, or anything else | None | **Closed.** Paid tools are locked, and left out of the build | GitHub Pages, release candidates |
+| `test` | Web: a pretend store. Phones: the store's sandbox | Enforced | CI, TestFlight and Google's internal testing |
+| `private` | None | Everything is open | Our own machines and phones, CI. Never uploaded |
 
-**Decision needed before a public release:** a preview build gives every feature away. 1.1 should not go to a store publicly until sales can be
-switched on, or Angela decides to give it away for a time.
+A missing or misspelled setting locks. For local work, start the app with `EXPO_PUBLIC_BILLING=private npm start`.
+
+**Why the paid tools are left out of the public web build:** a web page runs on the visitor's computer, so a check in it can be edited away. Code
+and files that are not there cannot be switched on. The same goes for closed phone builds.
+
+**What this does not cover:** this repository is public, so anyone who can build software can read the code and build an open version. Only making
+the repository private would change that, and it is Angela's decision. GitHub Pages for a private repository needs a paid GitHub plan.
 
 ## How it behaves
 
 - Prices, trial length and eligibility always come from the store. Renewal terms stand beside each button.
 - A purchase counts only when verified: by Apple's signed transactions on iPhone, by Google's signature on Android. Android needs
   `EXPO_PUBLIC_PLAY_LICENSE_KEY` from the Play Console. Without it, no Google purchase is trusted.
+- The last answer of the store is kept in the iPhone keychain or Android keystore, never in ordinary app storage. A membership written into ordinary storage is ignored.
+- The last check stands before saving: a new find, a record or a measurement is refused without the membership for it, whatever the screen showed.
 - Refunded, revoked, pending, expired and repeated transactions do not count.
 - Upgrade: at once, with credit for unused time. Downgrade: at the end of the paid time. Month to year and back: at once.
 - No signal: the last answer counts up to 7 days past the end date. Google gives the app no end date, so there it counts 30 days.
@@ -61,7 +69,7 @@ recommend a server for this. It costs money and holds purchase data, so it is An
 
 1. Owner: paid app agreements, tax and bank details complete in both existing accounts (`STORE_ACCOUNTS.md`).
 2. Owner approves creating the four products.
-3. Build with `EXPO_PUBLIC_BILLING=test`, signed, and work through the list below in TestFlight and Google's internal testing. No money moves.
+3. Build with `EXPO_PUBLIC_BILLING=test` (profile `sandbox` in `eas.json`), signed, and work through the list below in TestFlight and Google's internal testing. No money moves.
 4. Update the store privacy answers, terms and privacy page.
 5. Owner approves switching sales on. That is a separate code change with its own review.
 

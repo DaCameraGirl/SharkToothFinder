@@ -14,7 +14,9 @@ No store account is needed. Android 7 or newer.
 4. Play Protect may warn that it does not know the developer. That is expected for a test file. Install only if the file came from step 1.
 5. Open Shark Tooth Finder and tap Got it.
 
-Angela also has a copy outside this repository, with its checksum. GitHub deletes its copy on January 10, 2027. A new one comes from any "Native test builds" run. The file is signed with a public test key, so
+Angela also has a copy outside this repository, with its checksum. GitHub deletes its copy on January 10, 2027. Open test apps of 1.1 are not on GitHub, because the repository is public.
+Angela has one in `SharkToothFinder-release\1.1.0\private-test-not-for-sharing`, from commit d8ba07a. Lines 12a to 12e need that one.
+The file is signed with a public test key, so
 it must be uninstalled before a store version goes on. Uninstalling deletes the finds, so make a backup first.
 
 ## Install on iPhone or iPad

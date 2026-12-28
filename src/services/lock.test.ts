@@ -27,6 +27,7 @@ describe('which builds are open', () => {
     const { buildMode, moduleFor, WEB_FOLDERS } = createRequire(import.meta.url)('../../scripts/build-mode.js');
     for (const asked of [undefined, '', 'preview', 'Private', 'TEST', 'production', 'test', 'private']) expect(buildMode(asked)).toBe(billingMode(asked));
     expect(['closed', 'test', 'private'].map((m) => moduleFor(m, '@/paid'))).toEqual(['@/paid/closed', '@/paid', '@/paid']);
+    expect(['closed', 'test', 'private'].map((m) => moduleFor(m, '@/services/store'))).toEqual(['@/services/storeClosed', '@/services/store', '@/services/store']);
     expect(moduleFor('closed', '@/services/specimen')).toBe('@/services/specimen');
     expect(new Set(Object.values(WEB_FOLDERS)).size).toBe(3);
   });
@@ -48,7 +49,7 @@ describe('which builds are open', () => {
     };
     const paid = ['screens/ScannerScreen.tsx', 'components/LibraryModal.tsx', 'components/AnalyzeModal.tsx', 'components/IdentifyModal.tsx', 'components/MeasureModal.tsx',
       'components/CompareModal.tsx', 'components/InsightsModal.tsx', 'components/SpecimenEditor.tsx', 'components/MapTools.tsx', 'services/mapClusters.ts', 'services/mapColors.ts',
-      'services/analytics.ts', 'services/identify.ts', 'services/report.ts', 'services/makeReport.ts', 'services/similarPhotos.ts', 'data/toothTypes.ts', 'cv/neuralDetector.ts',
+      'services/analytics.ts', 'services/identify.ts', 'services/report.ts', 'services/store.ts', 'services/store.native.ts', 'services/makeReport.ts', 'services/savePdf.ts', 'services/savePdf.native.ts', 'services/similarPhotos.ts', 'data/toothTypes.ts', 'cv/neuralDetector.ts',
       'services/toothModel.ts', 'services/toothModel.native.ts'].map((f) => `src/${f}`);
     const [closed, open] = [reach('closed'), reach('private')];
     expect(paid.filter((f) => !open.has(f))).toEqual([]); // the list names real files that an open build does use

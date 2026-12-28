@@ -18,7 +18,7 @@ from test_membership_browser import NAME, button, old_finds_open, serve, three_f
 # library, records, map tools, insights, repeats and reports.
 MARKS = [
     "Start Scan", "Save to my finds", "Tap one edge of the coin", "Zoom both", "Keep this measurement", "Keep in history",
-    "What to look for", "Palaeontologia Electronica", "Keep this record", "Group nearby finds", "Finds per month", "print-page", "tooth-detector.onnx",
+    "What to look for", "Palaeontologia Electronica", "Keep this record", "Group nearby finds", "Finds per month", "print-page", "How to read this report", "tooth-detector.onnx",
 ]
 
 

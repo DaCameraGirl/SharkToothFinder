@@ -36,6 +36,9 @@ How to install it on Android or iPhone, and what to try, is in `DEVICE_TEST.md`.
 
 ## Store files
 
+These are closed builds: the paid tools are locked and not in the files, and the workflow fails if one is. They prove that packaging works. They
+are not for a store, because a store app needs its memberships. Real sales have no setting yet, see `BILLING_SETUP.md`.
+
 Push a `ci/release-...` branch or a `v...` tag. The "Release candidate" workflow tests, builds and checksums an unsigned Android
 bundle and an unsigned iPhone archive. GitHub keeps them for 30 days. Download them, compare the checksums, and record them in
 `release-manifest.json`. Neither can be uploaded until it is signed.
@@ -50,6 +53,15 @@ To sign, Angela chooses one:
 
 Raise `version` in `app.json` for each public release. Both stores also need a higher build number for every upload:
 `android.versionCode` and `ios.buildNumber`. The first upload uses 1.
+
+## Go back to version 1.0.0
+
+1.0.0 is tag `app-1.0.0` (commit b634d7b). Its packages and checksums are in `release-manifest-1.0.0.json`, and Angela has copies outside GitHub.
+
+- **Phone apps:** `git switch -c ci/release-1.0.0-again app-1.0.0`, raise both build numbers above the last upload, and push. The workflow builds it again.
+  1.0.0 does not open backups with collector records, and how it treats finds saved by 1.1 is not tested, so make a backup first. Its scanner is free, so publishing it is Angela's decision.
+- **Public web app:** GitHub Pages shows the last build of `main`. **Do not put 1.0.0 there**, because its scanner is open to everyone. Revert the
+  faulty commit on `main` instead, and keep the lock. `ml/test_public_browser.py` must pass before anything is published.
 
 ## Go back to an older detector
 

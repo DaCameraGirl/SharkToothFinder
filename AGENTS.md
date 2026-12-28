@@ -21,7 +21,11 @@ the private CheetahCloud-CICD register (record HP-10).
 - Never train or tune on `ml/benchmark/acceptance.json`. Its photos have been looked at, so the next detector needs new ones.
 - `patches/` fixes the detector runtime for both phones and raises the priority of iPhone photo loading. If either version changes, redo the patch and rerun the native builds. Expo modules are precompiled on iOS, so a patched one must be listed under `expo.autolinking.ios.buildFromSource` in `package.json`.
 - The web address prefix is set only by `npm run build:web`. In a phone build it breaks iOS.
-- Purchases stay off. `EXPO_PUBLIC_BILLING` is `test` only in test builds. No setting for real sales exists, and adding one needs Angela's approval.
+- **Paid tools stay locked in everything public** (Angela, December 28, 2026). No free plan, no public preview. A build without a setting is `closed`: `metro.config.js` replaces `@/paid` with an empty file, so the paid tools, the library and the detector are not in it. Import a paid tool only through `@/paid`, list it in `src/paid/tools.ts`, and handle `null`.
+- `EXPO_PUBLIC_BILLING=private` opens everything and `test` enforces memberships. Both are for our own machines, phones and CI. This repository and its artifacts are public, so never upload, publish or link an app or web build made with either. Only the folder `dist` is published.
+- Purchases stay off. No setting for real sales exists. Adding one, real payments and store submission each need Angela's final approval, after the sandbox list in `docs/BILLING_SETUP.md` has passed.
+- A membership counts only when the store's signature was checked, and is remembered only in the phone's protected storage (`protectedStore.native.ts`). Every save goes through `saveRules.ts`. Saved finds always stay open, editable and exportable: opening, editing, table and data export, backup, restore and delete never ask for a membership.
+- Version 1.0.0 is tag `app-1.0.0`. Never move it or delete its packages. Its web version has a free scanner, so do not put it back on GitHub Pages. See "Go back" in `docs/RELEASE.md`.
 - Use Angela's existing Apple and Google developer accounts, never new ones. Keep this app's identifiers, keys and records separate from Marisela's Market, and never revoke the shared Apple certificate. See `docs/STORE_ACCOUNTS.md`.
 - Physical-device steps and results go in `docs/DEVICE_TEST.md`. A home test, emulator or simulator is never proof of beach reliability.
 - Creator credit, everywhere it appears: "Created by Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios". Never "DaCameraGirl Software Studios", Inc or LLC.
@@ -34,14 +38,16 @@ the private CheetahCloud-CICD register (record HP-10).
 |---|---|
 | `npm run typecheck`, `npm test` | Types and logic |
 | `npm run check:native` | Permissions generated for iOS and Android |
-| Native test builds (GitHub) | Compiles both apps and walks through scanning, saving, comparing, backup and permissions. Android also scans live with a picture as its camera; an iPhone simulator has no camera. Push to a `ci/` branch to start it |
-| `npm run build:web` | Web build, needed by the browser checks |
+| Native test builds (GitHub) | Compiles both apps as private, closed and test builds. The locked ones get finds from 1.0 and forged memberships planted in their storage (`android-locked.sh`, `ios-locked.sh`). The private one walks through scanning, saving, comparing, backup and permissions. Android also scans live with a picture as its camera; an iPhone simulator has no camera. Push to a `ci/` branch to start it |
+| `npm run build:web` | The public web build, closed, in `dist` |
+| `EXPO_PUBLIC_BILLING=private npm run build:web` | Open web build in `dist-private`, needed by the browser checks of the tools |
+| `python ml/test_public_browser.py dist dist-private` | The public build has no paid tool in it, refuses forged memberships, and keeps old finds open. Runs in CI |
 | `python ml/test_mobile_browser.py` | Photo import, inspection, saving |
 | `python ml/test_live_scan_browser.py` | Simulated live scan, box placement, reload |
 | `python ml/test_collection_browser.py` | Edit, measure, search, back up, delete, restore |
 | `python site/build.py`, `python ml/test_site.py` | Builds the website into `web-dist` (commit it with the source), then checks pages, links and layout |
 | `python ml/test_offline_browser.py` | Installed web version with the server gone |
-| `python ml/test_membership_browser.py dist dist-billing` | Membership journey with a pretend store. Runs in CI |
+| `python ml/test_membership_browser.py dist-billing` | Membership journey with a pretend store. Runs in CI |
 | `python ml/test_pro_browser.py` | Analyze, identify, record, filters, insights, map, library, exports and report. Runs in CI |
 | `python ml/detector/compare.py <old.pt> <new.pt>` | Two detectors on the same photos, by size, shade and subject. Needs the private photo cache |
 | `npm run benchmark` | Teeth found and false candidates on real photos. Run before and after any detector change |

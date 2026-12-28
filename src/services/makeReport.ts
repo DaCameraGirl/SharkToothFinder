@@ -1,7 +1,7 @@
 import { PlaceChoice } from '@/services/exportData';
 import { reportPhoto } from '@/services/photoStore';
 import { buildReport, reportPhotos } from '@/services/report';
-import { savePdf } from '@/services/shareFiles';
+import { savePdf } from '@/services/savePdf';
 import { CollectionEntry } from '@/types/domain';
 
 /** Makes the PDF report and offers it for saving. Returns what to tell the user. */

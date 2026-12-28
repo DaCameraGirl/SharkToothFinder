@@ -5,7 +5,7 @@ import { ToothDrawing } from '@/components/ToothDrawing';
 import { Button, Field } from '@/components/ui';
 import { LIBRARY_LIMITS, SourceKey, SOURCES, TOOTH_PARTS, TOOTH_TYPES, ToothType, toothType } from '@/data/toothTypes';
 import { buildLibraryPage } from '@/services/libraryPage';
-import { savePdf } from '@/services/shareFiles';
+import { savePdf } from '@/services/savePdf';
 import { COASTAL_THEME } from '@/theme/coastal';
 
 const NO_FIGURE = 'No sourced figure';

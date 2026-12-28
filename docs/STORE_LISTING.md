@@ -3,7 +3,7 @@
 Not submitted. Every claim here matches 1.0.0 and is still true for 1.1. Recheck before submitting.
 
 **Do not mention Plus, Pro or their tools in a store yet.** The sentence for the review notes that says the app has no purchases is true for
-preview builds only. Update the text, the privacy answers and the pictures once the sandbox tests in `BILLING_SETUP.md` have passed.
+closed builds only, and those cannot scan, so they do not match this text. Update the text, the privacy answers and the pictures once the sandbox tests in `BILLING_SETUP.md` have passed.
 
 **Name:** Shark Tooth Finder
 **Subtitle (30):** Spot teeth among the shells
