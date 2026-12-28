@@ -17,5 +17,11 @@ run .maestro/locked-start.yaml
 xcrun simctl terminate "$id" "$pkg" || true
 python3 scripts/forge_storage.py ios "$(xcrun simctl get_app_container "$id" "$pkg" data)"
 run .maestro/locked-attempts.yaml
+table=$(find "$(xcrun simctl get_app_container "$id" "$pkg" data)" -name "shark-teeth-*.csv" | head -1)
+[ -n "$table" ] || { echo "No table was made"; exit 1; }
+for words in "Find 0" "Find 1" "STF-0007" "Peace River"; do
+  grep -qF "$words" "$table" || { echo "The table lacks: $words"; cat "$table"; exit 1; }
+done
+echo "The exported table contains both finds and the record"
 echo "Locked app test passed ($name)"
 xcrun simctl shutdown "$id"

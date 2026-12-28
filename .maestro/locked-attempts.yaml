@@ -94,7 +94,9 @@ appId: com.dacameragirl.sharktoothfinder
 - scrollUntilVisible:
     element: "Save a table \\(CSV\\)"
 - tapOn: "Save a table \\(CSV\\)"
+# An iPad shows the share sheet in a small window. Its text cannot be read from outside, only that it is open.
+# ios-locked.sh reads the file itself.
 - extendedWaitUntil:
-    visible: ".*shark-teeth-.*"
+    visible: ".*shark-teeth-.*|dismiss popup"
     timeout: 60000
 - takeScreenshot: smoke/${NAME}-export
