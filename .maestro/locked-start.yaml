@@ -1,0 +1,20 @@
+# A new, locked install. MODE is closed or test, NAME starts the picture names.
+appId: com.dacameragirl.sharktoothfinder
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Before your first scan"
+    timeout: 90000
+- scrollUntilVisible:
+    element: "(Plus and Pro are not on sale yet|Scanning needs a membership\\.).*"
+- takeScreenshot: smoke/${NAME}-intro
+- scrollUntilVisible:
+    element: "Got it"
+- tapOn: "Got it"
+- extendedWaitUntil:
+    visible: "Scanning needs a membership"
+    timeout: 60000
+- assertNotVisible: "Start Scan"
+- assertNotVisible: "Photo"
+- takeScreenshot: smoke/${NAME}-scanner

@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Page, pageText } from '@/components/Page';
 import { Button, Chip } from '@/components/ui';
 import { CREATOR } from '@/services/exportData';
-import { COMPARISON, TIER_TEXT } from '@/data/plans';
+import { COMPARISON, NOT_ON_SALE, PLANNED_PRICES, PRIVATE_TEST, TIER_TEXT } from '@/data/plans';
 import { HELP_LINKS } from '@/data/links';
 import { Membership, Period, Plan, planFor, PLANS } from '@/services/entitlement';
 import { useMembership } from '@/services/membership';
@@ -29,9 +29,11 @@ function terms(plan: Plan, offer: Offer, change: ReturnType<typeof planChange>):
   return `${trial}Renews every ${PER[plan.period]} at this price until you cancel in your store account.`;
 }
 
-/** Compares Plus and Pro, sells them in a test build, and says that nothing is for sale in a preview. */
+/** Compares Plus and Pro, sells them in a test build, and says so in builds that sell nothing. */
 export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { preview, tier, membership, refresh } = useMembership();
+  const { mode, tier, membership, refresh } = useMembership();
+  /** Only a build with a store can sell, restore or manage anything. */
+  const selling = mode === 'test';
   const [period, setPeriod] = useState<Period>('yearly');
   const [offers, setOffers] = useState<Offer[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,14 +75,16 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
   return (
     <Page title="Plans" onClose={onClose}>
       <Text style={pageText.body}>
-        {preview
-          ? 'This is a preview version. Everything is open, and nothing is for sale.'
+        {mode === 'private'
+          ? PRIVATE_TEST
+          : mode === 'closed'
+            ? NOT_ON_SALE
           : tier !== 'none' && membership
             ? currentText(membership, tier)
             : 'Finds you save stay yours. If a membership ends, you can still open, edit, export and back up everything you saved.'}
       </Text>
 
-      {!preview ? (
+      {selling ? (
         <View style={pageText.row}>
           <Chip label="Yearly" selected={period === 'yearly'} onPress={() => setPeriod('yearly')} />
           <Chip label="Monthly" selected={period === 'monthly'} onPress={() => setPeriod('monthly')} />
@@ -97,8 +101,11 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
               {TIER_TEXT[t].name}
             </Text>
             <Text style={pageText.body}>{TIER_TEXT[t].line}</Text>
-            {!preview && change === 'same' ? <Text style={styles.yours}>This is your plan.</Text> : null}
-            {!preview && offer && change !== 'same' ? (
+            {mode === 'closed' ? (
+              <Text style={pageText.small}>Planned price in the United States: {PLANNED_PRICES[t]}. New subscribers can try a yearly plan free for seven days.</Text>
+            ) : null}
+            {selling && change === 'same' ? <Text style={styles.yours}>This is your plan.</Text> : null}
+            {selling && offer && change !== 'same' ? (
               <View style={styles.buy}>
                 <Text style={styles.price}>
                   {offer.price} per {PER[period]}
@@ -148,7 +155,7 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
         </Text>
       </View>
 
-      {!preview ? (
+      {selling ? (
         <View style={styles.actions}>
           <Text style={pageText.small}>
             Payment goes through your App Store or Google Play account. Cancel or change plans there at any time. Free trials are for new

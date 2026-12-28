@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LibraryModal } from '@/components/LibraryModal';
 import { Locked } from '@/components/Locked';
 import { Button } from '@/components/ui';
 import { COLLECTING_NOTES, GUIDE_SOURCES, GuideNote, SCANNING_TIPS, TOOTH_CLUES } from '@/data/guide';
@@ -8,6 +7,7 @@ import { HELP_LINKS } from '@/data/links';
 import { MODEL_CARD } from '@/data/modelCard';
 import { FOSSIL_SPECIES_CATALOG } from '@/data/speciesCatalog';
 import { CREATOR } from '@/services/exportData';
+import { paid } from '@/paid';
 import { useMembership } from '@/services/membership';
 import { COASTAL_THEME } from '@/theme/coastal';
 
@@ -44,7 +44,7 @@ const Library: React.FC = () => {
   return (
     <View style={styles.section}>
       <Text style={styles.heading} accessibilityRole="header">Reference library</Text>
-      {can('library') ? (
+      {can('library') && paid ? (
         <>
           <Text style={styles.body}>Diagrams, sizes, periods, places and look-alikes for each type of tooth, with sources.</Text>
           <Button label="Open the library" kind="primary" onPress={() => setOpen(true)} />
@@ -52,7 +52,7 @@ const Library: React.FC = () => {
       ) : (
         <Locked feature="library" />
       )}
-      {open ? <LibraryModal onClose={() => setOpen(false)} /> : null}
+      {open && paid && can('library') ? <paid.LibraryModal onClose={() => setOpen(false)} /> : null}
     </View>
   );
 };

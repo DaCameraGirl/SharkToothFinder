@@ -1,4 +1,4 @@
-import { TOOTH_TYPES } from '@/data/toothTypes';
+import { TOOTH_NAMES } from '@/data/toothNames';
 import { describeValue, LandmarkKey, LANDMARKS, measureTooth, MissingPart, ToothMeasurement } from '@/services/geometry';
 import { BeachZone, CollectionEntry, Completeness, Condition, IdentificationRecord, MeasurementRecord, SpecimenPhoto, SpecimenRecord } from '@/types/domain';
 
@@ -31,7 +31,7 @@ export const NOT_IDENTIFIED = 'Not identified';
 
 /** The name a find is sorted under. Guesses from older versions do not count as an identification. */
 export const typeName = (e: CollectionEntry): string =>
-  e.verifiedByUser && e.speciesId ? (TOOTH_TYPES.find((t) => t.id === e.speciesId)?.name ?? e.speciesName) : NOT_IDENTIFIED;
+  e.verifiedByUser && e.speciesId ? (TOOTH_NAMES.find((t) => t.id === e.speciesId)?.name ?? e.speciesName) : NOT_IDENTIFIED;
 export const categoryName = (e: CollectionEntry): string => e.specimen?.category || NO_CATEGORY;
 
 const distinct = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));

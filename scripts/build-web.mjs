@@ -4,12 +4,15 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { buildMode, WEB_FOLDERS } from './build-mode.js';
 import './copy-web-runtime.mjs';
 
 const base = process.env.WEB_BASE_URL ?? '/SharkToothFinder';
-const out = process.env.WEB_OUT ?? 'dist';
+// Only `dist` is ever published, so an open build can never land there.
+const mode = buildMode(process.env.EXPO_PUBLIC_BILLING);
+const out = WEB_FOLDERS[mode];
 rmSync(out, { recursive: true, force: true });
-execSync(`npx expo export --platform web --output-dir ${out} ${process.env.WEB_CLEAR ? '--clear' : ''}`, {
+execSync(`npx expo export --platform web --output-dir ${out}`, {
   stdio: 'inherit',
   env: { ...process.env, WEB_BASE_URL: base },
 });
@@ -22,7 +25,7 @@ writeFileSync(
     id: `${base}/`,
     name: 'Shark Tooth Finder',
     short_name: 'ToothFinder',
-    description: 'Marks likely fossil shark teeth on the surface of the sand.',
+    description: mode === 'closed' ? 'A private record of your fossil shark tooth finds.' : 'Marks likely fossil shark teeth on the surface of the sand.',
     start_url: `${base}/`,
     scope: `${base}/`,
     display: 'standalone',
@@ -66,4 +69,4 @@ self.addEventListener('fetch', (e) => {
 });
 `
 );
-console.log(`Web build in ${out}, ${files.length} files kept for offline use`);
+console.log(`Web build (${mode}) in ${out}, ${files.length} files kept for offline use`);

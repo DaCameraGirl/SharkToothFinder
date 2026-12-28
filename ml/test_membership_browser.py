@@ -1,6 +1,6 @@
 """Membership journey against a pretend store. No real store or money is involved.
 
-Usage: test_membership_browser.py <normal build folder> <billing test build folder> [screenshot folder]
+Usage: test_membership_browser.py <billing test build folder> [screenshot folder]
 """
 
 import functools
@@ -26,16 +26,54 @@ def serve(folder: str) -> str:
     return f"http://127.0.0.1:{httpd.server_address[1]}/SharkToothFinder/"
 
 
+RECORDED = {"specimen": {"catalogNumber": "STF-0007", "formation": "Peace River"}}
+
+
+def three_finds() -> list[dict]:
+    return [old_find() | {"id": f"find_{i}", "title": f"Find {i}"} | (RECORDED if i == 0 else {}) for i in range(3)]
+
+
+def button(page, name: str):
+    return page.get_by_role("button", name=name, exact=True)
+
+
+def old_finds_open(page) -> None:
+    """Everything that was saved can be opened, changed, exported and backed up."""
+    button(page, "My finds").click()
+    page.get_by_label("Open Find 0").click()
+    page.get_by_text("STF-0007").wait_for()
+    page.get_by_text("Formation: Peace River").wait_for()
+    page.get_by_text("Collector records are part of Pro").wait_for()
+    page.get_by_label("Notes", exact=True).fill("still mine")
+    button(page, "Save changes").click()
+    page.get_by_label("Open Find 0").wait_for()
+    stored = json.loads(page.evaluate(f"() => localStorage.getItem('{KEY}')"))
+    assert next(f for f in stored if f["id"] == "find_0")["specimen"] == RECORDED["specimen"], "an edit without Pro lost the record"
+    with page.expect_download():
+        button(page, "Backup").click()
+        button(page, "Make a backup").click()
+    button(page, "Hide backup").click()
+    button(page, "Report and export").click()
+    page.get_by_text("PDF reports are part of Pro").wait_for()
+    for name in ("Save a table (CSV)", "Save all data (JSON)"):
+        with page.expect_download() as d:
+            button(page, name).click()
+        assert "STF-0007" in Path(d.value.path()).read_text(encoding="utf-8")
+    button(page, "Close").click()
+    button(page, "Insights").click()
+    page.get_by_text("Insights are part of Pro").wait_for()
+    button(page, "Close").click()
+
+
 def main() -> None:
-    normal, billing = serve(sys.argv[1]), serve(sys.argv[2])
-    shots = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+    billing = serve(sys.argv[1])
+    shots = Path(sys.argv[2]) if len(sys.argv) > 2 else None
     errors: list[str] = []
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         browser = p.chromium.launch()
         photo = Path(tmp) / "tooth.png"
         make_synthetic_photo(photo, 1000, 800, [(500, 250, 300)])
-        recorded = {"specimen": {"catalogNumber": "STF-0007", "formation": "Peace River"}}
-        seeds = [old_find() | {"id": f"find_{i}", "title": f"Find {i}"} | (recorded if i == 0 else {}) for i in range(3)]
+        seeds = three_finds()
 
         def start(url: str):
             page = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True).new_page()
@@ -46,9 +84,6 @@ def main() -> None:
             page.reload()
             page.get_by_text("Before your first scan").wait_for()
             return page
-
-        def button(page, name: str):
-            return page.get_by_role("button", name=name, exact=True)
 
         def save_a_find(page) -> None:
             button(page, "Scanner").click()
@@ -67,18 +102,6 @@ def main() -> None:
         count = lambda page: len(json.loads(page.evaluate(f"() => localStorage.getItem('{KEY}')")))
         mode = lambda page, m: page.evaluate("m => localStorage.setItem('pretend-store/mode', m)", m)
         owned = lambda page: json.loads(page.evaluate("() => localStorage.getItem('pretend-store') ?? '[]'"))
-
-        # A normal build sells nothing, says so, and locks nothing.
-        page = start(normal)
-        page.get_by_text("nothing is for sale").wait_for()
-        shot(page, "intro-preview")
-        button(page, "Got it").click()
-        save_a_find(page)
-        assert count(page) == 4
-        button(page, "Plans").click()
-        page.get_by_text("nothing is for sale").wait_for()
-        assert page.get_by_text("TEST").count() == 0 and button(page, "Restore purchases").count() == 0, "a normal build offers a purchase"
-        shot(page, "plans-preview")
 
         # Without a membership: plans, terms and saved finds are open before anything is bought. New scans are not.
         page = start(billing)
@@ -101,35 +124,11 @@ def main() -> None:
         assert page.get_by_text("Photo", exact=True).count() == 0
         shot(page, "scan-locked")
 
-        def old_finds_open(page) -> None:
-            """Everything that was saved can be opened, changed, exported and backed up."""
-            button(page, "My finds").click()
-            page.get_by_label("Open Find 0").click()
-            page.get_by_text("STF-0007").wait_for()
-            page.get_by_text("Formation: Peace River").wait_for()
-            page.get_by_text("Collector records are part of Pro").wait_for()
-            page.get_by_label("Notes", exact=True).fill("still mine")
-            button(page, "Save changes").click()
-            page.get_by_label("Open Find 0").wait_for()
-            stored = json.loads(page.evaluate(f"() => localStorage.getItem('{KEY}')"))
-            assert next(f for f in stored if f["id"] == "find_0")["specimen"] == recorded["specimen"], "an edit without Pro lost the record"
-            with page.expect_download():
-                button(page, "Backup").click()
-                button(page, "Make a backup").click()
-            button(page, "Hide backup").click()
-            button(page, "Report and export").click()
-            page.get_by_text("PDF reports are part of Pro").wait_for()
-            for name in ("Save a table (CSV)", "Save all data (JSON)"):
-                with page.expect_download() as d:
-                    button(page, name).click()
-                assert "STF-0007" in Path(d.value.path()).read_text(encoding="utf-8")
-            button(page, "Close").click()
-            button(page, "Insights").click()
-            page.get_by_text("Insights are part of Pro").wait_for()
-            button(page, "Close").click()
-
         old_finds_open(page)
         button(page, "Compare two").click()
+        page.get_by_text("Comparing needs a membership").wait_for()
+        button(page, "Compare two").click()
+        button(page, "Look for repeats").click()
         page.get_by_text("Comparing needs a membership").wait_for()
 
         # Buying Plus

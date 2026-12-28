@@ -7,6 +7,14 @@ export const TIER_TEXT = {
   pro: { name: 'Pro', line: 'Everything in Plus, with tools for studying and documenting a collection.' },
 } as const;
 
+/** Set by Angela on December 27, 2026, in US dollars. Shown only while nothing can be bought. After that the store's own price is shown. */
+export const PLANNED_PRICES = {
+  plus: '$4.99 a month or $39.99 a year',
+  pro: '$9.99 a month or $79.99 a year',
+} as const;
+export const NOT_ON_SALE = 'Plus and Pro are not on sale yet, so scanning and the other paid tools are locked. Finds you saved earlier stay yours. You can open, edit, export and back up all of them.';
+export const PRIVATE_TEST = 'This is a private test version. Everything is open, and nothing is for sale. Do not share it.';
+
 export const COMPARISON: ReadonlyArray<{ label: string; detail: string; plus: boolean }> = [
   { label: 'Live and photo scanning', detail: 'Marks likely teeth on the surface. Works without a signal, with sound and vibration.', plus: true },
   { label: 'Closer look and coin measuring', detail: 'Zoom in on a find, and get its length from a coin in the photo.', plus: true },

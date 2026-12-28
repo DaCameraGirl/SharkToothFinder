@@ -1,10 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { CompareModal } from '@/components/CompareModal';
 import { ExportModal } from '@/components/ExportModal';
 import { FilterBar } from '@/components/FilterBar';
 import { FindEditor } from '@/components/FindEditor';
-import { InsightsModal } from '@/components/InsightsModal';
 import { Locked } from '@/components/Locked';
 import { Page } from '@/components/Page';
 import { Button, Chip, Field } from '@/components/ui';
@@ -13,8 +11,7 @@ import { createBackup, restoreBackup } from '@/services/backupService';
 import { CollectionQuery, collectionStats, DEFAULT_QUERY, findDay, queryCollection, SortKey } from '@/services/collectionQuery';
 import { useMembership } from '@/services/membership';
 import { resolvePhotoUri } from '@/services/photoStore';
-import { readImageFrame } from '@/services/pixelReader';
-import { groupSimilar, photoFingerprint } from '@/services/similarPhotos';
+import { paid } from '@/paid';
 import { typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
 import { CollectionEntry } from '@/types/domain';
@@ -36,22 +33,6 @@ const SORTS: Array<{ key: SortKey; label: string }> = [
 /** Older versions saved a guess as the species, so an unconfirmed one is never shown as fact. */
 function speciesLine(entry: CollectionEntry): string {
   return entry.speciesId && !entry.verifiedByUser ? `Not confirmed, compare with ${entry.speciesName}` : entry.verifiedByUser ? typeName(entry) : entry.speciesName;
-}
-
-/** Reads the photos one at a time, because each one is decoded in memory. */
-async function findRepeats(entries: CollectionEntry[]): Promise<{ groups: string[][]; unread: number }> {
-  const prints = [];
-  let unread = 0;
-  for (const e of entries) {
-    const uri = resolvePhotoUri(e.photoUri);
-    try {
-      if (!uri) throw new Error('No photo');
-      prints.push({ id: e.id, print: photoFingerprint(await readImageFrame(uri, 48)) });
-    } catch {
-      unread += 1;
-    }
-  }
-  return { groups: groupSimilar(prints), unread };
 }
 
 const finds = (n: number) => (n === 1 ? '1 find' : `${n} finds`);
@@ -80,8 +61,9 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
   const pick = (id: string) =>
     setPicked((now) => (now?.includes(id) ? now.filter((x) => x !== id) : [...(now ?? []), id].slice(-2)));
   const lookForRepeats = async () => {
+    if (!paid || !can('compare')) return setLockedCompare(!lockedCompare);
     setRepeats('working');
-    setRepeats(await findRepeats(entries));
+    setRepeats(await paid.findRepeats(entries));
   };
   const change = (part: Partial<CollectionQuery>) => setQuery((q) => ({ ...q, ...part }));
 
@@ -180,8 +162,8 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
           />
         )}
       />
-      {pair.length === 2 ? (
-        <CompareModal pair={[pair[0]!, pair[1]!]} onClose={() => setPicked([])} />
+      {paid && can('compare') && pair.length === 2 ? (
+        <paid.CompareModal pair={[pair[0]!, pair[1]!]} onClose={() => setPicked([])} />
       ) : null}
       {editing ? (
         <FindEditor
@@ -200,8 +182,8 @@ export const CollectionScreen: React.FC<CollectionScreenProps> = ({ entries, onS
 };
 
 const InsightsPage: React.FC<{ entries: CollectionEntry[]; onClose: () => void }> = (props) =>
-  useMembership().can('insights') ? (
-    <InsightsModal {...props} />
+  useMembership().can('insights') && paid ? (
+    <paid.InsightsModal {...props} />
   ) : (
     <Page title="Insights" onClose={props.onClose}>
       <Locked feature="insights" />

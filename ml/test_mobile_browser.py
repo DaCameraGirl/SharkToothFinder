@@ -40,7 +40,7 @@ def make_synthetic_photo(path: Path, width: int, height: int, teeth: list[tuple[
 
 
 def run_tests() -> None:
-    dist_dir = Path("dist").resolve()
+    dist_dir = Path("dist-private").resolve()
     if not dist_dir.exists():
         raise RuntimeError(f"dist directory not found at {dist_dir}")
 

@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  EXPO_PUBLIC_BILLING: preview # Nothing is for sale. Real sales have no setting and need Angela's approval.
+  EXPO_PUBLIC_BILLING: closed # Paid tools are locked and left out, and nothing is for sale. Real sales have no setting and need Angela's approval.
 
 concurrency:
   group: release-${{ github.ref }}
@@ -41,7 +41,7 @@ jobs:
           mkdir out
           cp android/app/build/outputs/bundle/release/app-release.aab "out/SharkToothFinder-${GITHUB_SHA::10}-unsigned.aab"
           cd out
-          unzip -l *.aab | grep -iE "tooth[-_]?detector.*onnx" || { echo "The detector is missing"; exit 1; }
+          unzip -q *.aab 'base/assets/*' 'base/res/*' -d ../unpacked && bash ../scripts/check-closed.sh closed ../unpacked
           unzip -l *.aab | grep -E "base/lib/arm64-v8a/libonnxruntime" || { echo "The detector runtime is missing"; exit 1; }
           # The template signs with a public debug key, which Google Play refuses. Remove it so nobody uploads it by mistake.
           zip -q -d *.aab "META-INF/*.RSA" "META-INF/*.SF" "META-INF/MANIFEST.MF" || true
@@ -82,7 +82,7 @@ jobs:
           done
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "The privacy manifest is missing"; exit 1; }
           plutil -p "$app/PrivacyInfo.xcprivacy"
-          find "$app" -name "*.onnx" | grep . || { echo "The detector is missing"; exit 1; }
+          bash scripts/check-closed.sh closed "$app"
           mkdir out
           ditto -c -k --keepParent "$RUNNER_TEMP/app.xcarchive" "out/SharkToothFinder-${GITHUB_SHA::10}-unsigned.xcarchive.zip"
           cd out && shasum -a 256 *.zip | tee SHA256SUMS

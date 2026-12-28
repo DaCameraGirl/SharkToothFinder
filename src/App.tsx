@@ -7,14 +7,13 @@ import { Locked, PlansButton } from '@/components/Locked';
 import { CollectionScreen } from '@/screens/CollectionScreen';
 import { DiscoveryMapScreen } from '@/screens/DiscoveryMapScreen';
 import { GuideScreen } from '@/screens/GuideScreen';
-import { ScannerScreen } from '@/screens/ScannerScreen';
+import { paid } from '@/paid';
 import {
   deleteCollectionEntry,
   loadCollection,
   upsertCollectionEntry,
 } from '@/services/collectionStore';
-import { FEATURE_TEXT } from '@/data/plans';
-import { MembershipError } from '@/services/entitlement';
+import { refusal } from '@/services/saveRules';
 import { MembershipProvider, useMembership } from '@/services/membership';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, ScannerSettings } from '@/services/scannerSettings';
 import { deletePhoto } from '@/services/photoStore';
@@ -63,8 +62,8 @@ const Main: React.FC = () => {
   };
 
   const handleAddEntry = async (entry: CollectionEntry) => {
-    const isNew = !collection.some((c) => c.id === entry.id);
-    if (isNew && !can('saveNew')) throw new MembershipError(`${FEATURE_TEXT.saveNew.title}. This one was not saved. Tap Plans at the top.`);
+    const refused = refusal(collection.find((c) => c.id === entry.id) ?? null, entry, can);
+    if (refused) throw refused;
     const next = await upsertCollectionEntry(entry);
     setCollection(next);
   };
@@ -94,8 +93,8 @@ const Main: React.FC = () => {
 
         <View style={styles.content}>
           {activeTab === 'scan' && prefs && ready ? (
-            can('scan') ? (
-              <ScannerScreen onAddCollectionEntry={handleAddEntry} prefs={prefs} onChangePrefs={changePrefs} />
+            can('scan') && paid ? (
+              <paid.ScannerScreen onAddCollectionEntry={handleAddEntry} prefs={prefs} onChangePrefs={changePrefs} />
             ) : (
               <View style={styles.locked}>
                 <Locked feature="scan" />

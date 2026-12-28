@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PlansButton } from '@/components/Locked';
 import { Button } from '@/components/ui';
-import { TIER_TEXT } from '@/data/plans';
+import { NOT_ON_SALE, PRIVATE_TEST, TIER_TEXT } from '@/data/plans';
 import { CREATOR } from '@/services/exportData';
 import { useMembership } from '@/services/membership';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -15,7 +15,7 @@ const POINTS = [
 ] as const;
 
 export const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const { preview, tier } = useMembership();
+  const { mode, tier } = useMembership();
   return (
   <Modal visible animationType="fade" onRequestClose={onDone}>
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
@@ -31,11 +31,13 @@ export const Intro: React.FC<{ onDone: () => void }> = ({ onDone }) => {
       <View style={styles.point}>
         <Text style={styles.heading}>Plus and Pro</Text>
         <Text style={styles.body}>
-          {preview
-            ? 'This is a preview version. Everything is open, and nothing is for sale.'
+          {mode === 'private'
+            ? PRIVATE_TEST
+            : mode === 'closed'
+              ? NOT_ON_SALE
             : `Scanning needs a membership. Plus: ${TIER_TEXT.plus.line} Pro: ${TIER_TEXT.pro.line} You can read the plans, terms, privacy policy and guide before you buy anything.`}
         </Text>
-        {!preview && tier === 'none' ? <PlansButton label="Compare Plus and Pro" /> : null}
+        {tier === 'none' ? <PlansButton label="Compare Plus and Pro" /> : null}
       </View>
       <Text style={styles.credit}>{CREATOR}</Text>
       <Button label="Got it" kind="primary" onPress={onDone} />

@@ -31,7 +31,7 @@ def place(lat: float, lon: float) -> dict:
 
 
 def main() -> None:
-    handler = functools.partial(BasePathHandler, directory=str(Path("dist").resolve()))
+    handler = functools.partial(BasePathHandler, directory=str(Path("dist-private").resolve()))
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_address[1]}/SharkToothFinder/"

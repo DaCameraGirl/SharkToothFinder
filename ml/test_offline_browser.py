@@ -13,7 +13,7 @@ from test_mobile_browser import BasePathHandler, make_synthetic_photo
 
 
 def main() -> None:
-    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(BasePathHandler, directory=str(Path("dist").resolve())))
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), functools.partial(BasePathHandler, directory=str(Path("dist-private").resolve())))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{httpd.server_address[1]}/SharkToothFinder/"
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:

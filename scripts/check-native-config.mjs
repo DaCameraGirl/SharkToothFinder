@@ -28,6 +28,8 @@ for (const name of [
   'READ_EXTERNAL_STORAGE',
   'WRITE_EXTERNAL_STORAGE',
   'SYSTEM_ALERT_WINDOW',
+  'USE_BIOMETRIC',
+  'USE_FINGERPRINT',
   'FOREGROUND_SERVICE',
   'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
 ]) {
@@ -42,6 +44,7 @@ for (const key of [
 }
 for (const key of [
   'NSMicrophoneUsageDescription',
+  'NSFaceIDUsageDescription',
   'NSLocationAlwaysUsageDescription',
   'NSLocationAlwaysAndWhenInUseUsageDescription',
 ]) {

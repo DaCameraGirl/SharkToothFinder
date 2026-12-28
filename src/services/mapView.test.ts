@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_QUERY, queryCollection } from '@/services/collectionQuery';
-import { layoutSpots, mapColors } from '@/services/mapView';
+import { clusterFinds } from '@/services/mapClusters';
+import { mapColors } from '@/services/mapColors';
+import { layoutSpots } from '@/services/mapView';
 import { categoryName, NO_CATEGORY } from '@/services/specimen';
 import { CollectionEntry } from '@/types/domain';
 
@@ -15,13 +17,13 @@ const find = (id: string, latitude: number | null, category?: string, more: Part
 describe('map view', () => {
   it('groups marks that would overlap and loses none', () => {
     const list = [find('a', 27), find('b', 27.0001), find('c', 27.2), find('d', null)];
-    const grouped = layoutSpots(list, null, 340, 300, true)!;
+    const grouped = layoutSpots(list, null, 340, 300, clusterFinds)!;
     expect(grouped.spots.map((s) => s.entries.length)).toEqual([2, 1]);
-    expect(layoutSpots(list, null, 340, 300, false)!.spots).toHaveLength(3);
+    expect(layoutSpots(list, null, 340, 300, null)!.spots).toHaveLength(3);
     // Zooming in to the pair pulls it apart.
-    expect(layoutSpots(list.slice(0, 2), null, 340, 300, true)!.spots).toHaveLength(2);
-    expect(layoutSpots([find('d', null)], null, 340, 300, true)).toBeNull();
-    expect(layoutSpots([], { latitude: 1, longitude: 1 }, 340, 300, true)!.here).not.toBeNull();
+    expect(layoutSpots(list.slice(0, 2), null, 340, 300, clusterFinds)!.spots).toHaveLength(2);
+    expect(layoutSpots([find('d', null)], null, 340, 300, clusterFinds)).toBeNull();
+    expect(layoutSpots([], { latitude: 1, longitude: 1 }, 340, 300, clusterFinds)!.here).not.toBeNull();
   });
 
   it('keeps a color with its group and leaves the unnamed out', () => {

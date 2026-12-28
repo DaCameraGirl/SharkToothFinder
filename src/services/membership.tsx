@@ -1,13 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { BILLING } from '@/data/billing';
+import { BILLING, BillingMode } from '@/data/billing';
 import { activeTier, allows, Feature, Membership, Tier } from '@/services/entitlement';
 import { loadMembership, refreshMembership } from '@/services/membershipStore';
 import { store } from '@/services/store';
 
 interface MembershipState {
-  /** A preview build has nothing for sale, so everything is open. */
-  preview: boolean;
+  /** Closed: paid tools locked, nothing for sale. Private: everything open, for our own testing. Test: enforced. */
+  mode: BillingMode;
   tier: Tier;
   membership: Membership | null;
   /** False until the last known answer was read, so nothing locks for a moment at the start. */
@@ -19,9 +19,10 @@ interface MembershipState {
 const Context = createContext<MembershipState | null>(null);
 
 export const MembershipProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const preview = BILLING === 'preview';
+  // Only a test build asks a store. A closed build never reads a stored answer, so there is none to forge.
+  const enforced = BILLING === 'test';
   const [membership, setMembership] = useState<Membership | null>(null);
-  const [ready, setReady] = useState(preview);
+  const [ready, setReady] = useState(!enforced);
   const latest = useRef<Membership | null>(null);
   /** Moves on every minute, so a membership that ends while the app is open also ends in the app. */
   const [now, setNow] = useState(Date.now);
@@ -35,7 +36,7 @@ export const MembershipProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const refresh = useCallback(async () => keep(await refreshMembership(latest.current)), [keep]);
 
   useEffect(() => {
-    if (preview) return;
+    if (!enforced) return;
     void loadMembership().then((known) => {
       keep(known);
       // Someone who just reinstalled has no known answer, so the store is asked before anything looks locked.
@@ -52,12 +53,12 @@ export const MembershipProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       back.remove();
       clearInterval(clock);
     };
-  }, [preview, keep, refresh]);
+  }, [enforced, keep, refresh]);
 
-  const tier: Tier = preview ? 'pro' : activeTier(membership, now);
+  const tier: Tier = BILLING === 'private' ? 'pro' : enforced ? activeTier(membership, now) : 'none';
   const value = useMemo<MembershipState>(
-    () => ({ preview, tier, membership, ready, refresh, can: (feature) => allows(tier, feature) }),
-    [preview, tier, membership, ready, refresh]
+    () => ({ mode: BILLING, tier, membership, ready, refresh, can: (feature) => allows(tier, feature) }),
+    [tier, membership, ready, refresh]
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 };

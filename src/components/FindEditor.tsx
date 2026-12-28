@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AnalyzeModal } from '@/components/AnalyzeModal';
 import { ExportModal } from '@/components/ExportModal';
-import { IdentifyModal } from '@/components/IdentifyModal';
 import { Locked } from '@/components/Locked';
-import { MeasureModal } from '@/components/MeasureModal';
-import { SpecimenEditor } from '@/components/SpecimenEditor';
 import { SpecimenSummary } from '@/components/SpecimenSummary';
 import { Button, Chip, Field } from '@/components/ui';
-import { TOOTH_TYPES } from '@/data/toothTypes';
+import { TOOTH_NAMES } from '@/data/toothNames';
+import { paid } from '@/paid';
 import { findDay, isValidDay, parseTags } from '@/services/collectionQuery';
+import { MembershipError } from '@/services/entitlement';
 import { useMembership } from '@/services/membership';
 import { deletePhoto, resolvePhotoUri } from '@/services/photoStore';
 import { computeRecord, photosOf, ZONE_LABELS } from '@/services/specimen';
@@ -64,14 +62,14 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
     try {
       await action();
       onClose();
-    } catch {
-      setProblem('This did not work. Your find has not been changed. Check free storage and try again.');
+    } catch (e) {
+      setProblem(e instanceof MembershipError ? e.message : 'This did not work. Your find has not been changed. Check free storage and try again.');
       setBusy(false);
     }
   };
 
   const recorded = Object.values(specimen).some((v) => v !== undefined && v !== false && !(Array.isArray(v) && v.length === 0));
-  const species = TOOTH_TYPES.find((s) => s.id === speciesId);
+  const species = TOOTH_NAMES.find((s) => s.id === speciesId);
   /** The find as it stands on this screen, saved or not. */
   const edited: CollectionEntry = {
     ...entry,
@@ -131,7 +129,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
             }}
             hint={lengthSource === 'photo_scale' ? 'Estimated from a coin in the photo.' : 'Measure along the longest side.'}
           />
-          {photo && can('measure') ? (
+          {paid && photo && can('measure') ? (
             <View style={styles.gap}>
               <Button label="Measure with a coin in the photo" onPress={() => setTool('measure')} />
             </View>
@@ -144,7 +142,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           </Text>
           <View style={styles.row}>
             <Chip label="Not identified" selected={speciesId === null} onPress={() => setSpeciesId(null)} />
-            {TOOTH_TYPES.map((s) => (
+            {TOOTH_NAMES.map((s) => (
               <Chip key={s.id} label={s.name} selected={speciesId === s.id} onPress={() => setSpeciesId(s.id)} />
             ))}
           </View>
@@ -160,7 +158,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
         <View style={styles.section}>
           <Text style={styles.label}>Study and record</Text>
           <SpecimenSummary value={specimen} />
-          {can('records') ? (
+          {paid && can('records') ? (
             <View style={styles.row}>
               <Button label="Identify" onPress={() => setTool('identify')} />
               {photosOf({ ...entry, specimen }).length ? <Button label="Analyze" onPress={() => setTool('analyze')} /> : null}
@@ -211,8 +209,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
         )}
       </ScrollView>
       </SafeAreaView>
-      {tool === 'measure' && photo ? (
-        <MeasureModal
+      {paid && tool === 'measure' && photo ? (
+        <paid.MeasureModal
           photoUri={photo}
           onClose={() => setTool(null)}
           onUse={(value) => {
@@ -222,8 +220,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           }}
         />
       ) : null}
-      {tool === 'analyze' ? (
-        <AnalyzeModal
+      {paid && tool === 'analyze' ? (
+        <paid.AnalyzeModal
           photos={photosOf({ ...entry, specimen })}
           previous={specimen.measurements?.at(-1) ?? null}
           onClose={() => setTool(null)}
@@ -235,8 +233,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           }}
         />
       ) : null}
-      {tool === 'identify' ? (
-        <IdentifyModal
+      {paid && tool === 'identify' ? (
+        <paid.IdentifyModal
           photoUri={photo}
           measurement={specimen.measurements?.at(-1) ?? null}
           onClose={() => setTool(null)}
@@ -246,8 +244,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           }}
         />
       ) : null}
-      {tool === 'record' ? (
-        <SpecimenEditor
+      {paid && tool === 'record' ? (
+        <paid.SpecimenEditor
           entryId={entry.id}
           value={specimen}
           entries={entries}

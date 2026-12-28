@@ -4,11 +4,12 @@ import { Switch, Text, View } from 'react-native';
 import { Locked } from '@/components/Locked';
 import { Page, pageText } from '@/components/Page';
 import { Button, Chip, Field } from '@/components/ui';
+import { FEATURE_TEXT } from '@/data/plans';
+import { paid } from '@/paid';
 import { PlaceChoice, sharedPlace, toCsv, toJson } from '@/services/exportData';
+import { MembershipError } from '@/services/entitlement';
 import { useMembership } from '@/services/membership';
-import { reportPhoto } from '@/services/photoStore';
-import { buildReport, reportPhotos } from '@/services/report';
-import { savePdf, saveTextFile } from '@/services/shareFiles';
+import { saveTextFile } from '@/services/shareFiles';
 import { TooSlowError } from '@/services/timeLimit';
 import { CollectionEntry } from '@/types/domain';
 
@@ -41,7 +42,9 @@ export const ExportModal: React.FC<{ entries: CollectionEntry[]; onClose: () => 
       setMessage(await action());
     } catch (e) {
       setMessage(
-        e instanceof TooSlowError
+        e instanceof MembershipError
+          ? `${e.message}.`
+          : e instanceof TooSlowError
           ? 'The PDF took too long, so it was stopped. Your finds have not been changed. Close the app completely, open it and try again.'
           : 'This did not work. Your finds have not been changed. Try again with fewer finds.',
       );
@@ -54,17 +57,8 @@ export const ExportModal: React.FC<{ entries: CollectionEntry[]; onClose: () => 
   const pdf = () =>
     run(async () => {
       void AsyncStorage.setItem(NAME_KEY, collector.trim()).catch(() => undefined);
-      const photos = new Map<string, string>();
-      let unread = 0;
-      const chosen = reportPhotos(entries);
-      for (const p of chosen.photos) {
-        const small = await reportPhoto(p.uri).catch(() => null);
-        if (small) photos.set(p.key, small);
-        else unread++;
-      }
-      const html = buildReport(entries, photos, { title: title.trim() || 'My shark tooth collection', collector: collector.trim(), places, includeNotes: notes, nowIso: new Date().toISOString() });
-      await savePdf(`shark-tooth-report-${day}`, html);
-      return `The report is ready.${chosen.firstOnly ? ' It has only the first photo of each find, because there are many. Filter My finds first to get them all.' : ''}${unread ? ` ${unread} of the photos could not be read and are not in it.` : ''}`;
+      if (!paid || !can('reports')) throw new MembershipError(FEATURE_TEXT.reports.title);
+      return paid.makeReport(entries, { title: title.trim() || 'My shark tooth collection', collector: collector.trim(), places, includeNotes: notes, day });
     });
 
   return (
@@ -79,7 +73,7 @@ export const ExportModal: React.FC<{ entries: CollectionEntry[]; onClose: () => 
       {places === 'exact' ? <Text style={pageText.small}>Anyone who gets this file can go to these places.</Text> : null}
 
       <Text style={pageText.heading}>PDF report</Text>
-      {can('reports') ? (
+      {can('reports') && paid ? (
         <>
           <Field label="Title" value={title} onChangeText={setTitle} maxLength={120} />
           <Field label="Collector" value={collector} onChangeText={setCollector} maxLength={120} hint="Printed at the top. Leave it empty to stay anonymous." />

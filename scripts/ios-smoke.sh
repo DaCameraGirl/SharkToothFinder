@@ -10,7 +10,7 @@ for i in 1 2 3; do
   [ "$i" = 3 ] && { echo "The simulator would not take the test photo"; exit 1; }
   xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
 done
-xcrun simctl install "$id" ios/build/Build/Products/Release-iphonesimulator/*.app
+xcrun simctl install "$id" "${APP:-$(ls -d ios/build/Build/Products/Release-iphonesimulator/*.app)}"
 smoke() { "$MAESTRO" --device "$id" test "$flow" 2>&1 | tee maestro.txt; return "${PIPESTATUS[0]}"; }
 # Tries again only when the test tool itself did not start. A failed step in the app fails the job at once.
 smoke || {

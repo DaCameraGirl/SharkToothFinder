@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
-import { FilterBar } from '@/components/FilterBar';
 import { Locked } from '@/components/Locked';
-import { Button, Chip, Field } from '@/components/ui';
+import { Button, Chip } from '@/components/ui';
 import { CollectionQuery, DEFAULT_QUERY, findDay, localDay, queryCollection } from '@/services/collectionQuery';
 import { useMembership } from '@/services/membership';
+import { paid } from '@/paid';
 import { roughPlace } from '@/services/mapProjection';
-import { layoutSpots, mapColors, Spot } from '@/services/mapView';
+import { layoutSpots, Spot } from '@/services/mapView';
 import { findPosition } from '@/services/position';
 import { categoryName, NO_CATEGORY, NOT_IDENTIFIED, typeName } from '@/services/specimen';
 import { COASTAL_THEME } from '@/theme/coastal';
@@ -28,7 +28,8 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
   const [exact, setExact] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { can } = useMembership();
-  const pro = can('maps');
+  /** The paid map tools, or null without them. */
+  const pro = can('maps') ? paid : null;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<CollectionQuery>(DEFAULT_QUERY);
   const [grouped, setGrouped] = useState(true);
@@ -46,9 +47,9 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
       (e) => e.location !== null && (!pro || !inside || inside.includes(e.id))
     );
   }, [entries, days, pro, query, inside]);
-  const layout = useMemo(() => layoutSpots(shown, inside ? null : here, W, H, pro && grouped), [shown, here, inside, pro, grouped]);
+  const layout = useMemo(() => layoutSpots(shown, inside ? null : here, W, H, pro && grouped ? pro.clusterFinds : null), [shown, here, inside, pro, grouped]);
   const colors = useMemo(
-    () => (!pro || colorBy === 'none' ? null : colorBy === 'type' ? mapColors(entries, typeName, NOT_IDENTIFIED) : mapColors(entries, categoryName, NO_CATEGORY)),
+    () => (!pro || colorBy === 'none' ? null : colorBy === 'type' ? pro.mapColors(entries, typeName, NOT_IDENTIFIED) : pro.mapColors(entries, categoryName, NO_CATEGORY)),
     [entries, pro, colorBy]
   );
   const colorOf = (s: Spot) => {
@@ -148,15 +149,7 @@ export const DiscoveryMapScreen: React.FC<{ entries: CollectionEntry[] }> = ({ e
       </View>
       {open && !pro ? <Locked feature="maps" /> : null}
       {open && pro ? (
-        <>
-          <Field label="Search the map" placeholder="Name, notes, tag or number" value={query.text} onChangeText={(text) => setQuery({ ...query, text })} autoCorrect={false} />
-          <View style={styles.row}>
-            <Chip label="Group nearby finds" selected={grouped} onPress={() => setGrouped(!grouped)} />
-            <Chip label="Color by type" selected={colorBy === 'type'} onPress={() => setColorBy(colorBy === 'type' ? 'none' : 'type')} />
-            <Chip label="Color by category" selected={colorBy === 'category'} onPress={() => setColorBy(colorBy === 'category' ? 'none' : 'category')} />
-          </View>
-          <FilterBar entries={entries} query={query} onChange={(part) => setQuery((q) => ({ ...q, ...part }))} />
-        </>
+        <pro.MapTools entries={entries} query={query} onQuery={setQuery} grouped={grouped} onGrouped={setGrouped} colorBy={colorBy} onColorBy={setColorBy} />
       ) : null}
       {message ? (
         <Text style={styles.body} accessibilityLiveRegion="polite">
