@@ -9,6 +9,7 @@ import { useMembership } from '@/services/membership';
 import { reportPhoto } from '@/services/photoStore';
 import { buildReport, reportPhotos } from '@/services/report';
 import { savePdf, saveTextFile } from '@/services/shareFiles';
+import { TooSlowError } from '@/services/timeLimit';
 import { CollectionEntry } from '@/types/domain';
 
 const NAME_KEY = '@sharktoothfinder/collector_name';
@@ -38,8 +39,12 @@ export const ExportModal: React.FC<{ entries: CollectionEntry[]; onClose: () => 
     setMessage('Working…');
     try {
       setMessage(await action());
-    } catch {
-      setMessage('This did not work. Your finds have not been changed. Try again with fewer finds.');
+    } catch (e) {
+      setMessage(
+        e instanceof TooSlowError
+          ? 'The PDF took too long, so it was stopped. Your finds have not been changed. Close the app completely, open it and try again.'
+          : 'This did not work. Your finds have not been changed. Try again with fewer finds.',
+      );
     } finally {
       setBusy(false);
     }

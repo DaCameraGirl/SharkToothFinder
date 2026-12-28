@@ -15,8 +15,12 @@ text is written but not deployed.
 - The update from 1.0 was tested with unit tests only, not by updating an installed app.
 - 28 new detector photos: 10 of 17 teeth found. Teeth that fill the picture are usually missed. See `DETECTOR_ACCEPTANCE.md`.
 
-- iPad tap: in run 52192442220 one long press and seven taps on the mark all opened the closer look, and the whole iPad flow passed. The single
-  missed tap of run 52171753098 has not come back. Its cause was never found, so watch for it on a real iPad.
+- Lost tap, open: twice a tap on a marked tooth did nothing, on the iPad in run 52171753098 and on the iPhone in run 52206638701. The
+  phone's log shows that the touch reached the app. An experiment on branch `ci/tap-probe` repeated the first tap after a photo on an iPhone
+  simulator: 25 of 25 opened the closer look in run 52217946962, and 25 of 25 with an overloaded Mac in run 52224370924. The cause was not
+  found and nothing was changed for it, so watch for it on a real phone.
+- iPhone PDF, open: the simulator has not finished a PDF yet (runs 52202509420 and 52206638701). Apple's web process started and then stopped
+  answering. The app now gives up after three minutes with a message. Before, it showed "Working…" without end.
 
 The rest of this page describes 1.0.0.
 
