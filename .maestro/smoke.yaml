@@ -212,7 +212,8 @@ appId: com.dacameragirl.sharktoothfinder
     visible: "My finds"
     timeout: 60000
 - tapOn: "My finds"
-- tapOn: "Search"
+# "Search" is also the word above the box, and a tap there does nothing.
+- tapOn: "Name, notes or tag"
 - inputText: "STF-0001"
 - extendedWaitUntil:
     visible: "1 find shown.*"

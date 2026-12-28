@@ -15,6 +15,9 @@ text is written but not deployed.
 - The update from 1.0 was tested with unit tests only, not by updating an installed app.
 - 28 new detector photos: 10 of 17 teeth found. Teeth that fill the picture are usually missed. See `DETECTOR_ACCEPTANCE.md`.
 
+- iPad tap: in run 52192442220 one long press and seven taps on the mark all opened the closer look, and the whole iPad flow passed. The single
+  missed tap of run 52171753098 has not come back. Its cause was never found, so watch for it on a real iPad.
+
 The rest of this page describes 1.0.0.
 
 ## Done
