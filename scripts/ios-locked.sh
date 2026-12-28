@@ -2,6 +2,7 @@
 # The locked app on a simulator. Usage: MAESTRO=<path> ios-locked.sh <simulator id> <app> <closed|test> <picture name>
 set -eo pipefail
 id=$1 app=$2 mode=$3 name=$4 pkg=com.dacameragirl.sharktoothfinder
+trap 'xcrun simctl shutdown "$id" 2>/dev/null || true' EXIT # a question left open by a failed test must not cover the next one
 xcrun simctl boot "$id" 2>/dev/null || true; xcrun simctl bootstatus "$id" -b
 xcrun simctl uninstall "$id" "$pkg" || true
 xcrun simctl install "$id" "$app"
@@ -24,4 +25,3 @@ for words in "Find 0" "Find 1" "STF-0007" "Peace River"; do
 done
 echo "The exported table contains both finds and the record"
 echo "Locked app test passed ($name)"
-xcrun simctl shutdown "$id"
