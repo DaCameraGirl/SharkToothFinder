@@ -12,6 +12,15 @@ export const PLANNED_PRICES = {
   plus: '$4.99 a month or $39.99 a year',
   pro: '$9.99 a month or $79.99 a year',
 } as const;
+/**
+ * How the stores handle trials, renewals and prices, checked against their own pages on December 28, 2026 (docs/BILLING_SETUP.md).
+ * The website's terms repeat these sentences, and ml/test_site.py compares them.
+ */
+export const STORE_RULES = {
+  trial: 'To pay nothing, cancel at least a day before the trial ends. If you cancel a trial, the membership may stop right away.',
+  renewal: 'To stop a renewal, cancel at least two days before the renewal date, because the store may charge you that early.',
+  price: 'The store tells you before a price goes up, and asks you to agree where that is required.',
+} as const;
 export const NOT_ON_SALE = 'Plus and Pro are not on sale yet, so scanning and the other paid tools are locked. Finds you saved earlier stay yours. You can open, edit, export and back up all of them.';
 export const PRIVATE_TEST = 'This is a private test version. Everything is open, and nothing is for sale. Do not share it.';
 

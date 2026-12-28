@@ -32,8 +32,12 @@ for tier, price in prices:
         problems.append(f'/terms does not give the price of {tier} as the app does')
 if 'Scanning needs a Plus or Pro membership' not in text[''] or 'not on sale yet' not in text['']:
     problems.append('/ does not say that scanning needs a membership that is not on sale yet')
-if 'at least a day before the trial ends' not in text['terms']:
-    problems.append('/terms does not say when to cancel a trial, as the app does')
+rules = re.findall(r"^  (trial|renewal|price): '([^']+)'", plans, re.M)
+if len(rules) != 3:
+    problems.append('the cancellation rules in src/data/plans.ts were not found')
+for name, rule in rules:
+    if rule not in text['terms']:
+        problems.append(f'/terms does not state the {name} rule as the app does')
 if 'web test version' in text['support'] or 'deeply buried' in text['support']:
     problems.append('/support offers the locked web scanner, or suggests that buried teeth can be found')
 
