@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { AnalyzeModal } from '@/components/AnalyzeModal';
 import { ExportModal } from '@/components/ExportModal';
 import { IdentifyModal } from '@/components/IdentifyModal';
@@ -107,7 +108,8 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
 
   return (
     <Modal visible animationType="slide" onRequestClose={leave}>
-      <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <SafeAreaView style={styles.page}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
             Edit find
@@ -208,6 +210,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
           <Button label="Delete this find" kind="danger" onPress={() => setConfirmDelete(true)} />
         )}
       </ScrollView>
+      </SafeAreaView>
       {tool === 'measure' && photo ? (
         <MeasureModal
           photoUri={photo}
@@ -265,7 +268,7 @@ export const FindEditor: React.FC<Props> = ({ entry, entries, onSave, onDelete, 
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: COASTAL_THEME.colors.abyss },
-  content: { padding: 16, paddingTop: 56, gap: 18, paddingBottom: 48 },
+  content: { padding: 16, gap: 18, paddingBottom: 48 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { color: COASTAL_THEME.colors.textPrimary, fontSize: 22, fontWeight: '800' },
   photo: { height: 240, borderRadius: 12, backgroundColor: '#000' },

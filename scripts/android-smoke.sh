@@ -176,7 +176,9 @@ for i in $(seq 1 20); do case "$(screen)" in *shark-tooth-report*) made=1; break
 shot pdf; [ -n "$made" ] || report "The PDF was not offered for saving"
 echo "A PDF report was made on the phone and offered for saving"
 adb shell input keyevent KEYCODE_BACK; sleep 2; tap "Close"; sleep 1
-tap "Guide"; sleep 1; scroll_to "Open the library"; tap "Open the library"; wait_for "Works without a signal"; shot library; tap "Close"; sleep 1
+tap "Guide"; sleep 1; scroll_to "Open the library"; adb shell input swipe 500 1500 500 1100 400; sleep 1 # out from under the tab bar
+tap "Open the library"; wait_for "Works without a signal"; shot library
+tap "Megalodon"; wait_for "What to look for"; shot library-type; tap "All tooth types"; wait_for "Works without a signal"; tap "Close"; sleep 1
 # Without camera permission the app must explain itself and stay open.
 tap "Map"; wait_for "Where I found them"; shot Map
 adb shell pm revoke "$PKG" android.permission.CAMERA; sleep 2
