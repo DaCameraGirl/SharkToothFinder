@@ -47,7 +47,7 @@ appId: com.dacameragirl.sharktoothfinder
     visible: "Insights are part of Pro"
     timeout: 15000
 - tapOn: "Close"
-- tapOn: "Open Find 0"
+- tapOn: "Open Find 0.*"
 - extendedWaitUntil:
     visible: "Edit find"
     timeout: 15000

@@ -56,7 +56,7 @@ tap "My finds"; wait_for "2 finds on 1 day"
 tap "Compare two"; wait_for "Comparing needs a membership"; tap "Compare two"
 tap "Look for repeats"; wait_for "Comparing needs a membership"; tap "Look for repeats"
 tap "Insights"; wait_for "Insights are part of Pro"; absent "Finds per month"; tap "Close"
-tap "Open Find 0"; wait_for "Edit find"; absent "Measure with a coin"; find_down "STF-0007"; find_down "Collector records are part of Pro"; shot "$MODE-find"
+tap "Open Find 0[^\"]*"; wait_for "Edit find"; absent "Measure with a coin"; find_down "STF-0007"; find_down "Collector records are part of Pro"; shot "$MODE-find"
 absent "Identify"; absent "Collector record\""
 adb shell input keyevent KEYCODE_BACK; sleep 2
 tap "Add to favorites"; wait_for "Remove from favorites"
@@ -65,7 +65,7 @@ echo "Finds from version 1.0 were taken over, a change was kept"
 tap "Report and export"; wait_for "PDF report"; find_down "PDF reports are part of Pro"; absent "Make the PDF"
 find_down "Save a table"; tap "Save a table \(CSV\)"; sleep 4; shot "$MODE-export"
 screen | grep -q "shark-teeth-" || report "The table was not offered for saving"
-adb shell input keyevent KEYCODE_BACK; sleep 2; wait_for "The table is ready"
+adb shell input keyevent KEYCODE_BACK; sleep 2; find_down "The table is ready"
 adb shell input keyevent KEYCODE_BACK; sleep 2
 tap "Backup"; wait_for "Make a backup"; tap "Make a backup"; sleep 6
 screen | grep -q "stfbackup" || report "The backup was not offered for saving"
