@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { GestureResponderEvent, Image, LayoutChangeEvent, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { Button, Chip } from '@/components/ui';
 import { measureWithScale, Point, SCALE_OBJECTS } from '@/services/measure';
@@ -48,7 +49,8 @@ export const MeasureModal: React.FC<Props> = ({ photoUri, onUse, onClose }) => {
 
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
-      <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      <SafeAreaView style={styles.page}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title}>Measure with a coin</Text>
         <Text style={styles.body}>
           The coin must lie flat beside the tooth, with the camera pointing straight down.
@@ -102,13 +104,14 @@ export const MeasureModal: React.FC<Props> = ({ photoUri, onUse, onClose }) => {
           <Button label="Cancel" onPress={onClose} />
         </View>
       </ScrollView>
+      </SafeAreaView>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: COASTAL_THEME.colors.abyss },
-  content: { padding: 16, paddingTop: 56, gap: 14, paddingBottom: 40 },
+  content: { padding: 16, gap: 14, paddingBottom: 40 },
   title: { color: COASTAL_THEME.colors.textPrimary, fontSize: 22, fontWeight: '800' },
   body: { color: COASTAL_THEME.colors.sand, fontSize: 15, lineHeight: 21 },
   // Two lines are always reserved, so the photo stays still between taps.
