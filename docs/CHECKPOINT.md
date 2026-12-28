@@ -1,8 +1,8 @@
 # Checkpoint
 
-Updated 2026-12-27. Not in any store. Never run on a real phone.
+Updated 2026-12-28. Not in any store. Never run on a real phone.
 
-## Version 1.1.0, in progress
+## Version 1.1.0, tested on simulators, not merged
 
 Plus and Pro, on branch `release/1.1-memberships`, pull request 14. 1.0.0 and its packages stay as they are. Plan, parts and review:
 `plans/2026-12-27-plus-and-pro.md`. Sources for the fossil library: `FOSSIL_SOURCES.md`. Purchases stay off, nothing is submitted, and the website
@@ -15,12 +15,25 @@ text is written but not deployed.
 - The update from 1.0 was tested with unit tests only, not by updating an installed app.
 - 28 new detector photos: 10 of 17 teeth found. Teeth that fill the picture are usually missed. See `DETECTOR_ACCEPTANCE.md`.
 
+- **Merging publishes the web app.** Every push to `main` puts the web version on GitHub Pages, with every Plus and Pro tool open. Get
+  Angela's yes for that before merging pull request 14.
 - Lost tap, open: twice a tap on a marked tooth did nothing, on the iPad in run 52171753098 and on the iPhone in run 52206638701. The
-  phone's log shows that the touch reached the app. An experiment on branch `ci/tap-probe` repeated the first tap after a photo on an iPhone
-  simulator: 25 of 25 opened the closer look in run 52217946962, and 25 of 25 with an overloaded Mac in run 52224370924. The cause was not
-  found and nothing was changed for it, so watch for it on a real phone.
-- iPhone PDF, open: the simulator has not finished a PDF yet (runs 52202509420 and 52206638701). Apple's web process started and then stopped
-  answering. The app now gives up after three minutes with a message. Before, it showed "Working…" without end.
+  phone's log shows that the touch reached the app. An experiment repeated the first tap after a photo on an iPhone simulator: 25 of 25
+  opened the closer look in run 52217946962, and 25 of 25 with an overloaded Mac in run 52224370924. The cause was not found and nothing
+  was changed for it, so watch for it on a real phone.
+- iPhone PDF, watch: in runs 52202509420 and 52206638701 the PDF did not finish, because Apple's web process stopped answering. It worked
+  three times of three alone (run 52230923895) and in the full test (run 52235321903). A slow simulator is suspected, not proven. The app
+  now gives up after three minutes with a message. That message has a unit test for its timer, but was not seen on a phone.
+
+Test runs of 1.1. All are simulators or emulators, none is a real phone:
+
+| Run | Commit | Android emulator | iPhone simulator | iPad simulator |
+|---|---|---|---|---|
+| 52197862182 | b066591 | Passed | Failed, test script | Passed |
+| 52206638701 | 4d6debf | Passed | **Failed**, lost tap, then PDF in the second try | Passed |
+| 52235321903 | d8ba07a | Passed | Passed | Passed |
+
+The web checks for d8ba07a passed too (run 52235321907). The iPhone and iPad pictures of run 52235321903 were looked at.
 
 The rest of this page describes 1.0.0.
 
