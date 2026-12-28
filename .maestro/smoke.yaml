@@ -15,6 +15,10 @@ appId: com.dacameragirl.sharktoothfinder
 # Simulators have no camera, so detection is proved with a photo of a tooth.
 # The workflow puts ml/fixtures/tooth-on-sand.jpg in the photo library first.
 - tapOn: "Photo"
+# Apple's picker can load for a long time on a new simulator.
+- extendedWaitUntil:
+    visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+    timeout: 180000
 - waitForAnimationToEnd
 - tapOn:
     # Only the photo added today is dated without a year. The end matters: the whole grid is labeled
@@ -144,9 +148,19 @@ appId: com.dacameragirl.sharktoothfinder
 - tapOn:
     point: "64%,42%"
 - takeScreenshot: smoke/analyze
-- scrollUntilVisible:
-    element: "Keep this measurement"
-    timeout: 60000
+# The photo at the top stays in place, so the swipe has to start below it. On the photo it would drag a point.
+- repeat:
+    times: 15
+    while:
+      notVisible: "Keep this measurement"
+    commands:
+      - swipe:
+          start: "50%,88%"
+          end: "50%,64%"
+- swipe:
+    start: "50%,88%"
+    end: "50%,64%"
+- assertVisible: "Keep this measurement"
 - takeScreenshot: smoke/analyze-result
 - tapOn: "Keep this measurement"
 - extendedWaitUntil:
@@ -157,9 +171,19 @@ appId: com.dacameragirl.sharktoothfinder
     visible: "Is there a glossy crown.*"
     timeout: 15000
 - takeScreenshot: smoke/identify
-- scrollUntilVisible:
-    element: "Keep in history"
-    timeout: 60000
+# The photo at the top stays in place, so the swipe has to start below it. On the photo it would drag a point.
+- repeat:
+    times: 15
+    while:
+      notVisible: "Keep in history"
+    commands:
+      - swipe:
+          start: "50%,88%"
+          end: "50%,64%"
+- swipe:
+    start: "50%,88%"
+    end: "50%,64%"
+- assertVisible: "Keep in history"
 - tapOn: "Keep in history"
 - extendedWaitUntil:
     visible: "Collector record"

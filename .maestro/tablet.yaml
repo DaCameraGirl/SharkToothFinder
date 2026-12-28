@@ -15,6 +15,10 @@ appId: com.dacameragirl.sharktoothfinder
 # Simulators have no camera, so detection is proved with a photo of a tooth.
 # The workflow puts ml/fixtures/tooth-on-sand.jpg in the photo library first.
 - tapOn: "Photo"
+# Apple's picker can load for a long time on a new simulator.
+- extendedWaitUntil:
+    visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+    timeout: 180000
 - waitForAnimationToEnd
 - tapOn:
     # Only the photo added today is dated without a year. The end matters: the whole grid is labeled

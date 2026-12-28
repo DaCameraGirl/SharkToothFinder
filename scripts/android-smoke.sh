@@ -157,11 +157,11 @@ for at in "15 88" "45 88" "50 15" "30 45" "70 45" "28 68" "72 68"; do
   adb shell input tap $((x1 + (x2 - x1) * px / 100)) $((y1 + (y2 - y1) * py / 100)); sleep 1
 done
 shot analyze
-scroll_to "Keep this measurement"; shot analyze-result; tap "Keep this measurement"; wait_for "Edit find"
+scroll_to "Keep this measurement"; shot analyze-result; tap "Keep this measurement"; wait_for "Study and record" # the title is scrolled away here
 scroll_to "Identify"; tap "Identify"; wait_for "Is there a glossy crown"; shot identify
-scroll_to "Keep in history"; tap "Keep in history"; wait_for "Edit find"
+scroll_to "Keep in history"; tap "Keep in history"; wait_for "Study and record"
 scroll_to "Collector record"; tap "Collector record"; wait_for "Use STF-0001"; tap "Use STF-0001"; shot record
-scroll_to "Keep this record"; tap "Keep this record"; wait_for "Edit find"
+scroll_to "Keep this record"; tap "Keep this record"; wait_for "Study and record"
 scroll_to "Save changes"; tap "Save changes"; wait_for "Insights"
 adb shell am force-stop "$PKG"; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
 wait_for "My finds"; tap "My finds"; wait_for "3 finds"
