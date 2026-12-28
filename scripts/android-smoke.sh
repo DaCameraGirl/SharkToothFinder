@@ -110,7 +110,14 @@ wait_for "2 finds on 1 day"; shot finds
 echo "Both finds were still there after a restart"
 # Measures one find against a made-up coin. Four taps must stay in place and give a length.
 scroll_to() { # moves down until this text can be tapped
-  for _ in $(seq 1 10); do screen | grep -q "text=\"$1\"" && return 0; adb shell input swipe 500 1500 500 900 400; sleep 1; done
+  # Android also lists what lies under the tab bar or the home bar, and a tap there goes elsewhere. So the text
+  # must be in the upper part of the screen, or not move any more because the page has ended.
+  local y last= tall; tall=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | cut -dx -f2)
+  for _ in $(seq 1 14); do
+    y=$(screen | grep -oE "text=\"$1\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" | head -1 | grep -oE '[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+' | tr '][,' '   ' | awk '{print int(($2 + $4) / 2)}')
+    [ -n "$y" ] && { [ "$y" -lt $((tall * 80 / 100)) ] || [ "$y" = "$last" ]; } && return 0
+    last=$y; adb shell input swipe 500 1500 500 900 400; sleep 1
+  done
   shot missing; report "Could not scroll to: $1"
 }
 tap_match "Open Find from"; wait_for "Edit find"
@@ -176,8 +183,7 @@ for i in $(seq 1 20); do case "$(screen)" in *shark-tooth-report*) made=1; break
 shot pdf; [ -n "$made" ] || report "The PDF was not offered for saving"
 echo "A PDF report was made on the phone and offered for saving"
 adb shell input keyevent KEYCODE_BACK; sleep 2; tap "Close"; sleep 1
-tap "Guide"; sleep 1; scroll_to "Open the library"; adb shell input swipe 500 1500 500 1100 400; sleep 1 # out from under the tab bar
-tap "Open the library"; wait_for "Works without a signal"; shot library
+tap "Guide"; sleep 1; scroll_to "Open the library"; tap "Open the library"; wait_for "Works without a signal"; shot library
 tap "Megalodon"; wait_for "What to look for"; shot library-type; tap "All tooth types"; wait_for "Works without a signal"; tap "Close"; sleep 1
 # Without camera permission the app must explain itself and stay open.
 tap "Map"; wait_for "Where I found them"; shot Map

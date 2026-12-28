@@ -127,6 +127,10 @@ appId: com.dacameragirl.sharktoothfinder
     timeout: 15000
 - scrollUntilVisible:
     element: "Analyze"
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
 - tapOn: "Analyze"
 - extendedWaitUntil:
     visible: "Tap: Coin, one edge."
@@ -210,6 +214,10 @@ appId: com.dacameragirl.sharktoothfinder
 - scrollUntilVisible:
     element: "Save changes"
     timeout: 60000
+- swipe:
+    start: "50%,80%"
+    end: "50%,56%"
+- waitForAnimationToEnd
 - tapOn: "Save changes"
 - extendedWaitUntil:
     visible: "Insights"
