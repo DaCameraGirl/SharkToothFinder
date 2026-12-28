@@ -15,10 +15,26 @@ appId: com.dacameragirl.sharktoothfinder
 # Simulators have no camera, so detection is proved with a photo of a tooth.
 # The workflow puts ml/fixtures/tooth-on-sand.jpg in the photo library first.
 - tapOn: "Photo"
-# Apple's picker can load for a long time on a new simulator.
+# Apple's picker can stay on "Loading..." on a new, busy simulator. Then it is closed and opened again.
+- repeat:
+    times: 3
+    while:
+      notVisible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+    commands:
+      - extendedWaitUntil:
+          visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
+          timeout: 120000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Loading.*"
+          commands:
+            - tapOn: "Cancel"
+            - waitForAnimationToEnd
+            - tapOn: "Photo"
 - extendedWaitUntil:
     visible: "Photo, [A-Za-z]+ [0-9]+, [0-9]+:[0-9]+.{0,2}[AP]M"
-    timeout: 180000
+    timeout: 120000
 - waitForAnimationToEnd
 - tapOn:
     # Only the photo added today is dated without a year. The end matters: the whole grid is labeled
@@ -280,7 +296,8 @@ appId: com.dacameragirl.sharktoothfinder
 - scrollUntilVisible:
     element: "Make the PDF"
 - tapOn: "Make the PDF"
+# In run 52202509420 the simulator needed 65 seconds only to start Apple's web engine, which draws the PDF.
 - extendedWaitUntil:
     visible: ".*shark-tooth-report.*"
-    timeout: 60000
+    timeout: 240000
 - takeScreenshot: smoke/pdf
