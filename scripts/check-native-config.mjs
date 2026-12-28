@@ -52,6 +52,13 @@ for (const key of [
 }
 check(!plist.UIBackgroundModes?.length, `iOS declares background modes: ${plist.UIBackgroundModes}`);
 
+// Android backs up everything by default. Rules from a plugin can silently leave the finds out of the phone's own backup.
+const application = android.manifest.manifest.application[0].$;
+for (const key of ['android:fullBackupContent', 'android:dataExtractionRules']) {
+  check(!application[key], `Android has backup rules (${application[key]}) that may leave out the finds`);
+}
+check(application['android:allowBackup'] !== 'false', 'Android backup is off, so the finds are not in the backup of the phone');
+
 // A native module that is not registered closes the app at launch.
 for (const platform of ['android', 'ios']) {
   const linked = JSON.parse(

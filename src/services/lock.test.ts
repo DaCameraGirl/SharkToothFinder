@@ -60,7 +60,10 @@ describe('which builds are open', () => {
   it('keeps published builds free of a setting that opens them', () => {
     const release = readFileSync('.github/workflows/release-candidate.yml', 'utf8');
     expect(release).not.toMatch(/EXPO_PUBLIC_BILLING:?\s*[=:]?\s*(private|test)/);
-    expect(readFileSync('eas.json', 'utf8')).not.toMatch(/"EXPO_PUBLIC_BILLING": "private"/);
+    const { build } = JSON.parse(readFileSync('eas.json', 'utf8'));
+    for (const profile of Object.values<{ env?: Record<string, string> }>(build)) expect(profile.env?.EXPO_PUBLIC_BILLING).not.toBe('private');
+    expect(billingMode(build.production.env?.EXPO_PUBLIC_BILLING)).toBe('closed');
+    expect(build.sandbox.distribution).toBeUndefined(); // TestFlight and Play testing accept only store builds
   });
 });
 
@@ -76,11 +79,14 @@ describe('saving without a membership', () => {
     ];
     for (const change of changes) expect(refusal(find, { ...find, ...change }, as('none'))).toBeNull();
     expect(refusal({ ...find, specimen: undefined }, { ...find, specimen: { placeProtected: true } }, as('none'))).toBeNull();
+    // A restored find whose extra photos were damaged has an empty record, and the editor drops it.
+    expect(refusal({ ...find, specimen: { photos: [] } }, { ...find, title: 'New name', specimen: undefined }, as('none'))).toBeNull();
   });
 
   it('refuses the result of a paid tool, whatever the screen allowed', () => {
     const record = { ...find, specimen: { ...find.specimen, category: 'Pier' } };
     const measured = { ...find, estimatedLengthMm: 31 };
+    expect(toolsUsed({ ...find, specimen: { photos: [] } }, record)).toEqual(['records']);
     expect(toolsUsed(null, find)).toEqual(['saveNew']);
     expect(toolsUsed(find, record)).toEqual(['records']);
     expect(toolsUsed(find, measured)).toEqual(['measure']);

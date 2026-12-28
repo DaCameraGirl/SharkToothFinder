@@ -2,8 +2,11 @@ import { FEATURE_TEXT } from '@/data/plans';
 import { Feature, MembershipError } from '@/services/entitlement';
 import { CollectionEntry, SpecimenRecord } from '@/types/domain';
 
-/** Protecting a place is about privacy, so it is never paid for. */
-const recordOf = (s: SpecimenRecord | undefined) => JSON.stringify({ ...s, placeProtected: undefined });
+const isEmpty = (v: unknown) => v === undefined || v === false || (Array.isArray(v) && v.length === 0);
+
+/** Only what is filled in: the editor drops a record without content. Protecting a place is about privacy, so it is never paid for. */
+const recordOf = (s: SpecimenRecord | undefined) =>
+  JSON.stringify(Object.entries(s ?? {}).filter(([key, value]) => key !== 'placeProtected' && !isEmpty(value)));
 
 /** The paid tools behind a change to a find. Its name, notes, date, tags, species, typed length and place are always free to change. */
 export function toolsUsed(before: CollectionEntry | null, after: CollectionEntry): Feature[] {
