@@ -47,6 +47,7 @@ HOME = '''
     <h1>Spot the tooth among the shells</h1>
     <p>Shark Tooth Finder looks at the sand with your phone's camera and marks things that look like fossil shark teeth. Then you decide.</p>
     <p class="status">Still being built. It is not in the App Store or on Google Play yet.</p>
+    <p class="status">Scanning needs a Plus or Pro membership, and so does saving new finds. Memberships are not on sale yet. <a href="/terms">Planned prices</a></p>
   </div>
   <figure class="sand found-wrap"><div class="found"><img src="/img/tooth.png" width="247" height="457" alt="A black fossil shark tooth with a two-lobed root"><span class="tag">Likely tooth</span></div></figure>
 </div>
@@ -106,7 +107,7 @@ PRIVACY = '''
 TERMS = '''
 <div class="doc"><div class="wrap">
 <h1>Terms of use</h1>
-<p>Last changed December 27, 2026.</p>
+<p>Last changed December 28, 2026.</p>
 <h2>Results are suggestions</h2>
 <p>The app marks things that look like shark teeth. It misses teeth and it makes mistakes. Suggested types, sizes and ages are for comparison only. Do not rely on them to buy, sell, date or value a fossil.</p>
 <h2>Your safety</h2>
@@ -118,8 +119,8 @@ TERMS = '''
 <h2>Plus and Pro</h2>
 <p>Memberships are not on sale yet. These terms apply once they are.</p>
 <p>Plus costs $4.99 a month or $39.99 a year. Pro costs $9.99 a month or $79.99 a year. These are prices in the United States. The app shows the price in your store before you buy.</p>
-<p>A membership renews at the same price every month or year until you cancel. Cancel in your App Store or Google Play account at least a day before it renews. You keep it until the end of the time you paid for.</p>
-<p>New subscribers can try a yearly plan free for seven days. The store decides who can have a trial and charges the yearly price when it ends, unless you cancel before.</p>
+<p>A membership renews every month or year until you cancel in your App Store or Google Play account. To stop a renewal, cancel at least two days before the renewal date, because the store may charge you that early. You keep the membership until the end of the time you paid for. The store tells you before a price goes up, and asks you to agree where that is required.</p>
+<p>New subscribers can try a yearly plan free for seven days. The store decides who can have a trial and charges the yearly price when it ends. To pay nothing, cancel at least a day before the trial ends. If you cancel a trial, the membership may stop right away.</p>
 <p>Apple and Google handle refunds under their own rules.</p>
 <p>If a membership ends, everything you saved stays on your device. You can still open, edit, export and back it up. New scans and the paid tools stop.</p>
 <h2>No warranty</h2>
@@ -134,9 +135,9 @@ SUPPORT = f'''
 <h2>It marks shells and stones</h2>
 <p>In the scanner, tap Tune and set Boxes shown to Fewer.</p>
 <h2>It misses teeth</h2>
-<p>Hold the phone closer and keep it still for a moment. Very small, deeply buried and same-colored teeth are the hardest. A photo is examined in more detail than the live camera.</p>
+<p>Hold the phone closer and keep it still for a moment. Very small teeth, and teeth the color of the sand, are the hardest. A buried tooth cannot be found, because the camera sees only the surface. A photo is examined in more detail than the live camera.</p>
 <h2>A measurement looks wrong</h2>
-<p>Lay the coin flat, as high as the tooth, and point the camera straight down. In Analyze, check every point and drag the ones that are off. If you have calipers, enter what they say.</p>
+<p>Lay the coin flat, as high as the tooth, and point the camera straight down. In Analyze, which is part of Pro, check every point and drag the ones that are off. If you have calipers, enter what they say.</p>
 <h2>I am getting a new phone</h2>
 <p>On the old phone, open My finds, tap Backup, then Make a backup. Save the file somewhere you can reach from the new phone, then tap Restore a backup there.</p>
 <h2>The camera stays black</h2>

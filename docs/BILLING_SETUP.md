@@ -65,6 +65,20 @@ the repository private would change that, and it is Angela's decision. GitHub Pa
 **Known limit.** Checks run on the phone, because there is no server. A person who modifies the app can get around them. Apple and Google both
 recommend a server for this. It costs money and holds purchase data, so it is Angela's decision. The app works correctly without one.
 
+## Trial, renewal and price wording
+
+Read on the stores' own pages on December 28, 2026. The sentences are `STORE_RULES` in `src/data/plans.ts`. The purchase screen shows them and
+the website's terms repeat them. `ml/test_site.py` fails when they differ. Read the pages again before switching sales on.
+
+| | Apple | Google | What we say |
+|---|---|---|---|
+| Trial, to pay nothing | Cancel at least 24 hours before it ends | Cancel before it ends | At least a day before |
+| After cancelling a trial | Cannot be started again | Access may end at once | May stop right away |
+| Charge for a renewal | Up to 24 hours before | Up to 48 hours before | Cancel at least two days before |
+| Price goes up | Notice, and consent where required | Notice, may need agreement | The store tells you, and asks where required |
+
+Sources: support.apple.com/en-us/118428, Apple Media Services terms, play.google.com/about/play-terms, support.google.com/googleplay/answer/7018481.
+
 ## Before switching on
 
 1. Owner: paid app agreements, tax and bank details complete in both existing accounts (`STORE_ACCOUNTS.md`).

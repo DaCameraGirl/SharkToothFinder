@@ -20,6 +20,27 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{httpd.server_address[1]}'
 shots = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 problems = []
+
+# The wording must match the app: locked tools, the approved prices, and no promise about buried teeth.
+text = {n: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', (DIST / n / 'index.html').read_text(encoding='utf8'))) for n in ('', 'terms', 'support')}
+plans = (DIST.parent / 'src/data/plans.ts').read_text(encoding='utf8')
+prices = re.findall(r"^  (plus|pro): '(\$[\d.]+ a month or \$[\d.]+ a year)'", plans, re.M)
+if len(prices) != 2:
+    problems.append('the prices in src/data/plans.ts were not found')
+for tier, price in prices:
+    if f'{tier.title()} costs {price}' not in text['terms']:
+        problems.append(f'/terms does not give the price of {tier} as the app does')
+if 'Scanning needs a Plus or Pro membership' not in text[''] or 'not on sale yet' not in text['']:
+    problems.append('/ does not say that scanning needs a membership that is not on sale yet')
+rules = re.findall(r"^  (trial|renewal|price): '([^']+)'", plans, re.M)
+if len(rules) != 3:
+    problems.append('the cancellation rules in src/data/plans.ts were not found')
+for name, rule in rules:
+    if rule not in text['terms']:
+        problems.append(f'/terms does not state the {name} rule as the app does')
+if 'web test version' in text['support'] or 'deeply buried' in text['support']:
+    problems.append('/support offers the locked web scanner, or suggests that buried teeth can be found')
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for width in (360, 1280):

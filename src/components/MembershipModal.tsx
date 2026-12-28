@@ -3,7 +3,7 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Page, pageText } from '@/components/Page';
 import { Button, Chip } from '@/components/ui';
 import { CREATOR } from '@/services/exportData';
-import { COMPARISON, NOT_ON_SALE, PLANNED_PRICES, PRIVATE_TEST, TIER_TEXT } from '@/data/plans';
+import { COMPARISON, NOT_ON_SALE, PLANNED_PRICES, PRIVATE_TEST, STORE_RULES, TIER_TEXT } from '@/data/plans';
 import { HELP_LINKS } from '@/data/links';
 import { Membership, Period, Plan, planFor, PLANS } from '@/services/entitlement';
 import { useMembership } from '@/services/membership';
@@ -25,8 +25,8 @@ function currentText(m: Membership, tier: 'plus' | 'pro'): string {
 function terms(plan: Plan, offer: Offer, change: ReturnType<typeof planChange>): string {
   const price = `${offer.price} per ${PER[plan.period]}`;
   if (change === 'downgrade') return `Your current plan runs to the end of the time you paid for. Then ${TIER_TEXT[plan.tier].name} starts at ${price} and renews until you cancel.`;
-  const trial = change === 'new' && offer.trialDays ? `${offer.trialDays} days free, then ${price}. Cancel at least a day before the trial ends to pay nothing. ` : `${price}. `;
-  return `${trial}Renews every ${PER[plan.period]} at this price until you cancel in your store account.`;
+  const trial = change === 'new' && offer.trialDays ? `${offer.trialDays} days free, then ${price}. ${STORE_RULES.trial} ` : `${price}. `;
+  return `${trial}Renews every ${PER[plan.period]} until you cancel in your store account. ${STORE_RULES.renewal}`;
 }
 
 /** Compares Plus and Pro, sells them in a test build, and says so in builds that sell nothing. */
@@ -159,7 +159,7 @@ export const MembershipModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
         <View style={styles.actions}>
           <Text style={pageText.small}>
             Payment goes through your App Store or Google Play account. Cancel or change plans there at any time. Free trials are for new
-            subscribers on yearly plans, and the store decides who can have one.
+            subscribers on yearly plans, and the store decides who can have one. {STORE_RULES.price}
           </Text>
           <Button label="Restore purchases" disabled={busy} onPress={() => void restore()} />
           {current ? (

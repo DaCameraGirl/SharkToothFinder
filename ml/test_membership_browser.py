@@ -111,7 +111,9 @@ def main() -> None:
         page.get_by_text("TEST 39.99 per year").first.wait_for()
         page.get_by_text("7 days free, then TEST 39.99 per year").wait_for()
         page.get_by_text("7 days free, then TEST 79.99 per year").wait_for()
-        page.get_by_text("Renews every year at this price until you cancel").first.wait_for()
+        page.get_by_text("Renews every year until you cancel").first.wait_for()
+        for rule in ("cancel at least a day before the trial ends", "cancel at least two days before the renewal date", "The store tells you before a price goes up"):
+            page.get_by_text(rule).first.wait_for()
         for link in ("Privacy policy", "Terms"):
             page.get_by_role("button", name=link).first.wait_for()
         shot(page, "plans-yearly")
