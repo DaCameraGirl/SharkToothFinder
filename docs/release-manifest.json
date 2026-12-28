@@ -1,15 +1,15 @@
 {
   "app": "Shark Tooth Finder",
   "version": "1.1.0",
-  "androidVersionCode": 2,
-  "iosBuildNumber": "2",
+  "androidVersionCode": 3,
+  "iosBuildNumber": "3",
   "date": "2026-12-28",
   "creator": "Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios",
-  "status": "Release candidate. Unsigned, not merged, not submitted, purchases off. Preview build: every Plus and Pro tool is open.",
-  "packages": {
+  "status": "Merged. Closed packages not built yet. Not submitted, purchases off, paid tools locked and left out of public builds.",
+  "packages": null,
+  "privateTestPackages": {
     "commit": "d8ba07af4731b01dad16eddb5d0adef484fb4344",
     "run": 52241540835,
-    "keptByGitHubUntil": "2027-01-27",
     "android": {
       "file": "SharkToothFinder-d8ba07af47-unsigned.aab",
       "bytes": 181839493,
@@ -21,12 +21,15 @@
       "bytes": 65278754,
       "sha256": "2040338811a020e6fe4d85f0ac6ada069a7e8c7daca4fc8c2ad008df0f3381a2",
       "signed": false
-    }
+    },
+    "androidVersionCode": 2,
+    "iosBuildNumber": "2",
+    "warning": "Open: every paid tool works. Private testing only, never publish. Deleted from GitHub on 2026-12-28."
   },
   "detector": {
     "version": "2.2.0",
     "sha256": "a52076d7598a25af383a81d79fe2ced8435343dcb1140b9d1a5157624a998663",
-    "checkedInsideBothPackages": true,
+    "checkedInsideBothPackages": "private test packages only. Closed packages must not contain it.",
     "rollback": {
       "version": "2.1.0",
       "tag": "detector-2.1.0",
@@ -49,21 +52,23 @@
     "androidEmulator": {
       "result": "passed",
       "runs": [
-        52235321903
-      ]
+        52300261402
+      ],
+      "note": "Private, closed and test builds."
     },
     "iphoneSimulator": {
       "result": "passed",
       "runs": [
-        52235321903
+        52300261402
       ],
       "note": "Earlier runs lost one tap on a marked tooth and twice did not finish the PDF. Causes not proven. See CHECKPOINT.md."
     },
     "ipadSimulator": {
-      "result": "passed",
+      "result": "passed except one check",
       "runs": [
-        52235321903
-      ]
+        52300261402
+      ],
+      "note": "Locked builds: the share window opened with the table, but the test could not read it. Corrected test has not passed yet."
     },
     "physicalDevice": {
       "result": "not run"
@@ -78,13 +83,14 @@
     "web": {
       "result": "passed",
       "runs": [
-        52235321907
+        52343014026
       ]
     }
   },
   "appRollback": {
     "version": "1.0.0",
     "manifest": "release-manifest-1.0.0.json",
-    "note": "Phones move finds from 1.0 storage into a file. Going back on the same phone needs a backup file."
+    "note": "Phones move finds from 1.0 storage into a file. Going back on the same phone needs a backup file.",
+    "tag": "app-1.0.0"
   }
 }
