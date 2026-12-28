@@ -1,25 +1,25 @@
 {
   "app": "Shark Tooth Finder",
-  "version": "1.0.0",
-  "androidVersionCode": 1,
-  "iosBuildNumber": "1",
-  "date": "2026-12-27",
+  "version": "1.1.0",
+  "androidVersionCode": 2,
+  "iosBuildNumber": "2",
+  "date": "2026-12-28",
   "creator": "Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios",
-  "status": "Release candidate. Unsigned, not submitted, purchases off.",
+  "status": "Release candidate. Unsigned, not merged, not submitted, purchases off. Preview build: every Plus and Pro tool is open.",
   "packages": {
-    "commit": "b634d7b88f0f21a0bfd99a86c2ae90a7341b3c23",
-    "run": 52168682790,
-    "keptByGitHubUntil": "2027-01-26",
+    "commit": "d8ba07af4731b01dad16eddb5d0adef484fb4344",
+    "run": 52241540835,
+    "keptByGitHubUntil": "2027-01-27",
     "android": {
-      "file": "SharkToothFinder-b634d7b88f-unsigned.aab",
-      "bytes": 181732828,
-      "sha256": "7bad9dbf39b4ffd609c8812477522e381a9c1040e62281c96ef1640512bae639",
+      "file": "SharkToothFinder-d8ba07af47-unsigned.aab",
+      "bytes": 181839493,
+      "sha256": "f2d25356498c15b1ba1b2f137f3ae20861c62b82c2efddc27f633d419f6d33d5",
       "signed": false
     },
     "ios": {
-      "file": "SharkToothFinder-b634d7b88f-unsigned.xcarchive.zip",
-      "bytes": 64728772,
-      "sha256": "8853f30799dbd229a8ecb00e69d32dadeeb72e6daf7d880877daf491c47ebf79",
+      "file": "SharkToothFinder-d8ba07af47-unsigned.xcarchive.zip",
+      "bytes": 65278754,
+      "sha256": "2040338811a020e6fe4d85f0ac6ada069a7e8c7daca4fc8c2ad008df0f3381a2",
       "signed": false
     }
   },
@@ -42,35 +42,28 @@
     "rollback": {
       "release": 1,
       "commit": "89ab7d7"
-    }
+    },
+    "note": "Still the 1.0 text. The 1.1 text is written and not deployed."
   },
   "tests": {
     "androidEmulator": {
       "result": "passed",
       "runs": [
-        52164671867,
-        52168565663,
-        52169983970,
-        52171753098
+        52235321903
       ]
     },
     "iphoneSimulator": {
       "result": "passed",
       "runs": [
-        52164671867,
-        52171753098
+        52235321903
       ],
-      "note": "52164671867 ran at ae768f7, whose files are identical to b634d7b. Two other runs on main never started, because GitHub had no Mac free."
+      "note": "Earlier runs lost one tap on a marked tooth and twice did not finish the PDF. Causes not proven. See CHECKPOINT.md."
     },
     "ipadSimulator": {
-      "result": "passed once, then failed once",
-      "passedRuns": [
-        52164671867
-      ],
-      "failedRuns": [
-        52171753098
-      ],
-      "note": "Same app code. In the failed run a tap on the marked tooth did not open the closer look. Cause not proven. See CHECKPOINT.md."
+      "result": "passed",
+      "runs": [
+        52235321903
+      ]
     },
     "physicalDevice": {
       "result": "not run"
@@ -81,6 +74,17 @@
     "storePurchases": {
       "result": "not run",
       "note": "Browser test against a pretend store only."
+    },
+    "web": {
+      "result": "passed",
+      "runs": [
+        52235321907
+      ]
     }
+  },
+  "appRollback": {
+    "version": "1.0.0",
+    "manifest": "release-manifest-1.0.0.json",
+    "note": "Phones move finds from 1.0 storage into a file. Going back on the same phone needs a backup file."
   }
 }

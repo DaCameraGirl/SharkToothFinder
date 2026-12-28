@@ -1,0 +1,89 @@
+{
+  "app": "Shark Tooth Finder",
+  "version": "1.0.0",
+  "androidVersionCode": 1,
+  "iosBuildNumber": "1",
+  "date": "2026-12-27",
+  "creator": "Angela Hudson Nelson, Founder & Creator, DaCameraGirl Studios",
+  "status": "Release candidate. Unsigned, not submitted, purchases off.",
+  "packages": {
+    "commit": "b634d7b88f0f21a0bfd99a86c2ae90a7341b3c23",
+    "run": 52168682790,
+    "keptByGitHubUntil": "2027-01-26",
+    "android": {
+      "file": "SharkToothFinder-b634d7b88f-unsigned.aab",
+      "bytes": 181732828,
+      "sha256": "7bad9dbf39b4ffd609c8812477522e381a9c1040e62281c96ef1640512bae639",
+      "signed": false
+    },
+    "ios": {
+      "file": "SharkToothFinder-b634d7b88f-unsigned.xcarchive.zip",
+      "bytes": 64728772,
+      "sha256": "8853f30799dbd229a8ecb00e69d32dadeeb72e6daf7d880877daf491c47ebf79",
+      "signed": false
+    }
+  },
+  "detector": {
+    "version": "2.2.0",
+    "sha256": "a52076d7598a25af383a81d79fe2ced8435343dcb1140b9d1a5157624a998663",
+    "checkedInsideBothPackages": true,
+    "rollback": {
+      "version": "2.1.0",
+      "tag": "detector-2.1.0",
+      "sha256": "780de4cd4952e439facde3623a3a9008565a1c1e93a57b03cc8a58bd0f1af250"
+    }
+  },
+  "website": {
+    "url": "https://sharktoothfinder.compassultra.com",
+    "release": 2,
+    "commit": "72702ad1c369da42a713c8745cb34afe7e4d06ee",
+    "deployJob": 184,
+    "liveCheck": "passed 2026-12-27",
+    "rollback": {
+      "release": 1,
+      "commit": "89ab7d7"
+    }
+  },
+  "tests": {
+    "androidEmulator": {
+      "result": "passed",
+      "runs": [
+        52164671867,
+        52168565663,
+        52169983970,
+        52171753098,
+        52177880197
+      ]
+    },
+    "iphoneSimulator": {
+      "result": "passed",
+      "runs": [
+        52164671867,
+        52171753098,
+        52177880197
+      ],
+      "note": "52164671867 ran at ae768f7, whose files are identical to b634d7b. Two other runs on main never started, because GitHub had no Mac free."
+    },
+    "ipadSimulator": {
+      "result": "passed twice, failed once",
+      "passedRuns": [
+        52164671867,
+        52177880197
+      ],
+      "failedRuns": [
+        52171753098
+      ],
+      "note": "Same app code. In the failed run a tap on the marked tooth did not open the closer look. Cause not proven. See CHECKPOINT.md."
+    },
+    "physicalDevice": {
+      "result": "not run"
+    },
+    "realBeach": {
+      "result": "not run"
+    },
+    "storePurchases": {
+      "result": "not run",
+      "note": "Browser test against a pretend store only."
+    }
+  }
+}

@@ -33,6 +33,9 @@ Test runs of 1.1. All are simulators or emulators, none is a real phone:
 | 52206638701 | 4d6debf | Passed | **Failed**, lost tap, then PDF in the second try | Passed |
 | 52235321903 | d8ba07a | Passed | Passed | Passed |
 
+**Packages for 1.1.0**: built from d8ba07a, unsigned, checksums and detector verified after download. See `release-manifest.json`. GitHub keeps
+them until January 27, 2027 (run 52241540835). The 1.0.0 record is `release-manifest-1.0.0.json`.
+
 The web checks for d8ba07a passed too (run 52235321907). The iPhone and iPad pictures of run 52235321903 were looked at.
 
 The rest of this page describes 1.0.0.
@@ -78,6 +81,7 @@ screenshots of the run before it (52159788431, same app code) were looked at. La
 | 52168565663 | b634d7b | Passed | Not run, GitHub had no Mac free | Not run |
 | 52169983970 | 72702ad | Passed | Not run, GitHub had no Mac free | Not run |
 | 52171753098 | 3d6a557 | Passed | Passed | **Failed**, see below |
+| 52177880197 | 29d855f | Passed | Passed | Passed |
 
 **iPad failure, open.** The tooth was marked, but one tap on the mark did not open the closer look within 15 seconds. The app code is the
 same as in the run that passed. The log shows the tap reached the app and lasted 0.63 seconds instead of 0.12, on a slow simulator. The
@@ -85,7 +89,7 @@ mark never turned amber, so the app did not register the choice. The cause is no
 The later steps (save, list, map, guide) did not run on iPad in that run.
 
 **Packages for 1.0.0**: built from b634d7b, unsigned, checksums verified after download. File names, SHA-256, detector and website release
-are in `release-manifest.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
+are in `release-manifest-1.0.0.json`. GitHub keeps the files until January 26, 2027 (run 52168682790). They cannot be installed or uploaded until signed.
 
 Still unproven: camera quality, focus, real speed, heat, battery use, sound, the light, and location on a real phone.
 The purchase screens and rules were tested in a browser against a pretend store only.
